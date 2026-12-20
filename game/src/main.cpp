@@ -1,6 +1,6 @@
 // Pablo: a 2D action platformer about Pablo, a masked wanderer in a leaf cloak who carries a
-// stone hammer. For now: a title screen with settings, one test room, walking, jumping,
-// dashing and swinging the hammer.
+// stone hammer. For now: a title screen with settings, two rooms, one of them with an arena
+// that locks, walking, jumping, dashing and swinging the hammer.
 //
 // Controls: arrows or A/D walk, Z or Space jumps, X swings the hammer, C dashes, Escape
 // pauses, F11 switches fullscreen.
@@ -16,6 +16,7 @@ import ember.particles;
 import ember.physics;
 import ember.platform;
 import ember.render;
+import game.arena;
 import game.assets;
 import game.effects;
 import game.level;
@@ -25,6 +26,7 @@ import game.player;
 import game.screen;
 import game.settings;
 import game.sprites;
+import game.transition;
 import std;
 
 namespace
@@ -91,7 +93,7 @@ int main()
     Application app;
     register_components(app.world().resource<ember::ecs::ComponentRegistry>());
     // The settings are read before the window opens, so that it opens in the right mode.
-    // The window is 1280×720, the size the art is drawn for (see README.md, "Art and the asset
+    // The window is 1600×900, the size the art is drawn for (see README.md, "Art and the asset
     // pipeline"); fullscreen shows the same view scaled to the monitor.
     const game::Settings settings = game::load_settings();
     app.add_plugin(ember::platform::PlatformPlugin{
@@ -133,6 +135,8 @@ int main()
     app.add_system(Stage::PreUpdate, "build_level", game::build_level);
     app.add_system(Stage::PreUpdate, "read_player_input", while_playing(game::read_player_input));
     app.add_system(Stage::PreUpdate, "run_menu", game::run_menu);
+    // After the keys are read, because it walks Pablo through the exits in their place
+    app.add_system(Stage::PreUpdate, "run_transition", while_playing(game::run_transition));
 
     // The movement sets velocities before the physics step; positions are recorded after it
     // so that the sprites can be drawn between steps. While the game stands still, the bodies
@@ -141,6 +145,7 @@ int main()
     app.add_system(Stage::FixedUpdate, "move_player", while_playing(game::move_player));
     app.add_system(Stage::FixedUpdate, "strike_with_hammer",
                    while_playing(game::strike_with_hammer));
+    app.add_system(Stage::FixedUpdate, "run_arena", while_playing(game::run_arena));
     app.add_plugin(ember::physics::PhysicsPlugin{});
     app.add_system(Stage::FixedUpdate, "record_body_positions",
                    while_playing(game::record_body_positions));
@@ -168,10 +173,11 @@ int main()
 
     // The particle plugin simulates in Stage::Update after the game's systems, so the dash
     // trail's emitter is already in place. Stage::Render draws in the order the systems are
-    // added: the world, the particles of the spores and dashes, the menu and, in debug builds,
-    // the debug overlay on top.
+    // added: the world, the particles of the spores and dashes, the stalks between two rooms,
+    // the menu and, in debug builds, the debug overlay on top.
     app.add_plugin(ember::render::RenderPlugin{});
     app.add_plugin(ember::particles::ParticlePlugin{});
+    app.add_system(Stage::Render, "draw_transition", game::draw_transition);
     app.add_system(Stage::Render, "draw_menu", game::draw_menu);
 #if GAME_DEBUG
     app.add_plugin(ember::debug::DebugPlugin{});
