@@ -74,10 +74,12 @@ void walk(Player& player, float direction)
     player.move = direction;
     player.is_jump_held = false;
     player.is_attack_held = false;
+    player.is_heal_held = false;
     player.jump_buffer = 0.0f;
     player.attack_buffer = 0.0f;
     player.dash_buffer = 0.0f;
     player.gun_buffer = 0.0f;
+    player.shoot_buffer = 0.0f;
     if (direction != 0.0f)
     {
         player.is_facing_left = direction < 0.0f;
