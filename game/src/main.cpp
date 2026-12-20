@@ -136,6 +136,7 @@ int main()
     app.add_system(Stage::PreUpdate, "load_sprite_atlases", game::load_sprite_atlases);
     app.add_system(Stage::PreUpdate, "load_movement_tuning", game::load_movement_tuning);
     app.add_system(Stage::PreUpdate, "load_petrovych_tuning", game::load_petrovych_tuning);
+    app.add_system(Stage::PreUpdate, "load_gun_sounds", game::load_gun_sounds);
     app.add_system(Stage::PreUpdate, "build_level", game::build_level);
     app.add_system(Stage::PreUpdate, "read_player_input", while_playing(game::read_player_input));
     app.add_system(Stage::PreUpdate, "run_menu", game::run_menu);
