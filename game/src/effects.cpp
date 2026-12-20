@@ -69,6 +69,7 @@ void spawn_hammer_effects(World& world)
     for (const HammerStruck& hit : world.resource<ember::core::EventBus>().read<HammerStruck>())
     {
         const Entity effect = world.create();
+        world.add<ember::ecs::Name>(effect, {"hammer sparks"});
         // The frames are drawn for the ground, whose normal points up
         const float rotation =
             std::atan2(hit.normal.y, hit.normal.x) + std::numbers::pi_v<float> / 2.0f;
@@ -110,6 +111,7 @@ void trail_dashes(World& world)
     for (const Entity player : untrailed)
     {
         const Entity trail = world.create();
+        world.add<ember::ecs::Name>(trail, {"dash trail"});
         world.add<Transform>(trail, {.position = drawn_position(world, player)});
         world.add<ember::ecs::Emitter>(trail, dash_emitter);
         world.add<DashTrail>(trail, {.player = player,

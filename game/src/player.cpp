@@ -248,6 +248,7 @@ Entity spawn_player(World& world, Vec2 feet)
     const Vec2 center = feet - Vec2{0.0f, player_size.y / 2.0f};
 
     const Entity body = world.create();
+    world.add<ember::ecs::Name>(body, {"Pablo"});
     world.add<Transform>(body, {.position = center});
     world.add<Velocity>(body);
     // Friction 0 so he slides along walls instead of sticking to them; no gravity, because
@@ -261,6 +262,7 @@ Entity spawn_player(World& world, Vec2 feet)
     world.add<Interpolated>(body, {.previous = center, .current = center});
 
     const Entity sprite = world.create();
+    world.add<ember::ecs::Name>(sprite, {"Pablo sprite"});
     world.add<Transform>(sprite, {.position = center});
     world.add<ember::ecs::Sprite>(sprite, {.layer = ember::render::layer::world});
     world.add<Animator>(sprite, {.atlas = "pablo", .animation = "idle"});

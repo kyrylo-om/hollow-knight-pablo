@@ -109,6 +109,7 @@ Entity create_wisp(World& world, std::mt19937& random, const Block& bounds)
     const Vec2 origin{bounds.x + bounds.width * unit(random),
                       bounds.y + bounds.height * (0.15f + 0.7f * unit(random))};
     const Entity wisp = world.create();
+    world.add<ember::ecs::Name>(wisp, {"wisp"});
     world.add<Transform>(wisp, {.position = origin});
     world.add<Wisp>(wisp, {.origin = origin,
                            .reach = {60.0f + 140.0f * unit(random), 30.0f + 60.0f * unit(random)},
@@ -144,6 +145,7 @@ Entity create_platform_sprite(World& world, Entity solid, const Block& block)
                                  .animation = block.platform});
     world.add<SpriteAnchor>(sprite, {.body = solid,
                                      .offset = {-block.width / 2.0f, -block.height / 2.0f}});
+    world.add<ember::ecs::Name>(sprite, {std::format("platform sprite {}", block.platform)});
     return sprite;
 }
 
@@ -172,6 +174,7 @@ Entity create_decoration(World& world, Entity origin, const Decoration& decorati
                                  .animation = decoration.name,
                                  .is_facing_left = decoration.is_flipped});
     world.add<SpriteAnchor>(sprite, {.body = origin, .offset = point});
+    world.add<ember::ecs::Name>(sprite, {std::format("decoration {}", decoration.name)});
     return sprite;
 }
 
@@ -210,6 +213,7 @@ void create_camera(World& world)
 {
     const Entity camera = world.create();
     world.add<ember::ecs::Camera>(camera);
+    world.add<ember::ecs::Name>(camera, {"camera"});
     world.resource<ember::render::ActiveCamera>().entity = camera;
     world.insert_resource(CameraRig{.camera = camera});
 }
@@ -246,6 +250,9 @@ void build_level(World& world)
         world.add<ember::ecs::RigidBody>(solid, {.type = ember::ecs::BodyType::Static});
         world.add<ember::ecs::Collider>(solid, {.shape = ember::ecs::ColliderShape::Box,
                                                 .size = {block.width, block.height}});
+        world.add<ember::ecs::Name>(solid, {block.platform.empty()
+                                                ? "stone"
+                                                : std::format("platform {}", block.platform)});
         level.entities.push_back(solid);
         if (block.platform.empty())
         {
@@ -262,6 +269,7 @@ void build_level(World& world)
     }
     const Entity origin = world.create();
     world.add<Transform>(origin);
+    world.add<ember::ecs::Name>(origin, {"decoration origin"});
     level.entities.push_back(origin);
     for (const Decoration& decoration : level.data.decorations)
     {
