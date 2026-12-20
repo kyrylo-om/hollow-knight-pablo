@@ -37,3 +37,6 @@ CMakeUserPresets.json
 
 # clangd
 .cache/
+
+# Python
+__pycache__/

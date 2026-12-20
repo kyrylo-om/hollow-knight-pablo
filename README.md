@@ -151,8 +151,19 @@ does not need Python.
 | `air_ready`               | falling after a dash or swing: the hammer goes to the shoulder |
 | `hurt`, `death`           | touching thorns                                                |
 
-`tools/art/generate_pablo.py` draws an older placeholder Pablo into the same folders. Do not
-run it: it overwrites the current frames.
+### Redrawing Pablo
+
+`tools/art/generate_pablo.py` draws all of these frames and the sparks in `art/impact/`. It cuts
+the mask and the hammer out of `tools/art/pablo_sheet.jpg` and draws the rest in the poses listed
+in `tools/art/pablo_poses.py`. To change a movement, edit its poses, then draw and pack it:
+
+```sh
+pip install opencv-python-headless numpy scipy
+python3 tools/art/generate_pablo.py --only run,jump   # without --only: every animation
+python3 tools/pack_sprites.py
+```
+
+The script replaces the frames of the animations it draws, so leave out the ones edited by hand.
 
 ## Code
 
@@ -176,6 +187,6 @@ CMakeLists.txt      settings Ember requires, Ember itself, then the game
 CMakePresets.json   debug and release builds with Ninja and g++-16
 art/                source art: frames per animation and their sprite.json
 assets/             what the game loads: sprite sheets, levels, tuning; all embedded
-tools/              sprite packer and the placeholder art generator
+tools/              sprite packer and the script that draws the frames of Pablo
 game/               the game executable and its sources
 ```
