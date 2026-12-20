@@ -83,6 +83,9 @@ struct Animator
     float speed = 1.0f;
     /// Whether the image is mirrored. Sprite sheets face right.
     bool is_facing_left = false;
+    /// From 0 to 1: shows this part of the animation instead of playing it by time, for
+    /// animations that follow something else, such as the speed of a jump. Negative: plays.
+    float progress = -1.0f;
     /// Whether an animation that does not loop has reached its last frame.
     bool is_finished = false;
     /// Index of the frame on show into `AtlasFile::frames`, or -1 before the first update.

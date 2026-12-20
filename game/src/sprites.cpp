@@ -88,7 +88,11 @@ int current_frame(const AtlasAnimation& animation, Animator& animator)
         return animation.frames.front();
     }
     float time = animator.time;
-    if (animation.is_looping)
+    if (animator.progress >= 0.0f)
+    {
+        time = std::min(animator.progress, 1.0f) * length;
+    }
+    else if (animation.is_looping)
     {
         time = std::fmod(time, length);
     }
@@ -134,6 +138,7 @@ void Animator::restart(std::string_view name)
 {
     animation = name;
     time = 0.0f;
+    progress = -1.0f;
     is_finished = false;
 }
 
