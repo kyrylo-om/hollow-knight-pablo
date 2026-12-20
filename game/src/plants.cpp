@@ -386,9 +386,9 @@ void break_plants(World& world)
     {
         return;
     }
-    if (const std::optional<StrikeReach> reach = hammer_reach(world, level->player))
+    for (const StrikeReach& reach : hammer_reaches(world, level->player))
     {
-        strike_plants(world, *reach, world.get<Transform>(level->player).position.x);
+        strike_plants(world, reach, world.get<Transform>(level->player).position.x);
     }
 }
 

@@ -276,10 +276,11 @@ struct StrikeReach
 /// Whether a blow hits a rectangle in world units. The distance is measured from the point of its
 /// line that is closest to the center of the rectangle.
 bool reaches(const StrikeReach& reach, const ember::Rect& rect);
-/// Where the hammer of Pablo hits now, during a swing, a spin or a whirl, or nothing. Surfaces
-/// are found by `strike_with_hammer`; this is for things without a collider.
-std::optional<StrikeReach> hammer_reach(const ember::ecs::World& world,
-                                        ember::ecs::Entity player);
+/// Where the hammer of Pablo hits in this fixed step, during a swing, a spin or a whirl; empty
+/// otherwise. A swing gives several reaches: in one step the hammer sweeps an arc from where it
+/// was at the last step. Surfaces are found by `strike_with_hammer`; this is for things without
+/// a collider. `Stage::FixedUpdate`.
+std::vector<StrikeReach> hammer_reaches(const ember::ecs::World& world, ember::ecs::Entity player);
 /// Chooses the animation that fits what he does. `Stage::Update`.
 void choose_player_animation(ember::ecs::World& world);
 

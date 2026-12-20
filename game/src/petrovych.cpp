@@ -915,7 +915,12 @@ bool take_damage(World& world, Entity entity, int damage)
 // bursts cabbages.
 void take_blows(World& world, Entity entity, const Player& player)
 {
-    const std::optional<StrikeReach> reach = hammer_reach(world, world.resource<Level>().player);
+    const std::vector<StrikeReach> hammer = hammer_reaches(world, world.resource<Level>().player);
+    const auto is_reached = [&hammer](const Rect& rect)
+    {
+        return std::ranges::any_of(hammer, [&rect](const StrikeReach& reach)
+                                   { return reaches(reach, rect); });
+    };
     Petrovych& boss = world.get<Petrovych>(entity);
     const float left = std::max({player.attack_left, player.spin_left, player.whirl_left});
     // A new blow has more time left than the last one had
@@ -924,12 +929,12 @@ void take_blows(World& world, Entity entity, const Player& player)
         boss.is_struck = false;
     }
     boss.blow_left = left;
-    if (!reach)
+    if (hammer.empty())
     {
         return;
     }
     const Rect body = standing_at(world.get<Transform>(entity).position, body_size(boss));
-    if (!boss.is_struck && reaches(*reach, body))
+    if (!boss.is_struck && is_reached(body))
     {
         boss.is_struck = true;
         const PetrovychTuning& t = tuning(world);
@@ -946,7 +951,7 @@ void take_blows(World& world, Entity entity, const Player& player)
     std::vector<Entity> hit;
     for (auto [cabbage_entity, cabbage, transform] : world.view<const Cabbage, const Transform>())
     {
-        if (reaches(*reach, around(transform.position, {cabbage_radius, cabbage_radius})))
+        if (is_reached(around(transform.position, {cabbage_radius, cabbage_radius})))
         {
             hit.push_back(cabbage_entity);
         }

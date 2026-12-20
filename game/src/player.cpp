@@ -57,12 +57,19 @@ struct HammerPose
 };
 // From above his head down to the ground in front of him
 constexpr std::array hammer_path{
+    HammerPose{0.343f, {23.0f, -163.0f}, {27.0f, -180.0f}, {55.0f, -155.0f}},
     HammerPose{0.360f, {73.0f, -142.0f}, {82.0f, -158.0f}, {104.0f, -124.0f}},
     HammerPose{0.385f, {97.0f, -86.0f}, {115.0f, -92.0f}, {109.0f, -51.0f}},
     HammerPose{0.400f, {100.0f, -32.0f}, {118.0f, -30.0f}, {100.0f, 5.0f}},
 };
+/// Surfaces are struck from this part of the swing on: above his head the hammer would stop at
+/// a low ceiling before it comes down.
+constexpr float surface_start = 0.36f;
 /// Until this part of the swing the hammer is held down and hits the ground if he lands.
 constexpr float strike_end = 0.6f;
+/// In one fixed step the head of the hammer sweeps a wide arc, so the reaches of a step follow
+/// it at most this part of the swing apart.
+constexpr float sweep_spacing = 0.005f;
 /// How far the hammer reaches around its shaft.
 constexpr float hammer_radius = 24.0f;
 /// The whirl, measured from the "whirl" frames: the hammer goes this far to both sides of the
@@ -951,7 +958,7 @@ void strike_with_hammer(World& world)
         }
 
         const float time = 1.0f - player.attack_left / t.attack_time;
-        if (player.attack_left <= 0.0f || player.has_struck || time < hammer_path.front().time ||
+        if (player.attack_left <= 0.0f || player.has_struck || time < surface_start ||
             time > strike_end)
         {
             continue;
@@ -993,31 +1000,41 @@ bool reaches(const StrikeReach& reach, const ember::Rect& rect)
     return (nearest - point).length() <= reach.radius;
 }
 
-std::optional<StrikeReach> hammer_reach(const World& world, Entity entity)
+std::vector<StrikeReach> hammer_reaches(const World& world, Entity entity)
 {
     const Player& player = world.get<Player>(entity);
     const Vec2 center = world.get<Transform>(entity).position;
     if (is_spinning(player))
     {
-        return StrikeReach{.from = center, .to = center, .radius = spin_radius};
+        return {StrikeReach{.from = center, .to = center, .radius = spin_radius}};
     }
     if (player.whirl_left > 0.0f)
     {
-        return StrikeReach{.from = center - Vec2{whirl_reach, 0.0f},
-                           .to = center + Vec2{whirl_reach, 0.0f},
-                           .radius = whirl_radius};
+        return {StrikeReach{.from = center - Vec2{whirl_reach, 0.0f},
+                            .to = center + Vec2{whirl_reach, 0.0f},
+                            .radius = whirl_radius}};
     }
-    const float time = 1.0f - player.attack_left / tuning(world).attack_time;
+    const float attack_time = tuning(world).attack_time;
+    const float time = 1.0f - player.attack_left / attack_time;
     if (player.attack_left <= 0.0f || time < hammer_path.front().time || time > strike_end)
     {
-        return std::nullopt;
+        return {};
     }
     const Vec2 feet = center + Vec2{0.0f, player_size.y / 2.0f};
     const auto place = [&player, feet](Vec2 offset)
     { return feet + Vec2{player.is_facing_left ? -offset.x : offset.x, offset.y}; };
-    return StrikeReach{.from = place(shoulder),
-                       .to = place(hammer_at(time).outside),
-                       .radius = hammer_radius};
+    // From where the hammer was at the last step, or where the swing starts
+    const float step = world.resource<ember::core::Time>().fixed_delta.count() / attack_time;
+    const float start = std::max(time - step, hammer_path.front().time);
+    const int moves = std::max(1, static_cast<int>(std::ceil((time - start) / sweep_spacing)));
+    std::vector<StrikeReach> reaches;
+    for (int i = 0; i <= moves; ++i)
+    {
+        const float at = start + (time - start) * static_cast<float>(i) / static_cast<float>(moves);
+        reaches.push_back(
+            {.from = place(shoulder), .to = place(hammer_at(at).outside), .radius = hammer_radius});
+    }
+    return reaches;
 }
 
 void choose_player_animation(World& world)
