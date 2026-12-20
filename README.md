@@ -279,7 +279,7 @@ Moss, leaves, vines, mushrooms and the like are pictures of their own in `art/ov
 | hanging            | `vine_a`, `vine_b`, `vine_c`, `vine_short`, `vine_long`, `roots`, `roots_mossy`, `lantern`, `garland`, `bamboo_chimes`, `stone_lantern`           |
 | on the bamboo      | `lichen`, `leaves_pair`, `rope_cross`, `rope_bow`, `lashing_56`, `lashing_100`                                      |
 
-Plants break under the hammer: bamboo, grass, sprouts. A decoration is a plant if `art/overlays/` also
+Plants break under the hammer and the shots of the gun: bamboo, grass, sprouts. A decoration is a plant if `art/overlays/` also
 has a picture of what is left of it, named with `_cut` at the end, such as `grass_cut`. What flies
 off is in `art/debris/`; how many pieces a plant gives is in `pieces_of_plants` in
 `game/src/plants.cpp`, and one that is not listed there gives a few leaves. Broken plants are whole
@@ -339,7 +339,7 @@ python3 tools/pack_sprites.py
 game/src/assets.cppm    embedded files, the live assets/ folder in debug builds, AssetVersion
 game/src/sprites.cppm   sprite sheets, Animator, sprites that follow physics bodies smoothly
 game/src/player.cppm    Pablo: input, movement, dash, hammer swing, spin, whirl, gun, animations
-game/src/plants.cppm    plants that break under the hammer, and their pieces
+game/src/plants.cppm    plants that break under the hammer and the gun, and their pieces
 game/src/effects.cppm   hammer sparks and other one-time animations, dash and charge particles
 game/src/level.cppm     the room from a level file, exits, background, spores, camera
 game/src/transition.cppm  the way from room to room behind the bamboo stalks

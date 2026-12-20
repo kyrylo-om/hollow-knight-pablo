@@ -788,17 +788,17 @@ void strike_with_hammer(World& world)
     }
 }
 
-std::optional<HammerReach> hammer_reach(const World& world, Entity entity)
+std::optional<StrikeReach> hammer_reach(const World& world, Entity entity)
 {
     const Player& player = world.get<Player>(entity);
     const Vec2 center = world.get<Transform>(entity).position;
     if (is_spinning(player))
     {
-        return HammerReach{.from = center, .to = center, .radius = spin_radius};
+        return StrikeReach{.from = center, .to = center, .radius = spin_radius};
     }
     if (player.whirl_left > 0.0f)
     {
-        return HammerReach{.from = center - Vec2{whirl_reach, 0.0f},
+        return StrikeReach{.from = center - Vec2{whirl_reach, 0.0f},
                            .to = center + Vec2{whirl_reach, 0.0f},
                            .radius = whirl_radius};
     }
@@ -810,7 +810,7 @@ std::optional<HammerReach> hammer_reach(const World& world, Entity entity)
     const Vec2 feet = center + Vec2{0.0f, player_size.y / 2.0f};
     const auto place = [&player, feet](Vec2 offset)
     { return feet + Vec2{player.is_facing_left ? -offset.x : offset.x, offset.y}; };
-    return HammerReach{.from = place(shoulder),
+    return StrikeReach{.from = place(shoulder),
                        .to = place(hammer_at(time).outside),
                        .radius = hammer_radius};
 }

@@ -229,9 +229,9 @@ void bounce_off(ember::ecs::World& world, ember::ecs::Entity player, ember::ecs:
 /// Finds what the hammer hits during a swing and publishes `HammerStruck`, and bounces him off
 /// what a spin hits. `Stage::FixedUpdate`, after `move_player`.
 void strike_with_hammer(ember::ecs::World& world);
-/// What the hammer hits at this moment: everything within `radius` of the line between two
+/// What a blow hits: everything within `radius` of the line between two
 /// points, in world units.
-struct HammerReach
+struct StrikeReach
 {
     ember::Vec2 from{};
     ember::Vec2 to{};
@@ -239,7 +239,7 @@ struct HammerReach
 };
 /// Where the hammer of Pablo hits now, during a swing, a spin or a whirl, or nothing. Surfaces
 /// are found by `strike_with_hammer`; this is for things without a collider.
-std::optional<HammerReach> hammer_reach(const ember::ecs::World& world,
+std::optional<StrikeReach> hammer_reach(const ember::ecs::World& world,
                                         ember::ecs::Entity player);
 /// Chooses the animation that fits what he does. `Stage::Update`.
 void choose_player_animation(ember::ecs::World& world);

@@ -47,6 +47,13 @@ constexpr std::array pieces_of_plants{
 /// Any other plant.
 constexpr Pieces other_pieces{.plant = {}, .leaves = 3};
 
+/// What breaks: every plant, or only those without stalks of bamboo.
+enum class Cut
+{
+    All,
+    Grass,
+};
+
 /// The part of a picture's width that counts as the plant; the rest is tips of leaves.
 constexpr float solid_width = 0.7f;
 
@@ -93,9 +100,15 @@ Vec2 center_of(const Rect& rect)
     return rect.position + rect.size * 0.5f;
 }
 
-// Whether the rectangle is within the reach of the hammer, measured from the point of the
+const Pieces& pieces_of(std::string_view plant)
+{
+    const auto known = std::ranges::find(pieces_of_plants, plant, &Pieces::plant);
+    return known != pieces_of_plants.end() ? *known : other_pieces;
+}
+
+// Whether the rectangle is within the reach of the blow, measured from the point of the
 // shaft that is closest to its center.
-bool touches(const HammerReach& reach, const Rect& rect)
+bool touches(const StrikeReach& reach, const Rect& rect)
 {
     const Vec2 along = reach.to - reach.from;
     const float length = ember::dot(along, along);
@@ -109,6 +122,38 @@ bool touches(const HammerReach& reach, const Rect& rect)
     return (nearest - point).length() <= reach.radius;
 }
 
+// Where a line enters the rectangle, or its start if that is inside, or nothing.
+std::optional<Vec2> entry_point(const Rect& rect, Vec2 from, Vec2 to)
+{
+    const Vec2 way = to - from;
+    float first = 0.0f;
+    float last = 1.0f;
+    const auto clip = [&first, &last](float start, float step, float low, float high)
+    {
+        if (step == 0.0f)
+        {
+            return start >= low && start <= high;
+        }
+        const float a = (low - start) / step;
+        const float b = (high - start) / step;
+        first = std::max(first, std::min(a, b));
+        last = std::min(last, std::max(a, b));
+        return first <= last;
+    };
+    if (!clip(from.x, way.x, rect.position.x, rect.position.x + rect.size.x) ||
+        !clip(from.y, way.y, rect.position.y, rect.position.y + rect.size.y))
+    {
+        return std::nullopt;
+    }
+    return from + way * first;
+}
+
+// The direction from a blow at `origin_x` to `x`: 1 to the right, -1 to the left.
+float away_from(float origin_x, float x)
+{
+    return x >= origin_x ? 1.0f : -1.0f;
+}
+
 // What a sprite covers; its transform is the center of its picture.
 Rect covered_by(const Transform& transform, const ember::ecs::Sprite& sprite)
 {
@@ -116,7 +161,7 @@ Rect covered_by(const Transform& transform, const ember::ecs::Sprite& sprite)
     return {.position = transform.position - size * 0.5f, .size = size};
 }
 
-// Away from the hammer's owner and up, each piece a little differently.
+// Away from where the blow came from and up, each piece a little differently.
 Vec2 throw_velocity(std::minstd_rand& random, float direction, float strength)
 {
     return Vec2{direction * random_between(random, 40.0f, 420.0f) +
@@ -174,8 +219,7 @@ void break_plant(World& world, Level& level, Entity entity, float direction)
     Animator& animator = world.get<Animator>(entity);
     const Rect area =
         covered_by(world.get<Transform>(entity), world.get<ember::ecs::Sprite>(entity));
-    const auto known = std::ranges::find(pieces_of_plants, animator.animation, &Pieces::plant);
-    const Pieces pieces = known != pieces_of_plants.end() ? *known : other_pieces;
+    const Pieces& pieces = pieces_of(animator.animation);
     plant.is_cut = true;
     animator.play(animator.animation + std::string{cut_suffix});
 
@@ -278,51 +322,85 @@ void fly(const LevelFile& data, Debris& debris, Transform& transform, float dt)
     }
 }
 
-} // namespace
-
-void break_plants(World& world)
+// Breaks the plants within reach. Their pieces fly away from `origin_x`.
+void cut_plants(World& world, const StrikeReach& reach, float origin_x, Cut cut)
 {
     Level* level = world.try_resource<Level>();
-    if (level == nullptr || !world.is_alive(level->player))
+    if (level == nullptr)
     {
         return;
     }
-    const std::optional<HammerReach> reach = hammer_reach(world, level->player);
-    if (!reach)
-    {
-        return;
-    }
-    const float owner_x = world.get<Transform>(level->player).position.x;
-    const auto away = [owner_x](float x)
-    {
-        return x >= owner_x ? 1.0f : -1.0f;
-    };
-
-    for (auto [entity, debris, transform] : world.view<Debris, const Transform>())
-    {
-        if (debris.is_resting && touches(*reach, {.position = transform.position, .size = {}}))
-        {
-            std::minstd_rand& random = debris_random(world);
-            debris.is_resting = false;
-            debris.age = 0.0f;
-            debris.velocity = throw_velocity(random, away(transform.position.x), 0.7f);
-            debris.spin = random_between(random, -10.0f, 10.0f);
-        }
-    }
-
     // Breaking a plant creates entities, so the plants are found first
     std::vector<std::pair<Entity, float>> hit;
-    for (auto [entity, plant, transform, sprite] :
-         world.view<const Plant, const Transform, const ember::ecs::Sprite>())
+    for (auto [entity, plant, animator, transform, sprite] :
+         world.view<const Plant, const Animator, const Transform, const ember::ecs::Sprite>())
     {
-        if (!plant.is_cut && touches(*reach, covered_by(transform, sprite)))
+        const bool can_break = cut == Cut::All || pieces_of(animator.animation).stalks == 0;
+        if (!plant.is_cut && can_break && touches(reach, covered_by(transform, sprite)))
         {
-            hit.emplace_back(entity, away(transform.position.x));
+            hit.emplace_back(entity, away_from(origin_x, transform.position.x));
         }
     }
     for (const auto& [entity, direction] : hit)
     {
         break_plant(world, *level, entity, direction);
+    }
+}
+
+} // namespace
+
+void strike_plants(World& world, const StrikeReach& reach, float origin_x)
+{
+    // The pieces first, so that those of the plants broken now keep their own flight
+    for (auto [entity, debris, transform] : world.view<Debris, const Transform>())
+    {
+        if (debris.is_resting && touches(reach, {.position = transform.position, .size = {}}))
+        {
+            std::minstd_rand& random = debris_random(world);
+            debris.is_resting = false;
+            debris.age = 0.0f;
+            debris.velocity =
+                throw_velocity(random, away_from(origin_x, transform.position.x), 0.7f);
+            debris.spin = random_between(random, -10.0f, 10.0f);
+        }
+    }
+    cut_plants(world, reach, origin_x, Cut::All);
+}
+
+void cut_grass(World& world, const StrikeReach& reach, float origin_x)
+{
+    cut_plants(world, reach, origin_x, Cut::Grass);
+}
+
+std::optional<Vec2> find_bamboo(const World& world, Vec2 from, Vec2 to)
+{
+    std::optional<Vec2> nearest;
+    for (auto [entity, plant, animator, transform, sprite] :
+         world.view<const Plant, const Animator, const Transform, const ember::ecs::Sprite>())
+    {
+        if (plant.is_cut || pieces_of(animator.animation).stalks == 0)
+        {
+            continue;
+        }
+        const std::optional<Vec2> point = entry_point(covered_by(transform, sprite), from, to);
+        if (point && (!nearest || (*point - from).length() < (*nearest - from).length()))
+        {
+            nearest = point;
+        }
+    }
+    return nearest;
+}
+
+void break_plants(World& world)
+{
+    const Level* level = world.try_resource<Level>();
+    if (level == nullptr || !world.is_alive(level->player))
+    {
+        return;
+    }
+    if (const std::optional<StrikeReach> reach = hammer_reach(world, level->player))
+    {
+        strike_plants(world, *reach, world.get<Transform>(level->player).position.x);
     }
 }
 

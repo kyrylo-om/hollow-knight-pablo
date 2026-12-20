@@ -5,6 +5,7 @@ import ember.core;
 import ember.ecs;
 import ember.physics;
 import ember.render;
+import game.plants;
 import game.player;
 import std;
 
@@ -129,6 +130,12 @@ constexpr Emitter ember_emitter{.emission_rate = 0.0f,
                                 .end_size = 2.0f};
 // Against a surface the sparks fly off it, within this angle of its normal
 constexpr float surface_spread = 1.4f;
+// What a burst breaks: the plants this far around it
+constexpr float blast_radius = 75.0f;
+// The wake of an orb shears grass this far from it; the barrel is higher than any grass
+constexpr float wake_radius = 62.0f;
+// How far around the barrel plants break when he fires among them
+constexpr float barrel_radius = 12.0f;
 // The flash: a disc that grows and fades quickly
 constexpr float flash_time = 0.16f;
 constexpr float flash_start_radius = 14.0f;
@@ -170,6 +177,7 @@ void burst(World& world, Vec2 point, Vec2 normal)
                                   .has_flash = has_flash});
         has_flash = false;
     }
+    strike_plants(world, {.from = point, .to = point, .radius = blast_radius}, point.x);
 }
 
 // Ends the flight of an orb: it bursts and stops leaving a trail, whose sparks fade before the
@@ -195,6 +203,9 @@ void fire_orbs(World& world)
 {
     for (const GunFired& shot : world.resource<ember::core::EventBus>().read<GunFired>())
     {
+        strike_plants(world,
+                      {.from = shot.from, .to = shot.muzzle, .radius = barrel_radius},
+                      shot.from.x);
         // A wall between him and the muzzle takes the shot at once
         const auto hit = ember::physics::raycast(world, shot.from, shot.muzzle);
         if (hit && !world.has<Player>(hit->entity))
@@ -230,6 +241,8 @@ void fly_orbs(World& world)
         Vec2 normal{};
     };
     std::vector<Hit> hits;
+    // The ways flown in this frame, for the grass under them
+    std::vector<std::pair<Vec2, Vec2>> ways;
     for (auto [entity, orb, transform] : world.view<Orb, Transform>())
     {
         if (orb.has_burst)
@@ -245,7 +258,16 @@ void fly_orbs(World& world)
         const Vec2 next = orb.position + orb.velocity * dt;
         // It flies through Pablo, who may run into his own shots
         const auto hit = ember::physics::raycast(world, orb.position, next);
-        if (hit && !world.has<Player>(hit->entity))
+        const bool is_blocked = hit && !world.has<Player>(hit->entity);
+        const Vec2 end = is_blocked ? hit->point : next;
+        const std::optional<Vec2> bamboo = find_bamboo(world, orb.position, end);
+        ways.emplace_back(orb.position, bamboo.value_or(end));
+        if (bamboo)
+        {
+            hits.push_back({entity, *bamboo, {}});
+            continue;
+        }
+        if (is_blocked)
         {
             hits.push_back({entity, hit->point, hit->normal});
             continue;
@@ -260,6 +282,10 @@ void fly_orbs(World& world)
         // The particles of a frame all start at one point, so the point moves every frame
         std::uniform_real_distribution<float> around{-trail_width, trail_width};
         transform.position = orb.position + Vec2{around(orb.random), around(orb.random)};
+    }
+    for (const auto& [from, to] : ways)
+    {
+        cut_grass(world, {.from = from, .to = to, .radius = wake_radius}, from.x);
     }
     for (const Hit& hit : hits)
     {
