@@ -20,7 +20,10 @@ WIDTH, HEIGHT = CANVAS[0] * SCALE, CANVAS[1] * SCALE
 
 FAR_LEG = (0.05, 0.053, 0.062)
 SHAFT = (0.50, 0.41, 0.37)
+SHAFT_LIGHT = (0.66, 0.56, 0.49)
+WRAP = (0.30, 0.22, 0.20)
 BLADE = (0.66, 0.69, 0.75)
+BLADE_DARK = (0.45, 0.49, 0.57)
 CLOAK = (0.345, 0.56, 0.315)
 CLOAK_FRONT = (0.225, 0.40, 0.235)
 HAMMER_LENGTH = 74
@@ -104,6 +107,15 @@ def line(points: Sequence[Point], width: float, closed: bool = False) -> Image:
     return mask
 
 
+def stroke(points: Sequence[Point], widths: Sequence[float]) -> Image:
+    """Draws a pen line that gets thicker or thinner evenly from its start to its end."""
+    p = np.array(points, float)
+    along = np.gradient(p, axis=0)
+    normals = np.stack([-along[:, 1], along[:, 0]], 1) / np.linalg.norm(along, axis=1)[:, None]
+    half = np.linspace(widths[0], widths[1], len(p))[:, None] / 2
+    return polygon([*(p + normals * half), *(p - normals * half)[::-1]])
+
+
 def limb(points: Sequence[Point], widths: Sequence[float]) -> Image:
     """Draws a tapered limb through two points, or through three with a soft bend."""
     mask = empty_mask()
@@ -147,9 +159,10 @@ def cloak(
     flutter: float,
     teeth: int,
     color: Sequence[float],
-    folds: int,
 ) -> Image:
     """Draws a cloak that hangs from the neck along a curved spine and ends in leaf teeth.
+
+    A fold runs from the neck to every notch between two teeth, and a vein to every tip.
 
     `angles` and `widths` are the values at the neck and at the hem. A wave of strength
     `flutter` runs down the spine once while `phase` grows by 1.
@@ -179,11 +192,14 @@ def cloak(
         return point + across * width * np.array([-math.sin(heading), math.cos(heading)])
 
     hem = []
+    tips = []
     for i in range(teeth):
         start, end = 1 - 2 * i / teeth, 1 - 2 * (i + 1) / teeth
         tip = start * 0.72 + end * 0.28
         sway = 0.05 * math.sin(i * 2.3 + 2 * math.pi * phase)
-        hem.append(at(1.1 + sway + (0.05 if i % 2 else 0), tip * 1.1))
+        reach = 1.1 + sway + (0.05 if i % 2 else 0)
+        tips.append((reach, tip * 1.1))
+        hem.append(at(reach, tip * 1.1))
         if i < teeth - 1:
             hem.append(at(0.90, end))
     sides = np.linspace(0, 0.93, 14)
@@ -199,13 +215,36 @@ def cloak(
     shaded = np.float32(color) * (0.72 + 0.28 * light)
     image = np.dstack([shaded * alpha, alpha]).astype(np.float32)
 
-    creases = empty_mask()
-    for i in range(folds):
-        across = 0.55 - 1.15 * i / folds
-        stretch = np.linspace(0.12 + 0.16 * (i % 2), 0.86 - 0.16 * ((i + 1) % 2), 14)
-        crease = [at(s, across * (0.25 + 0.75 * s) + 0.10 * math.sin(3 * s + i)) for s in stretch]
-        creases = np.maximum(creases, line(crease, 0.55))
-    image = over(image, paint(np.minimum(creases, mask), INK, 0.85))
+    def along_cloth(start: Point, end: Point) -> list[Image]:
+        """Line over the cloth between two points given as (along, across), gently bent."""
+        steps = np.linspace(0, 1, 14)
+        bend = 0.07 * np.sin(math.pi * steps)
+        return [
+            at(start[0] + (end[0] - start[0]) * t, start[1] + (end[1] - start[1]) * t + b)
+            for t, b in zip(steps, bend)
+        ]
+
+    def inside(drawing: Image) -> Image:
+        return np.minimum(drawing, mask)
+
+    dark = [c * 0.66 for c in color]
+    bright = [min(1, c * 1.28) for c in color]
+    for along, across in tips:
+        vein = along_cloth((0.45, across * 0.62), (along - 0.09, across * 0.97))
+        image = over(image, paint(inside(stroke(vein, [0.5, 1.0])), bright, 0.75))
+        for s in (0.70, 0.84):
+            for side in (-1, 1):
+                start = (s, across * (0.35 + 0.6 * s))
+                branch = along_cloth(start, (s + 0.10, start[1] + side * 0.13))
+                image = over(image, paint(inside(stroke(branch, [0.7, 0.3])), bright, 0.6))
+    lit_edge = along_cloth((0.10, 0.74), (0.90, 0.86))
+    image = over(image, paint(inside(stroke(lit_edge, [0.8, 1.6])), bright, 0.8))
+    for i in range(1, teeth):
+        across = 1 - 2 * i / teeth
+        fold = along_cloth((0.10 + 0.07 * (i % 2), across * 0.45), (0.91, across))
+        far_side = along_cloth((0.10, across * 0.45 - 0.05), (0.95, across - 0.24))
+        image = over(image, paint(inside(polygon([*fold, *far_side[::-1]])), dark, 0.8))
+        image = over(image, paint(inside(stroke(fold, [0.4, 1.5])), INK))
     return over(image, paint(line(outline, 1.15, closed=True), INK))
 
 
@@ -221,10 +260,22 @@ def _hammer(grip: Point, angle: float, reach: float) -> list[Image]:
         (end[0] + ux * 5, end[1] + uy * 5),
         (end[0] + uy * 3.6, end[1] - ux * 3.6),
     ]
+
+    def on_shaft(distance: float, side: float) -> Point:
+        """Point at a distance from the end of the shaft, to one side of its middle."""
+        return end[0] + ux * distance - uy * side, end[1] + uy * distance + ux * side
+
+    wrap = []
+    for distance in (8, 11, 14, 52, 55, 58):
+        band = line([on_shaft(distance, -1.5), on_shaft(distance + 1.6, 1.5)], 1.7)
+        wrap.append(paint(band, WRAP))
     return [
         paint(line(shaft, 4.3), INK),
         paint(line(shaft, 2.4), SHAFT),
+        paint(line([on_shaft(9, -0.7), on_shaft(HAMMER_LENGTH - 7, -0.7)], 0.7), SHAFT_LIGHT),
+        *wrap,
         paint(polygon(blade), BLADE),
+        paint(polygon([blade[0], blade[1], blade[2]]), BLADE_DARK),
         paint(line(blade, 1.2, closed=True), INK),
         place(HAMMER, head, angle - 180, (0.9, 0.9)),
     ]
@@ -280,7 +331,6 @@ def draw(pose: Pose) -> Image:
                 p["flutter"],
                 teeth=2,
                 color=CLOAK_FRONT,
-                folds=1,
             )
         )
     layers.append(
@@ -293,7 +343,6 @@ def draw(pose: Pose) -> Image:
             p["flutter"],
             teeth=4,
             color=CLOAK,
-            folds=3,
         )
     )
     if not in_front:
