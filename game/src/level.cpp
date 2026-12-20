@@ -137,7 +137,7 @@ std::vector<Pillar> make_pillars(const Block& bounds)
     {
         for (float x = bounds.x; x < bounds.x + bounds.width; x += 260.0f + 200.0f * unit(random))
         {
-            pillars.push_back({.x = x, .width = 40.0f + 70.0f * unit(random) * depth,
+            pillars.push_back({.x = x, .width = std::round(40.0f + 70.0f * unit(random) * depth),
                                .depth = depth});
         }
     }
@@ -282,26 +282,23 @@ void follow_player(World& world)
 void draw_level(World& world)
 {
     const Level* level = world.try_resource<Level>();
-    const CameraRig* rig = world.try_resource<CameraRig>();
-    if (level == nullptr || rig == nullptr)
+    if (level == nullptr)
     {
         return;
     }
     ShapeQueue& shapes = world.resource<ShapeQueue>();
     const Block& bounds = level->data.bounds;
-    const Vec2 camera = world.get<ember::ecs::Camera>(rig->camera).position;
 
-    // Pillars far behind move slower than the camera. A point at depth d is drawn at
-    // camera + (point - camera) * d, so depth 1 is at the level and 0 never moves.
     // Made again every frame from the bounds, a few dozen numbers, so a reloaded level with
     // other bounds gets a fitting background
     for (const Pillar& pillar : make_pillars(bounds))
     {
-        const float x = std::round(camera.x + (pillar.x - camera.x) * pillar.depth);
-        const float top = std::round(camera.y + (bounds.y - 400.0f - camera.y) * pillar.depth);
-        shapes.add({.geometry = RectShape{.rect = {{x, top}, {pillar.width, bounds.height + 800.0f}}},
+        const Vec2 corner{pillar.x, bounds.y - 400.0f};
+        shapes.add({.geometry = RectShape{.rect = {corner, {pillar.width, bounds.height + 800.0f}}},
                     .color = pillar.depth < 0.5f ? far_pillar : near_pillar,
-                    .layer = ember::render::layer::background + static_cast<int>(pillar.depth * 10.0f)});
+                    .layer = ember::render::layer::background +
+                             static_cast<int>(pillar.depth * 10.0f),
+                    .parallax = {.depth = pillar.depth, .origin = corner}});
     }
 
     for (const Block& block : level->data.thorns)
