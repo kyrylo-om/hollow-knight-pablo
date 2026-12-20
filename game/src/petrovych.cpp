@@ -877,12 +877,13 @@ bool can_be_hurt(const Petrovych& boss)
     return boss.health > 0 && boss.act != Act::Waiting && !is_turning;
 }
 
-void take_damage(World& world, Entity entity, int damage)
+// Returns whether the blow hurt him
+bool take_damage(World& world, Entity entity, int damage)
 {
     Petrovych& boss = world.get<Petrovych>(entity);
     if (!can_be_hurt(boss))
     {
-        return;
+        return false;
     }
     const PetrovychTuning& t = tuning(world);
     boss.health = std::max(0, boss.health - damage);
@@ -910,9 +911,11 @@ void take_damage(World& world, Entity entity, int damage)
         boss.damage = 0;
         start(boss, Act::Staggering);
     }
+    return true;
 }
 
-// The hammer hits him once per swing, whirl and turn of a spin, and bursts cabbages.
+// The hammer hits him once per swing, whirl and turn of a spin, which gives Pablo soul, and
+// bursts cabbages.
 void take_blows(World& world, Entity entity, const Player& player)
 {
     const std::optional<StrikeReach> reach = hammer_reach(world, world.resource<Level>().player);
@@ -933,10 +936,13 @@ void take_blows(World& world, Entity entity, const Player& player)
     {
         boss.is_struck = true;
         const PetrovychTuning& t = tuning(world);
-        take_damage(world, entity,
-                    is_spinning(player)        ? t.spin_damage
-                    : player.whirl_left > 0.0f ? t.whirl_damage
-                                               : t.swing_damage);
+        const int damage = is_spinning(player)        ? t.spin_damage
+                           : player.whirl_left > 0.0f ? t.whirl_damage
+                                                      : t.swing_damage;
+        if (take_damage(world, entity, damage))
+        {
+            gain_soul(world, world.resource<Level>().player);
+        }
     }
     std::vector<Entity> hit;
     for (auto [cabbage_entity, cabbage, transform] : world.view<const Cabbage, const Transform>())
