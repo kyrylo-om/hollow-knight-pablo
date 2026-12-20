@@ -1,5 +1,5 @@
-// Pablo, the character the player controls: walking, jumping, dashing and swinging
-// his hammer.
+// Pablo, the character the player controls: walking, jumping, dashing, swinging
+// his hammer, getting hurt and dying.
 //
 // The keys are read once per frame into `Player`; the movement runs in the fixed physics
 // step, so it behaves the same at any frame rate. Physics only resolves collisions: Pablo's
@@ -54,6 +54,28 @@ struct MovementTuning
     float attack_move_factor = 0.25f;
     /// A dash or swing pressed this long before it is possible happens as soon as it is.
     float action_buffer_time = 0.12f;
+    /// Hits he survives, plus one.
+    int max_health = 3;
+    /// How long a hit takes the control away, and the speed at which it throws him back and up.
+    float hurt_time = 0.4f;
+    float hurt_speed = 260.0f;
+    float hurt_lift = 420.0f;
+    /// Time after a hit in which nothing can hurt him again.
+    float safe_time = 1.3f;
+    /// Time from his death until he appears at the start again; the same as the "death"
+    /// animation.
+    float death_time = 1.9f;
+};
+
+/// Published when the hammer hits a surface, at most once per swing.
+struct HammerStruck
+{
+    /// Entity whose collider was hit.
+    ember::ecs::Entity target{};
+    /// Where it was hit, in world units.
+    ember::Vec2 point{};
+    /// Unit vector pointing out of the surface at `point`.
+    ember::Vec2 normal{};
 };
 
 /// The character the player controls. On the physics body; the picture is a separate
@@ -88,6 +110,19 @@ struct Player
     /// Set when a dash or a swing starts, cleared when its animation has started.
     bool has_started_dash = false;
     bool has_started_attack = false;
+    /// Whether the swing in progress has hit a surface.
+    bool has_struck = false;
+    /// Hits left; 0 when he is dead.
+    int health = 3;
+    /// Seconds left without control after a hit, and until something can hurt him again.
+    float hurt_left = 0.0f;
+    float safe_left = 0.0f;
+    /// Seconds until he appears again after he died.
+    float death_left = 0.0f;
+    /// Where his feet are when he appears.
+    ember::Vec2 spawn{};
+    /// Set when he is hit, cleared when the animation has started.
+    bool has_been_hurt = false;
 };
 
 /// Size of Pablo's collider. The body's position is its center; his feet are at the bottom.
@@ -106,6 +141,12 @@ void read_player_input(ember::ecs::World& world);
 /// Walks, jumps, falls, dashes and swings the hammer.
 /// `Stage::FixedUpdate`, before the physics plugin.
 void move_player(ember::ecs::World& world);
+/// Takes one health from Pablo and throws him away from `source`, a point in world units.
+/// Nothing happens while he is dead or still safe after the last hit.
+void hurt_player(ember::ecs::World& world, ember::ecs::Entity player, ember::Vec2 source);
+/// Finds what the hammer hits during a swing and publishes `HammerStruck`.
+/// `Stage::FixedUpdate`, after `move_player`.
+void strike_with_hammer(ember::ecs::World& world);
 /// Chooses the animation that fits what he does. `Stage::Update`.
 void choose_player_animation(ember::ecs::World& world);
 
