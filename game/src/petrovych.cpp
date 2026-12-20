@@ -73,6 +73,8 @@ constexpr float blow_time = 0.16f;
 constexpr float hop_height = 85.0f;
 constexpr float hop_time = 0.42f;
 constexpr float leap_height = 190.0f;
+/// How fast he drops to the ground when a jump is cut short.
+constexpr float fall_speed = 900.0f;
 /// He aims the club rather than himself at Pablo.
 constexpr float club_reach = 94.0f;
 /// The step between the two blows of a double slam.
@@ -418,6 +420,13 @@ bool fly(Scene& scene, const Petrovych& boss, float time, float height)
     return part >= 1.0f;
 }
 
+// Brings him down to the ground if what he does now started in the middle of a jump: he can
+// fly into a rage, stagger or die in the air.
+void fall(Scene& scene)
+{
+    scene.feet.y = std::min(floor_of(scene.plan), scene.feet.y + fall_speed * scene.dt);
+}
+
 void step_forward(Scene& scene, const Petrovych& boss, float distance)
 {
     scene.feet.x = inside(scene.plan, scene.feet.x + side_of(boss) * distance);
@@ -755,6 +764,7 @@ void act_claw(Scene& scene, Petrovych& boss)
 void act_roar(Scene& scene, Petrovych& boss)
 {
     World& world = scene.world;
+    fall(scene);
     // The rage starts with a recoil, which also turns him into his other self
     const bool is_first = boss.last == Act::Staggering;
     const float start_time = is_first ? rage_pause : 0.0f;
@@ -784,9 +794,7 @@ void act_roar(Scene& scene, Petrovych& boss)
 void act_dying(Scene& scene, Petrovych& boss)
 {
     World& world = scene.world;
-    // He falls to the ground first if he dies in a jump
-    const float floor = floor_of(scene.plan);
-    scene.feet.y = std::min(floor, scene.feet.y + 900.0f * scene.dt);
+    fall(scene);
     pose(world, boss, "death", boss.time);
     const float length = length_of(world, "death");
     if (boss.done == 0 && boss.time >= frame_start(world, "death", 4))
@@ -851,7 +859,7 @@ void act(Scene& scene, Petrovych& boss)
             act_roar(scene, boss);
             return;
         case Act::Staggering:
-            scene.feet.y = std::min(floor_of(scene.plan), scene.feet.y + 900.0f * scene.dt);
+            fall(scene);
             pose(scene.world, boss, "hurt", boss.time);
             if (boss.time >= stagger_time)
             {
