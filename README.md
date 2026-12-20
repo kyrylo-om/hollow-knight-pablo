@@ -1,25 +1,85 @@
 # hollow-knight-pablo
 
-A 2D game built on [Ember](https://github.com/kyrylo-om/ember-engine). CMake downloads Ember
+A 2D action platformer about Pablo, a masked wanderer in a leaf cloak who carries a stone
+sword, built on [Ember](https://github.com/kyrylo-om/ember-engine). CMake downloads Ember
 with FetchContent and follows its `main` branch, so every configure picks up the newest engine.
 
-## Building
+So far: one test room, walking and jumping.
 
-Ember needs GCC 16.2 or newer, CMake 4.2 and Ninja. Ember's development container has all of
-them; run commands through Ember's `docker.sh` from this folder:
+| Key                  | Does                                                    |
+|----------------------|---------------------------------------------------------|
+| Arrows or A/D        | walk                                                    |
+| Z or Space           | jump; hold for a higher jump                            |
+| Escape               | quit                                                    |
+| F5 (debug)           | read `assets/` again (also happens on its own)          |
+| key left of 1 (debug)| Ember's debug overlay                                   |
+
+## Building and running
+
+The game needs GCC 16.2 or newer, CMake 4.2 and Ninja. Few systems have that compiler yet, so
+the usual way is Ember's development container, which has all three. It needs Linux on x86-64
+with Docker, and internet access the first time.
+
+### In the container (recommended)
+
+Once, get this repository and Ember next to it:
 
 ```sh
-git clone https://github.com/kyrylo-om/ember-engine.git ../ember-engine   # once, anywhere
-bash ../ember-engine/docker.sh cmake --preset debug
-bash ../ember-engine/docker.sh cmake --build --preset debug
-bash ../ember-engine/docker.sh build/debug/game/game
+git clone https://github.com/kyrylo-om/hollow-knight-pablo.git
+git clone https://github.com/kyrylo-om/ember-engine.git
+cd hollow-knight-pablo
 ```
 
-Inside the container `build/` is `build/docker/` on the host, so container builds and host
-builds do not mix.
+**Why clone Ember yourself when CMake downloads it?** The second clone is only there for
+`docker.sh`, the script that starts the container, and the Dockerfile it builds the container
+from. Both live in Ember's repository. CMake downloads Ember while it configures, but
+configuring already has to run inside the container, so the script must be on disk before
+that. The game is never compiled against this clone; it always uses the copy CMake downloads.
+Any location works; the commands below assume `../ember-engine`.
 
-To build on the host instead, `g++-16 --version` must report 16.2 or newer; the March 2026
-trunk snapshots fail to build Ember with "conflicting imported declaration" errors.
+Then, from this folder:
+
+```sh
+bash ../ember-engine/docker.sh cmake --preset debug          # configure
+bash ../ember-engine/docker.sh cmake --build --preset debug  # build
+bash ../ember-engine/docker.sh build/debug/game/game         # run
+```
+
+- **Configure** creates the build folder and downloads Ember's newest `main`. The first run
+  also builds the container image, which takes several minutes. After that, Docker only checks
+  that the image is still current.
+- **Build** compiles Ember's modules and the game. After you change code or a file in
+  `assets/`, only this step is needed.
+- **Run** opens the game window on your desktop. The container gets the display (X11, or
+  XWayland on Wayland), the GPU and the sound.
+
+Run the game through `docker.sh` as well. The binary links the C++ library of GCC 16, so
+started directly on the host it usually stops with ``version `GLIBCXX_3.4.36' not found``.
+
+Inside the container, `build/` maps to `build/docker/` on the host. Container builds and host
+builds therefore do not mix, and the game binary on the host is
+`build/docker/debug/game/game`.
+
+`bash ../ember-engine/docker.sh` with no command opens a shell in the container, where the
+same commands work without the prefix. When Ember starts to need a newer compiler, update the
+clone with `git -C ../ember-engine pull` so that the container gets it too.
+
+### Debug and release
+
+| Preset    | Binary                   | What it is like                                                   |
+|-----------|--------------------------|-------------------------------------------------------------------|
+| `debug`   | `build/debug/game/game`  | Reloads `assets/` from disk while running, debug overlay, F5      |
+| `release` | `build/release/game/game`| Optimized; uses only the assets embedded at build time            |
+
+For a release build, replace `debug` with `release` in all three commands. Every build embeds
+`assets/`, so the binary runs from any folder.
+
+### On the host
+
+If `g++-16 --version` reports 16.2 or newer, the same three commands work without the
+`docker.sh` prefix, and the game is at `build/debug/game/game`. The March 2026 trunk
+snapshots (16.0.1) fail to build Ember with "conflicting imported declaration" errors. Editors
+that support CMake presets, such as VS Code with CMake Tools, offer `debug` and `release` too.
 
 ## Working on Ember at the same time
 
@@ -32,10 +92,75 @@ trunk snapshots fail to build Ember with "conflicting imported declaration" erro
   sees only this repository's folder, so there the checkout has to be inside it (for example
   an ignored `build/ember-engine`).
 
+## Art and the asset pipeline
+
+```text
+art/pablo/run/01.png …     frames, one folder per animation     edited by artists
+art/pablo/sprite.json      pivot, fps, looping per animation    edited by artists
+        │  python3 tools/pack_sprites.py   (or --watch)
+        ▼
+assets/sprites/pablo.png   one sprite sheet, borders trimmed    generated, committed
+assets/sprites/pablo.json  frame rectangles, pivots, animations generated, committed
+        │  build: every file in assets/ is embedded with #embed
+        ▼
+the game                   debug builds also read assets/ from disk and reload on change
+```
+
+**Artists work on single frames, the game uses sprite sheets.** A frame per file works with any
+drawing program (Aseprite exports one folder per tag with `--split-tags`), shows clean diffs
+and lets one animation be redrawn without touching the others. The packer turns them into one
+texture per character, which the GPU draws from without switching textures.
+
+**The loop while drawing:** run `python3 tools/pack_sprites.py --watch` and a debug build of the
+game side by side. Saving a frame repacks the sheet, and the game picks up the new sheet within
+half a second, without restarting. The same works for `assets/levels/*.json` (the room is built
+again) and `assets/config/pablo.json` (movement tuning: jump height, gravity, speeds).
+
+Rules:
+
+- Frames face **right**; the game mirrors them. Draw on any canvas size; transparent borders
+  are trimmed, so a generous canvas costs nothing.
+- The **pivot** in `sprite.json` is the point that sits on the character's feet, in frame
+  pixels. Keep it in the same place on every frame of a character, or he will jitter.
+- Draw at **final size**: one pixel of art is one pixel on the 1280×720 screen. Ember draws
+  textures without smoothing, so scaling art up or down makes it jagged.
+- Never edit `assets/sprites/` by hand; edit `art/` and repack. `tools/pack_sprites.py
+  --check` fails if they are out of step, for CI.
+- A new animation needs a folder, an entry in `sprite.json`, and code that plays it by name
+  (`Animator::play("name")`); timing and frame order need no code.
+- Files in `assets/` whose names start with `.` or `_` are not embedded.
+
+The tools need Python with Pillow (`pip install pillow`). They run on the host; the game build
+does not need Python.
+
+### Placeholder art
+
+Pablo's current frames are drawn by `tools/art/generate_pablo.py` (needs `pip install pycairo`):
+a small vector rig posed per frame. It writes to `art/pablo/<animation>/` like an artist
+would, so hand-drawn frames can replace it one animation at a time; after that, generate only
+the rest with `--only idle,run`.
+
+## Code
+
+```text
+game/src/assets.cppm    embedded files, the live assets/ folder in debug builds, AssetVersion
+game/src/sprites.cppm   sprite sheets, Animator, sprites that follow physics bodies smoothly
+game/src/player.cppm    Pablo: input, walking and jumping, choosing animations
+game/src/level.cppm     the room from a level file, background, spores, camera
+game/src/main.cpp       plugins and the order of the systems
+```
+
+Anything built from asset files keeps the `AssetVersion` it was built from and builds again
+when it changes; that is all hot reloading needs. Movement runs in the fixed physics step, and
+sprites are drawn between the last two steps, so it is smooth on any monitor.
+
 ## Layout
 
 ```text
 CMakeLists.txt      settings Ember requires, Ember itself, then the game
 CMakePresets.json   debug and release builds with Ninja and g++-16
+art/                source art: frames per animation and their sprite.json
+assets/             what the game loads: sprite sheets, levels, tuning; all embedded
+tools/              sprite packer and the placeholder art generator
 game/               the game executable and its sources
 ```

@@ -1,0 +1,16 @@
+{
+    "run_speed": 300,
+    "ground_acceleration": 3200,
+    "ground_deceleration": 4200,
+    "air_acceleration": 2600,
+    "air_deceleration": 1800,
+    "jump_height": 210,
+    "rise_gravity": 2600,
+    "fall_gravity": 3800,
+    "jump_cut_factor": 3.0,
+    "apex_factor": 0.55,
+    "apex_speed": 70,
+    "max_fall_speed": 950,
+    "coyote_time": 0.09,
+    "jump_buffer_time": 0.12
+}

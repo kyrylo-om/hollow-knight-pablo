@@ -1,0 +1,294 @@
+module game.level;
+
+import ember.assets;
+import ember.common;
+import ember.core;
+import ember.ecs;
+import ember.platform;
+import ember.render;
+import game.assets;
+import game.player;
+import game.sprites;
+import std;
+
+namespace game
+{
+namespace
+{
+
+using ember::Color;
+using ember::Rect;
+using ember::Vec2;
+using ember::ecs::Entity;
+using ember::ecs::Transform;
+using ember::ecs::World;
+using ember::render::RectShape;
+using ember::render::ShapeQueue;
+
+// Placeholder look of the room: dark stone with a rim of moss, in a green haze
+constexpr Color stone{14, 24, 21, 255};
+constexpr Color moss{78, 112, 60, 255};
+constexpr Color far_pillar{36, 64, 54, 255};
+constexpr Color near_pillar{24, 43, 36, 255};
+constexpr float moss_thickness = 5.0f;
+
+constexpr int level_layer = ember::render::layer::world - 10;
+
+/// How far ahead of Pablo the camera looks, and how much above his center.
+constexpr float look_ahead = 90.0f;
+constexpr float look_up = 40.0f;
+/// How quickly the camera catches up, per second; higher is tighter.
+constexpr float follow_rate_x = 5.0f;
+constexpr float follow_rate_y = 3.5f;
+constexpr float look_ahead_rate = 2.5f;
+
+/// A glowing spore that wanders around a point, trailing particles.
+struct Wisp
+{
+    Vec2 origin{};
+    Vec2 reach{};
+    float speed = 0.0f;
+    float phase = 0.0f;
+};
+
+/// Where the camera is, before rounding to whole pixels for drawing.
+struct CameraRig
+{
+    Entity camera{};
+    Vec2 position{};
+    float look = 0.0f;
+    bool is_placed = false;
+};
+
+/// A background pillar: x in the world, width, and depth 0 (far) to 1 (at the level).
+struct Pillar
+{
+    float x = 0.0f;
+    float width = 0.0f;
+    float depth = 0.0f;
+};
+
+Rect to_rect(const Block& block)
+{
+    return {.position = {block.x, block.y}, .size = {block.width, block.height}};
+}
+
+Vec2 center_of(const Block& block)
+{
+    return {block.x + block.width / 2.0f, block.y + block.height / 2.0f};
+}
+
+std::optional<LevelFile> read_level(const World& world, std::string_view file)
+{
+    const std::optional<std::string_view> text =
+        world.resource<ember::assets::AssetCatalog>().find_text(file);
+    if (!text)
+    {
+        ember::core::log_error("there is no level {}", file);
+        return std::nullopt;
+    }
+    std::expected<LevelFile, ember::JsonError> level = ember::Json::parse(*text).and_then(
+        [](const ember::Json& json) { return ember::from_json<LevelFile>(json); });
+    if (!level)
+    {
+        ember::core::log_error("{}: {}: {}", file, level.error().path, level.error().message);
+        return std::nullopt;
+    }
+    return *std::move(level);
+}
+
+Entity create_wisp(World& world, std::mt19937& random, const Block& bounds)
+{
+    std::uniform_real_distribution<float> unit{0.0f, 1.0f};
+    const Vec2 origin{bounds.x + bounds.width * unit(random),
+                      bounds.y + bounds.height * (0.15f + 0.7f * unit(random))};
+    const Entity wisp = world.create();
+    world.add<Transform>(wisp, {.position = origin});
+    world.add<Wisp>(wisp, {.origin = origin,
+                           .reach = {60.0f + 140.0f * unit(random), 30.0f + 60.0f * unit(random)},
+                           .speed = 0.15f + 0.25f * unit(random),
+                           .phase = 6.28f * unit(random)});
+    world.add<ember::ecs::Emitter>(wisp, {.emission_rate = 5.0f,
+                                          .lifetime = std::chrono::duration<float>{3.0f},
+                                          .min_speed = 3.0f,
+                                          .max_speed = 12.0f,
+                                          .direction = -std::numbers::pi_v<float> / 2.0f,
+                                          .spread = std::numbers::pi_v<float>,
+                                          .acceleration = {0.0f, -5.0f},
+                                          .start_color = {200, 255, 180, 170},
+                                          .end_color = {110, 190, 120, 0},
+                                          .start_size = 3.5f,
+                                          .end_size = 0.5f});
+    return wisp;
+}
+
+// Pillars behind the room at two depths. They come from a fixed seed, so the background is
+// the same every time.
+std::vector<Pillar> make_pillars(const Block& bounds)
+{
+    std::mt19937 random{7};
+    std::uniform_real_distribution<float> unit{0.0f, 1.0f};
+    std::vector<Pillar> pillars;
+    for (const float depth : {0.35f, 0.6f})
+    {
+        for (float x = bounds.x; x < bounds.x + bounds.width; x += 260.0f + 200.0f * unit(random))
+        {
+            pillars.push_back({.x = x, .width = 40.0f + 70.0f * unit(random) * depth,
+                               .depth = depth});
+        }
+    }
+    return pillars;
+}
+
+// Keeps the camera inside the level, or centered on it if the level is smaller than the
+// screen.
+float clamp_axis(float value, float low, float high, float half_view)
+{
+    if (high - low <= 2.0f * half_view)
+    {
+        return (low + high) / 2.0f;
+    }
+    return std::clamp(value, low + half_view, high - half_view);
+}
+
+} // namespace
+
+void create_camera(World& world)
+{
+    const Entity camera = world.create();
+    world.add<ember::ecs::Camera>(camera);
+    world.resource<ember::render::ActiveCamera>().entity = camera;
+    world.insert_resource(CameraRig{.camera = camera});
+}
+
+void build_level(World& world)
+{
+    if (world.try_resource<Level>() == nullptr)
+    {
+        world.insert_resource(Level{});
+    }
+    Level& level = world.resource<Level>();
+    const int version = world.resource<AssetVersion>().value;
+    if (level.version == version)
+    {
+        return;
+    }
+    level.version = version;
+    std::optional<LevelFile> data = read_level(world, level.file);
+    if (!data)
+    {
+        return;  // a broken file keeps the room as it was
+    }
+    level.data = *std::move(data);
+
+    for (const Entity entity : level.entities)
+    {
+        world.destroy(entity);
+    }
+    level.entities.clear();
+    for (const Block& block : level.data.solids)
+    {
+        const Entity solid = world.create();
+        world.add<Transform>(solid, {.position = center_of(block)});
+        world.add<ember::ecs::RigidBody>(solid, {.type = ember::ecs::BodyType::Static});
+        world.add<ember::ecs::Collider>(solid, {.shape = ember::ecs::ColliderShape::Box,
+                                                .size = {block.width, block.height}});
+        level.entities.push_back(solid);
+    }
+    std::mt19937 random{1};
+    for (int i = 0; i < level.data.wisp_count; ++i)
+    {
+        level.entities.push_back(create_wisp(world, random, level.data.bounds));
+    }
+
+    if (!world.is_alive(level.player))
+    {
+        level.player = spawn_player(world, {level.data.spawn_x, level.data.spawn_y});
+    }
+    ember::core::log_info("built {}: {} solids", level.file, level.data.solids.size());
+}
+
+void drift_wisps(World& world)
+{
+    const auto time = static_cast<float>(world.resource<ember::core::Time>().elapsed.count());
+    for (auto [entity, wisp, transform] : world.view<const Wisp, Transform>())
+    {
+        const float angle = time * wisp.speed + wisp.phase;
+        transform.position = wisp.origin + Vec2{std::cos(angle) * wisp.reach.x,
+                                                std::sin(angle * 1.7f) * wisp.reach.y};
+    }
+}
+
+void follow_player(World& world)
+{
+    CameraRig* rig = world.try_resource<CameraRig>();
+    const Level* level = world.try_resource<Level>();
+    if (rig == nullptr || level == nullptr || !world.is_alive(level->player))
+    {
+        return;
+    }
+    const float dt = world.resource<ember::core::Time>().delta.count();
+    const Player& player = world.get<Player>(level->player);
+
+    // Looking ahead turns around smoothly when he does
+    const float wanted_look = player.is_facing_left ? -look_ahead : look_ahead;
+    rig->look += (wanted_look - rig->look) * (1.0f - std::exp(-look_ahead_rate * dt));
+    const Vec2 target = drawn_position(world, level->player) + Vec2{rig->look, -look_up};
+
+    if (!rig->is_placed)
+    {
+        rig->position = target;
+        rig->is_placed = true;
+    }
+    rig->position.x += (target.x - rig->position.x) * (1.0f - std::exp(-follow_rate_x * dt));
+    rig->position.y += (target.y - rig->position.y) * (1.0f - std::exp(-follow_rate_y * dt));
+
+    const Vec2 half_view = world.resource<ember::platform::Window>().size() * 0.5f;
+    const Block& bounds = level->data.bounds;
+    rig->position.x =
+        clamp_axis(rig->position.x, bounds.x, bounds.x + bounds.width, half_view.x);
+    rig->position.y =
+        clamp_axis(rig->position.y, bounds.y, bounds.y + bounds.height, half_view.y);
+
+    // Drawn from whole pixels, like the sprites, so the art does not shimmer
+    world.get<ember::ecs::Camera>(rig->camera).position = {std::round(rig->position.x),
+                                                           std::round(rig->position.y)};
+}
+
+void draw_level(World& world)
+{
+    const Level* level = world.try_resource<Level>();
+    const CameraRig* rig = world.try_resource<CameraRig>();
+    if (level == nullptr || rig == nullptr)
+    {
+        return;
+    }
+    ShapeQueue& shapes = world.resource<ShapeQueue>();
+    const Block& bounds = level->data.bounds;
+    const Vec2 camera = world.get<ember::ecs::Camera>(rig->camera).position;
+
+    // Pillars far behind move slower than the camera. A point at depth d is drawn at
+    // camera + (point - camera) * d, so depth 1 is at the level and 0 never moves.
+    // Made again every frame from the bounds, a few dozen numbers, so a reloaded level with
+    // other bounds gets a fitting background
+    for (const Pillar& pillar : make_pillars(bounds))
+    {
+        const float x = std::round(camera.x + (pillar.x - camera.x) * pillar.depth);
+        const float top = std::round(camera.y + (bounds.y - 400.0f - camera.y) * pillar.depth);
+        shapes.add({.geometry = RectShape{.rect = {{x, top}, {pillar.width, bounds.height + 800.0f}}},
+                    .color = pillar.depth < 0.5f ? far_pillar : near_pillar,
+                    .layer = ember::render::layer::background + static_cast<int>(pillar.depth * 10.0f)});
+    }
+
+    for (const Block& block : level->data.solids)
+    {
+        shapes.add({.geometry = RectShape{.rect = to_rect(block)}, .color = stone,
+                    .layer = level_layer});
+        shapes.add({.geometry = RectShape{.rect = {{block.x, block.y},
+                                                   {block.width, std::min(moss_thickness, block.height)}}},
+                    .color = moss,
+                    .layer = level_layer});
+    }
+}
+
+} // namespace game

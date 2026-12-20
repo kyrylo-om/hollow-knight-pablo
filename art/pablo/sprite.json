@@ -1,0 +1,10 @@
+{
+    "pivot": [96, 180],
+    "animations": {
+        "idle": {"fps": 7, "loop": true},
+        "run": {"fps": 14, "loop": true},
+        "jump": {"fps": 14, "loop": false},
+        "fall": {"fps": 10, "loop": true},
+        "land": {"fps": 20, "loop": false}
+    }
+}
