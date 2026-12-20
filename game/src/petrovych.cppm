@@ -31,7 +31,7 @@ struct PetrovychTuning
     int swing_damage = 4;
     int spin_damage = 3;
     int whirl_damage = 9;
-    int shot_damage = 1;
+    int shot_damage = 10;
     /// Pause between two attacks, before and in the rage.
     float rest_time = 0.75f;
     float rage_rest_time = 0.5f;

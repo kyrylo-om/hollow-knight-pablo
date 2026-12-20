@@ -5,7 +5,7 @@
     "swing_damage": 4,
     "spin_damage": 3,
     "whirl_damage": 9,
-    "shot_damage": 1,
+    "shot_damage": 10,
     "rest_time": 0.75,
     "rage_rest_time": 0.5,
     "hop_distance": 240,

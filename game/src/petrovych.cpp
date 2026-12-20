@@ -141,12 +141,13 @@ Vec2 body_size(const Petrovych& boss)
 ember::ecs::Collider body_collider(const Petrovych& boss)
 {
     const Vec2 size = body_size(boss);
-    // Nothing is pushed: Pablo runs through him and is hurt, and he moves by himself
+    // Nothing is pushed: Pablo runs through him and is hurt, and he moves by himself. The mask
+    // only lets the rays of shots find him (see enemy_layer).
     return {.shape = ember::ecs::ColliderShape::Box,
             .size = size,
             .offset = {0.0f, -size.y / 2.0f},
             .layer = enemy_layer,
-            .mask = 0};
+            .mask = enemy_layer};
 }
 
 bool overlaps(const Rect& a, const Rect& b)
@@ -256,7 +257,7 @@ void create_cabbage(World& world, Level& level, Vec2 position, const Cabbage& se
     world.add<ember::ecs::Collider>(body, {.shape = ember::ecs::ColliderShape::Circle,
                                            .radius = cabbage_radius,
                                            .layer = enemy_layer,
-                                           .mask = 0});
+                                           .mask = enemy_layer});
     world.add<Interpolated>(body, {.previous = position, .current = position});
 
     const Entity sprite = world.create();
