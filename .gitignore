@@ -40,3 +40,9 @@ CMakeUserPresets.json
 
 # Python
 __pycache__/
+
+# In-source CMake configure artifacts and fetched dependencies
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+_deps/

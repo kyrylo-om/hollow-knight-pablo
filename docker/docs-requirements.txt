@@ -1,0 +1,8 @@
+# Python packages that build the documentation site (docs/site/build.sh). Installed into the
+# development image and by the docs workflow in .github/workflows/docs.yml.
+sphinx==9.2.0
+furo==2025.12.19
+myst-parser==5.2.1
+breathe==5.1.0
+sphinx-copybutton==0.5.2
+sphinx-design==0.8.0
