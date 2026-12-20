@@ -459,6 +459,11 @@ void bind_player_keys(ember::platform::Input& input)
     input.bind("gun", Key::G);
 }
 
+const MovementTuning& movement_tuning(const World& world)
+{
+    return tuning(world);
+}
+
 void load_movement_tuning(World& world)
 {
     if (world.try_resource<LoadedTuning>() == nullptr)
