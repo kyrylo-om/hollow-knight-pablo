@@ -1,8 +1,9 @@
 // The room Pablo is in, and the camera that follows him.
 //
-// A level is a JSON file in assets/levels/: the solid blocks, where Pablo starts and the area
-// the camera may show. Debug builds build the room again whenever the file changes, so a room
-// can be laid out while the game runs. Blocks are drawn as plain shapes until there is art.
+// A level is a JSON file in assets/levels/: the solid blocks, the decorations over them, where
+// Pablo starts and the area the camera may show. Debug builds build the room again whenever the
+// file changes, so a room can be laid out while the game runs. Blocks without a picture are
+// drawn as plain shapes.
 export module game.level;
 
 import ember.ecs;
@@ -23,6 +24,30 @@ struct Block
     std::string platform;
 };
 
+/// What a decoration is drawn over.
+enum class DecorationDepth
+{
+    /// Behind the platforms, such as roots that hang from under one.
+    Behind,
+    /// On the platforms, behind Pablo.
+    OnPlatform,
+    /// In front of Pablo, such as grass that he walks through.
+    InFront,
+};
+
+/// A picture over the room that nothing collides with, such as moss on a platform.
+struct Decoration
+{
+    /// The animation of the "overlays" sprite sheet to show.
+    std::string name;
+    /// Where the pivot of the picture is: the point it grows from, lies on or hangs from.
+    float x = 0.0f;
+    float y = 0.0f;
+    DecorationDepth depth = DecorationDepth::OnPlatform;
+    /// Whether the picture is mirrored.
+    bool is_flipped = false;
+};
+
 /// Contents of a level file.
 struct LevelFile
 {
@@ -33,6 +58,8 @@ struct LevelFile
     Block bounds{};
     /// Ground, walls and platforms.
     std::vector<Block> solids;
+    /// Pictures over the solids. At the same depth, later ones cover earlier ones.
+    std::vector<Decoration> decorations;
     /// Areas full of thorns, which hurt Pablo when he touches them.
     std::vector<Block> thorns;
     /// Drifting glowing spores, for atmosphere.

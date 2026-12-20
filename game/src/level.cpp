@@ -38,6 +38,7 @@ constexpr float thorn_width = 16.0f;
 
 constexpr int level_layer = ember::render::layer::world - 10;
 constexpr std::string_view platform_atlas = "platforms";
+constexpr std::string_view decoration_atlas = "overlays";
 
 /// How far ahead of Pablo the camera looks, and how much above his center.
 constexpr float look_ahead = 90.0f;
@@ -127,10 +128,10 @@ Entity create_wisp(World& world, std::mt19937& random, const Block& bounds)
     return wisp;
 }
 
-bool has_platform(const World& world, std::string_view name)
+bool has_animation(const World& world, std::string_view atlas_name, std::string_view name)
 {
     const SpriteAtlases* atlases = world.try_resource<SpriteAtlases>();
-    const SpriteAtlas* atlas = atlases == nullptr ? nullptr : atlases->find(platform_atlas);
+    const SpriteAtlas* atlas = atlases == nullptr ? nullptr : atlases->find(atlas_name);
     return atlas != nullptr && atlas->find_animation(name) != nullptr;
 }
 
@@ -143,6 +144,34 @@ Entity create_platform_sprite(World& world, Entity solid, const Block& block)
                                  .animation = block.platform});
     world.add<SpriteAnchor>(sprite, {.body = solid,
                                      .offset = {-block.width / 2.0f, -block.height / 2.0f}});
+    return sprite;
+}
+
+int layer_of(DecorationDepth depth)
+{
+    switch (depth)
+    {
+        case DecorationDepth::Behind:
+            return level_layer - 1;
+        case DecorationDepth::OnPlatform:
+            return level_layer + 1;
+        case DecorationDepth::InFront:
+            return ember::render::layer::world + 1;
+    }
+    std::unreachable();
+}
+
+// The origin is an entity at (0, 0), so that the offset of the anchor is a point of the level.
+Entity create_decoration(World& world, Entity origin, const Decoration& decoration)
+{
+    const Vec2 point{decoration.x, decoration.y};
+    const Entity sprite = world.create();
+    world.add<Transform>(sprite, {.position = point});
+    world.add<ember::ecs::Sprite>(sprite, {.layer = layer_of(decoration.depth)});
+    world.add<Animator>(sprite, {.atlas = std::string{decoration_atlas},
+                                 .animation = decoration.name,
+                                 .is_facing_left = decoration.is_flipped});
+    world.add<SpriteAnchor>(sprite, {.body = origin, .offset = point});
     return sprite;
 }
 
@@ -222,7 +251,7 @@ void build_level(World& world)
         {
             continue;
         }
-        if (!has_platform(world, block.platform))
+        if (!has_animation(world, platform_atlas, block.platform))
         {
             ember::core::log_error("{}: there is no platform {}; it is drawn as stone", level.file,
                                    block.platform);
@@ -230,6 +259,18 @@ void build_level(World& world)
             continue;
         }
         level.entities.push_back(create_platform_sprite(world, solid, block));
+    }
+    const Entity origin = world.create();
+    world.add<Transform>(origin);
+    level.entities.push_back(origin);
+    for (const Decoration& decoration : level.data.decorations)
+    {
+        if (!has_animation(world, decoration_atlas, decoration.name))
+        {
+            ember::core::log_error("{}: there is no decoration {}", level.file, decoration.name);
+            continue;
+        }
+        level.entities.push_back(create_decoration(world, origin, decoration));
     }
     std::mt19937 random{1};
     for (int i = 0; i < level.data.wisp_count; ++i)
