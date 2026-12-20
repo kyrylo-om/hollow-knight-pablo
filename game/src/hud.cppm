@@ -1,0 +1,21 @@
+// Health on the screen: in the top-left corner a vessel, empty for now, with Pablo's masks under
+// the stroke that reaches from it, and while Petrovych fights, his name over a bar of his health
+// at the bottom. A lost mask cracks and falls apart, and the bar of the boss leaves a pale trail
+// that follows a blow a moment later. Debug builds also write the health of every enemy above
+// it.
+export module game.hud;
+
+import ember.ecs;
+
+export namespace game
+{
+
+/// Follows the health of Pablo and of the boss, so that a change shows as a flash or a trail.
+/// `Stage::PostUpdate`.
+void track_health(ember::ecs::World& world);
+
+/// Draws the masks and the bar of the boss over the world. `Stage::Render`, after the world
+/// and before the stalks between two rooms and the menu.
+void draw_hud(ember::ecs::World& world);
+
+} // namespace game

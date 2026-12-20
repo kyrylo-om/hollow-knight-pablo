@@ -19,6 +19,7 @@ import ember.render;
 import game.arena;
 import game.assets;
 import game.effects;
+import game.hud;
 import game.level;
 import game.menu;
 import game.orbs;
@@ -175,17 +176,19 @@ int main()
     app.add_system(Stage::PostUpdate, "follow_player", game::follow_player);
     app.add_system(Stage::PostUpdate, "draw_level", game::draw_level);
     app.add_system(Stage::PostUpdate, "draw_orbs", game::draw_orbs);
+    app.add_system(Stage::PostUpdate, "track_health", unless_paused(game::track_health));
 #if GAME_DEBUG
     app.add_system(Stage::PostUpdate, "show_player_stats", show_player_stats);
 #endif
 
     // The particle plugin simulates in Stage::Update after the game's systems, so the dash
     // trail's emitter is already in place. Stage::Render draws in the order the systems are
-    // added: the world, the particles of the spores and dashes, the stalks between two rooms,
-    // the title scene over them while the title screen is shown, the menu and, in debug
-    // builds, the debug overlay on top.
+    // added: the world, the particles of the spores and dashes, Pablo's masks and the bar of
+    // the boss, the stalks between two rooms, the title scene over them while the title screen
+    // is shown, the menu and, in debug builds, the debug overlay on top.
     app.add_plugin(ember::render::RenderPlugin{});
     app.add_plugin(ember::particles::ParticlePlugin{});
+    app.add_system(Stage::Render, "draw_hud", game::draw_hud);
     app.add_system(Stage::Render, "draw_transition", game::draw_transition);
     app.add_system(Stage::Render, "draw_title_scene", game::draw_title_scene);
     app.add_system(Stage::Render, "draw_menu", game::draw_menu);
