@@ -35,8 +35,8 @@ constexpr std::string_view tuning_file = "config/petrovych.json";
 constexpr std::string_view atlas_name = "petrovych";
 constexpr std::string_view cabbage_atlas = "cabbage";
 constexpr std::string_view throw_sound = "sounds/kapustochka.mp3";
-/// Ticking clocks when Pablo comes into the room where he waits.
-constexpr std::string_view arrival_sound = "sounds/rabbit_clocks.mp3";
+/// Ticking clocks when the gates shut behind Pablo.
+constexpr std::string_view gates_sound = "sounds/rabbit_clocks.mp3";
 /// When he flies into a rage.
 constexpr std::string_view rage_sound = "sounds/patryk.mp3";
 /// When the hammer hurts him, and when it gives him the last blow.
@@ -123,9 +123,6 @@ struct LoadedTuning
 struct PetrovychStory
 {
     bool is_defeated = false;
-    /// `Level::visit` in which the arrival sound was played, so that rebuilding the room does
-    /// not play it again.
-    int heard_visit = -1;
     std::minstd_rand random{17};
 };
 
@@ -1115,8 +1112,7 @@ void run_petrovych(World& world)
     Entity entity = find_petrovych(world);
     if (!world.is_alive(entity))
     {
-        PetrovychStory& story = world.resource<PetrovychStory>();
-        if (story.is_defeated)
+        if (world.resource<PetrovychStory>().is_defeated)
         {
             // Nobody waits in the arena any more, so it does not lock
             if (arena->phase == ArenaPhase::Waiting)
@@ -1126,11 +1122,6 @@ void run_petrovych(World& world)
             return;
         }
         create_petrovych(world, *level);
-        if (story.heard_visit != level->visit)
-        {
-            story.heard_visit = level->visit;
-            play_sound(world, arrival_sound);
-        }
         return;
     }
     // Pablo died and stands outside again
@@ -1152,6 +1143,7 @@ void run_petrovych(World& world)
         Petrovych& boss = world.get<Petrovych>(entity);
         start(boss, Act::Resting);
         boss.length = first_rest;
+        play_sound(world, gates_sound);
     }
     take_blows(world, entity, world.get<Player>(level->player));
 
