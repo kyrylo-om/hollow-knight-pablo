@@ -39,6 +39,11 @@
         "earth_2560": {"fps": 1, "loop": false, "pivot": [0, 24]},
         "earth_260x120": {"fps": 1, "loop": false, "pivot": [20, 24]},
         "earth_276x240": {"fps": 1, "loop": false, "pivot": [20, 24]},
-        "stone_120x90": {"fps": 1, "loop": false, "pivot": [7, 12]}
+        "stone_120x90": {"fps": 1, "loop": false, "pivot": [7, 12]},
+        "wall_right_400": {"fps": 1, "loop": false, "pivot": [26, 0]},
+        "wall_left_700": {"fps": 1, "loop": false, "pivot": [0, 0]},
+        "wall_hanging_700": {"fps": 1, "loop": false, "pivot": [26, 0]},
+        "earth_340x240": {"fps": 1, "loop": false, "pivot": [20, 24]},
+        "gate_64x260": {"fps": 1, "loop": false, "pivot": [10, 0]}
     }
 }

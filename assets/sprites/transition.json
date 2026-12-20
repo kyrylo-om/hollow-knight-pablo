@@ -1,0 +1,97 @@
+{
+ "texture": "sprites/transition.png",
+ "frames": [
+  {
+   "x": 2,
+   "y": 2,
+   "width": 170,
+   "height": 984,
+   "pivot_x": 85,
+   "pivot_y": 492
+  },
+  {
+   "x": 174,
+   "y": 2,
+   "width": 170,
+   "height": 984,
+   "pivot_x": 85,
+   "pivot_y": 492
+  },
+  {
+   "x": 346,
+   "y": 2,
+   "width": 170,
+   "height": 984,
+   "pivot_x": 85,
+   "pivot_y": 492
+  },
+  {
+   "x": 565,
+   "y": 2,
+   "width": 34,
+   "height": 42,
+   "pivot_x": 17,
+   "pivot_y": 21
+  },
+  {
+   "x": 518,
+   "y": 2,
+   "width": 45,
+   "height": 47,
+   "pivot_x": 22,
+   "pivot_y": 23
+  }
+ ],
+ "animations": [
+  {
+   "name": "stalk_a",
+   "frames": [
+    0
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "stalk_b",
+   "frames": [
+    1
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "stalk_c",
+   "frames": [
+    2
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "leaf_a",
+   "frames": [
+    3
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "leaf_b",
+   "frames": [
+    4
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  }
+ ]
+}

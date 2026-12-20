@@ -58,7 +58,7 @@
    "pivot_y": 12
   },
   {
-   "x": 341,
+   "x": 497,
    "y": 2,
    "width": 200,
    "height": 424,
@@ -82,7 +82,7 @@
    "pivot_y": 15
   },
   {
-   "x": 851,
+   "x": 1163,
    "y": 2,
    "width": 296,
    "height": 255,
@@ -98,7 +98,7 @@
    "pivot_y": 12
   },
   {
-   "x": 3033,
+   "x": 3691,
    "y": 2,
    "width": 282,
    "height": 146,
@@ -170,7 +170,7 @@
    "pivot_y": 15
   },
   {
-   "x": 2737,
+   "x": 3395,
    "y": 2,
    "width": 294,
    "height": 155,
@@ -178,7 +178,7 @@
    "pivot_y": 14
   },
   {
-   "x": 543,
+   "x": 855,
    "y": 2,
    "width": 306,
    "height": 272,
@@ -218,7 +218,7 @@
    "pivot_y": 0
   },
   {
-   "x": 1431,
+   "x": 2089,
    "y": 2,
    "width": 531,
    "height": 187,
@@ -242,7 +242,7 @@
    "pivot_y": 13
   },
   {
-   "x": 2275,
+   "x": 2933,
    "y": 2,
    "width": 209,
    "height": 156,
@@ -258,7 +258,7 @@
    "pivot_y": 13
   },
   {
-   "x": 2486,
+   "x": 3144,
    "y": 2,
    "width": 249,
    "height": 156,
@@ -266,7 +266,7 @@
    "pivot_y": 13
   },
   {
-   "x": 1964,
+   "x": 2622,
    "y": 2,
    "width": 309,
    "height": 171,
@@ -274,7 +274,7 @@
    "pivot_y": 13
   },
   {
-   "x": 150,
+   "x": 306,
    "y": 2,
    "width": 189,
    "height": 450,
@@ -298,7 +298,7 @@
    "pivot_y": 15
   },
   {
-   "x": 1149,
+   "x": 1461,
    "y": 2,
    "width": 280,
    "height": 255,
@@ -312,6 +312,46 @@
    "height": 126,
    "pivot_x": 5,
    "pivot_y": 12
+  },
+  {
+   "x": 699,
+   "y": 2,
+   "width": 72,
+   "height": 405,
+   "pivot_x": 8,
+   "pivot_y": 0
+  },
+  {
+   "x": 150,
+   "y": 2,
+   "width": 72,
+   "height": 705,
+   "pivot_x": 0,
+   "pivot_y": 0
+  },
+  {
+   "x": 224,
+   "y": 2,
+   "width": 80,
+   "height": 705,
+   "pivot_x": 8,
+   "pivot_y": 0
+  },
+  {
+   "x": 1743,
+   "y": 2,
+   "width": 344,
+   "height": 255,
+   "pivot_x": 4,
+   "pivot_y": 15
+  },
+  {
+   "x": 773,
+   "y": 2,
+   "width": 80,
+   "height": 287,
+   "pivot_x": 8,
+   "pivot_y": -3
   }
  ],
  "animations": [
@@ -699,6 +739,56 @@
    "name": "stone_120x90",
    "frames": [
     38
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "wall_right_400",
+   "frames": [
+    39
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "wall_left_700",
+   "frames": [
+    40
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "wall_hanging_700",
+   "frames": [
+    41
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "earth_340x240",
+   "frames": [
+    42
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "gate_64x260",
+   "frames": [
+    43
    ],
    "durations": [
     1.0
