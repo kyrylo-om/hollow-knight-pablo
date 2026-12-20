@@ -169,6 +169,20 @@ does not need Python.
 | `air_ready`               | falling after a dash or swing: the hammer goes to the shoulder |
 | `hurt`, `death`           | touching thorns                                                |
 
+### Platforms
+
+A solid in a level file can name a picture from `art/platforms/`; without one it is plain stone:
+
+```json
+{"x": 1200, "y": 770, "width": 300, "height": 56, "platform": "thin_300"}
+```
+
+The number in a name is the width the picture is drawn for, and a block also has its height. Thin
+platforms are 56 high. The pictures are put together from the parts in `art/bamboo/`: ends, middles
+that repeat without a seam, moss, roots and pillars. A picture for another width is a new folder
+in `art/platforms/` with an entry in its `sprite.json`; the pivot is the top-left corner of the
+solid, and moss and roots may reach over the edges.
+
 ### Redrawing Pablo
 
 `tools/art/generate_pablo.py` draws all of these frames and the sparks in `art/impact/`. It cuts

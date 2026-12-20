@@ -1,0 +1,169 @@
+{
+ "texture": "sprites/platforms.png",
+ "frames": [
+  {
+   "x": 2,
+   "y": 407,
+   "width": 208,
+   "height": 81,
+   "pivot_x": 4,
+   "pivot_y": 22
+  },
+  {
+   "x": 212,
+   "y": 407,
+   "width": 228,
+   "height": 75,
+   "pivot_x": 4,
+   "pivot_y": 14
+  },
+  {
+   "x": 572,
+   "y": 2,
+   "width": 253,
+   "height": 140,
+   "pivot_x": 9,
+   "pivot_y": 14
+  },
+  {
+   "x": 624,
+   "y": 269,
+   "width": 310,
+   "height": 101,
+   "pivot_x": 5,
+   "pivot_y": 31
+  },
+  {
+   "x": 442,
+   "y": 407,
+   "width": 248,
+   "height": 61,
+   "pivot_x": 4,
+   "pivot_y": 2
+  },
+  {
+   "x": 2,
+   "y": 269,
+   "width": 310,
+   "height": 136,
+   "pivot_x": 5,
+   "pivot_y": 31
+  },
+  {
+   "x": 314,
+   "y": 269,
+   "width": 308,
+   "height": 105,
+   "pivot_x": 4,
+   "pivot_y": 2
+  },
+  {
+   "x": 293,
+   "y": 2,
+   "width": 277,
+   "height": 145,
+   "pivot_x": 9,
+   "pivot_y": 22
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "width": 289,
+   "height": 265,
+   "pivot_x": 9,
+   "pivot_y": 22
+  }
+ ],
+ "animations": [
+  {
+   "name": "thin_200",
+   "frames": [
+    0
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "thin_220",
+   "frames": [
+    1
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "thin_240",
+   "frames": [
+    2
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "thin_300",
+   "frames": [
+    3
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "thin_plain_240",
+   "frames": [
+    4
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "thick_300",
+   "frames": [
+    5
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "thick_plain_300",
+   "frames": [
+    6
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "block_260x120",
+   "frames": [
+    7
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "block_276x240",
+   "frames": [
+    8
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+    "pivot": [0, 0],
+    "animations": {
+        "moss_long": {"fps": 1, "loop": false},
+        "moss_medium": {"fps": 1, "loop": false},
+        "moss_small": {"fps": 1, "loop": false},
+        "moss_corner_left": {"fps": 1, "loop": false},
+        "moss_corner_right": {"fps": 1, "loop": false},
+        "vine": {"fps": 1, "loop": false},
+        "roots_mossy": {"fps": 1, "loop": false},
+        "roots": {"fps": 1, "loop": false},
+        "leaves_wide": {"fps": 1, "loop": false},
+        "leaves_small": {"fps": 1, "loop": false},
+        "shoot": {"fps": 1, "loop": false},
+        "rope_cross": {"fps": 1, "loop": false},
+        "rope_bow": {"fps": 1, "loop": false},
+        "thin_left": {"fps": 1, "loop": false},
+        "thin_middle": {"fps": 1, "loop": false},
+        "thin_right": {"fps": 1, "loop": false},
+        "thick_left": {"fps": 1, "loop": false},
+        "thick_middle": {"fps": 1, "loop": false},
+        "thick_right": {"fps": 1, "loop": false},
+        "pillar_middle": {"fps": 1, "loop": false},
+        "pillar_top": {"fps": 1, "loop": false},
+        "pillar_base": {"fps": 1, "loop": false}
+    }
+}

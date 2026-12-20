@@ -37,6 +37,7 @@ constexpr Color thorn{176, 84, 98, 255};
 constexpr float thorn_width = 16.0f;
 
 constexpr int level_layer = ember::render::layer::world - 10;
+constexpr std::string_view platform_atlas = "platforms";
 
 /// How far ahead of Pablo the camera looks, and how much above his center.
 constexpr float look_ahead = 90.0f;
@@ -126,6 +127,25 @@ Entity create_wisp(World& world, std::mt19937& random, const Block& bounds)
     return wisp;
 }
 
+bool has_platform(const World& world, std::string_view name)
+{
+    const SpriteAtlases* atlases = world.try_resource<SpriteAtlases>();
+    const SpriteAtlas* atlas = atlases == nullptr ? nullptr : atlases->find(platform_atlas);
+    return atlas != nullptr && atlas->find_animation(name) != nullptr;
+}
+
+Entity create_platform_sprite(World& world, Entity solid, const Block& block)
+{
+    const Entity sprite = world.create();
+    world.add<Transform>(sprite, {.position = center_of(block)});
+    world.add<ember::ecs::Sprite>(sprite, {.layer = level_layer});
+    world.add<Animator>(sprite, {.atlas = std::string{platform_atlas},
+                                 .animation = block.platform});
+    world.add<SpriteAnchor>(sprite, {.body = solid,
+                                     .offset = {-block.width / 2.0f, -block.height / 2.0f}});
+    return sprite;
+}
+
 // Pillars behind the room at two depths. They come from a fixed seed, so the background is
 // the same every time.
 std::vector<Pillar> make_pillars(const Block& bounds)
@@ -190,7 +210,7 @@ void build_level(World& world)
         world.destroy(entity);
     }
     level.entities.clear();
-    for (const Block& block : level.data.solids)
+    for (Block& block : level.data.solids)
     {
         const Entity solid = world.create();
         world.add<Transform>(solid, {.position = center_of(block)});
@@ -198,6 +218,18 @@ void build_level(World& world)
         world.add<ember::ecs::Collider>(solid, {.shape = ember::ecs::ColliderShape::Box,
                                                 .size = {block.width, block.height}});
         level.entities.push_back(solid);
+        if (block.platform.empty())
+        {
+            continue;
+        }
+        if (!has_platform(world, block.platform))
+        {
+            ember::core::log_error("{}: there is no platform {}; it is drawn as stone", level.file,
+                                   block.platform);
+            block.platform.clear();
+            continue;
+        }
+        level.entities.push_back(create_platform_sprite(world, solid, block));
     }
     std::mt19937 random{1};
     for (int i = 0; i < level.data.wisp_count; ++i)
@@ -328,6 +360,10 @@ void draw_level(World& world)
 
     for (const Block& block : level->data.solids)
     {
+        if (!block.platform.empty())
+        {
+            continue;  // has a sprite
+        }
         shapes.add({.geometry = RectShape{.rect = to_rect(block)}, .color = stone,
                     .layer = level_layer});
         shapes.add({.geometry = RectShape{.rect = {{block.x, block.y},

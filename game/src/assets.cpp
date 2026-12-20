@@ -29,7 +29,8 @@ struct LiveFolder
 /// What a scan of the live folder found.
 struct FolderContents
 {
-    fs::file_time_type newest{};
+    // Not {}: the clock of the file system counts from the year 2174, so times today are negative
+    fs::file_time_type newest = fs::file_time_type::min();
     std::size_t file_count = 0;
     std::vector<std::string> names;
 };
