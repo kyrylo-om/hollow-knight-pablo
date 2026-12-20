@@ -45,7 +45,7 @@ constexpr float title_fade = 1.6f;
 
 constexpr float volume_step = 0.1f;
 
-// Places on the 1280×720 view, scaled to the window when drawn
+// Places on the 1280×720 page, scaled to the window when drawn
 constexpr float title_size = 132.0f;
 constexpr float title_letter_spacing = 0.22f;
 constexpr float heading_size = 64.0f;
@@ -290,11 +290,11 @@ void go_back(World& world, Menu& menu)
     }
 }
 
-// The point of the 1280×720 view under a point of the window
+// The point of the 1280×720 page under a point of the window
 Vec2 to_view(const ScreenFit& fit, Vec2 point)
 {
-    const Vec2 origin = (fit.window - view_size * fit.scale) * 0.5f;
-    return (point - origin) / fit.scale;
+    const Vec2 origin = (fit.window - menu_size * fit.menu_scale) * 0.5f;
+    return (point - origin) / fit.menu_scale;
 }
 
 // Index of the item under the mouse, if any
@@ -304,7 +304,7 @@ std::optional<int> item_under(const Menu& menu, std::size_t item_count, Vec2 poi
     for (std::size_t i = 0; i < item_count; ++i)
     {
         const float y = item_y(layout, static_cast<int>(i));
-        if (std::abs(point.x - view_size.x / 2.0f) <= item_half_width &&
+        if (std::abs(point.x - menu_size.x / 2.0f) <= item_half_width &&
             std::abs(point.y - y) <= item_spacing / 2.0f)
         {
             return static_cast<int>(i);
@@ -361,7 +361,7 @@ void handle_keys(World& world, Menu& menu, const std::vector<Item>& items)
     }
 }
 
-// Draws on the 1280×720 view, scaled and centered in the window
+// Draws on the 1280×720 page, scaled and centered in the window
 struct Painter
 {
     Graphics& graphics;
@@ -371,14 +371,14 @@ struct Painter
 
     Vec2 to_screen(Vec2 point) const
     {
-        return origin + point * fit.scale;
+        return origin + point * fit.menu_scale;
     }
 
     // A font for every size on the screen, so that text is drawn at the size of its glyphs
     // and stays sharp
     std::pair<ember::Handle<ember::Font>, float> font(float size) const
     {
-        const float pixels = std::max(std::round(size * fit.scale), 1.0f);
+        const float pixels = std::max(std::round(size * fit.menu_scale), 1.0f);
         return {assets.load_font(font_file, static_cast<int>(pixels))
                     .value_or(ember::Handle<ember::Font>{}),
                 pixels};
@@ -387,7 +387,7 @@ struct Painter
     float width_of(std::string_view text, float size) const
     {
         const auto [handle, pixels] = font(size);
-        return graphics.measure_text(text, pixels, handle).x / fit.scale;
+        return graphics.measure_text(text, pixels, handle).x / fit.menu_scale;
     }
 
     // Draws text with its top-left corner, center or right end at x
@@ -419,12 +419,12 @@ struct Painter
 
     void line(Vec2 from, Vec2 to, float thickness, Color color) const
     {
-        graphics.draw_line(to_screen(from), to_screen(to), thickness * fit.scale, color);
+        graphics.draw_line(to_screen(from), to_screen(to), thickness * fit.menu_scale, color);
     }
 
     void dot(Vec2 center, float radius, Color color) const
     {
-        graphics.draw_circle(to_screen(center), radius * fit.scale, color);
+        graphics.draw_circle(to_screen(center), radius * fit.menu_scale, color);
     }
 };
 
@@ -437,7 +437,7 @@ Color faded(Color color, float alpha)
 // A thin rule under the heading with a bead in the middle
 void draw_rule(const Painter& paint, float y, float alpha)
 {
-    const float center = view_size.x / 2.0f;
+    const float center = menu_size.x / 2.0f;
     paint.line({center - 150.0f, y}, {center - 12.0f, y}, 1.5f, faded(dim, alpha * 0.8f));
     paint.line({center + 12.0f, y}, {center + 150.0f, y}, 1.5f, faded(dim, alpha * 0.8f));
     paint.dot({center, y}, 4.0f, faded(accent, alpha));
@@ -446,7 +446,7 @@ void draw_rule(const Painter& paint, float y, float alpha)
 // Short strokes on both sides of the chosen item, ending in beads
 void draw_marker(const Painter& paint, float y, float half_width, float alpha)
 {
-    const float center = view_size.x / 2.0f;
+    const float center = menu_size.x / 2.0f;
     for (const float side : {-1.0f, 1.0f})
     {
         const float inner = center + side * (half_width + 18.0f);
@@ -458,7 +458,7 @@ void draw_marker(const Painter& paint, float y, float half_width, float alpha)
 
 void draw_controls(const Painter& paint, float alpha)
 {
-    const float center = view_size.x / 2.0f;
+    const float center = menu_size.x / 2.0f;
     for (std::size_t i = 0; i < control_rows.size(); ++i)
     {
         const float y = 270.0f + controls_spacing * static_cast<float>(i);
@@ -472,7 +472,7 @@ void draw_controls(const Painter& paint, float alpha)
 void draw_items(const Painter& paint, const Menu& menu, const std::vector<Item>& items, float alpha)
 {
     const Layout layout = page_layout(menu);
-    const float center = view_size.x / 2.0f;
+    const float center = menu_size.x / 2.0f;
     for (std::size_t i = 0; i < items.size(); ++i)
     {
         const Item& item = items[i];
@@ -658,13 +658,13 @@ void draw_menu(World& world)
     const Painter paint{.graphics = graphics,
                         .assets = world.resource<ember::assets::AssetManager>(),
                         .fit = fit,
-                        .origin = (fit.window - view_size * fit.scale) * 0.5f};
+                        .origin = (fit.window - menu_size * fit.menu_scale) * 0.5f};
     const bool is_title = menu.state == GameState::Title && menu.page == MenuPage::Main;
     // The title fades in slowly the first time; later pages fade in quickly
     const float fade = is_title && !menu.has_started ? title_fade : page_fade;
     const float alpha = std::min(menu.page_time / fade, 1.0f);
     const Layout layout = page_layout(menu);
-    const float center = view_size.x / 2.0f;
+    const float center = menu_size.x / 2.0f;
 
     if (is_title)
     {
@@ -692,7 +692,7 @@ void draw_menu(World& world)
     {
         hint = "Up, Down: choose     Enter: confirm";
     }
-    paint.write(hint, {center, view_size.y - 40.0f}, hint_size, faded(dim, alpha * 0.8f), 0.5f);
+    paint.write(hint, {center, menu_size.y - 40.0f}, hint_size, faded(dim, alpha * 0.8f), 0.5f);
 }
 
 } // namespace game

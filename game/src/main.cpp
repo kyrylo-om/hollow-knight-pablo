@@ -90,7 +90,7 @@ int main()
     Application app;
     register_components(app.world().resource<ember::ecs::ComponentRegistry>());
     // The settings are read before the window opens, so that it opens in the right mode.
-    // The window is 1280×720, the size the art is drawn for (see README.md, "Art and the asset
+    // The window is 1600×900, the size the art is drawn for (see README.md, "Art and the asset
     // pipeline"); fullscreen shows the same view scaled to the monitor.
     const game::Settings settings = game::load_settings();
     app.add_plugin(ember::platform::PlatformPlugin{

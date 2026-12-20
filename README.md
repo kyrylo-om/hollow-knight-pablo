@@ -144,9 +144,9 @@ Rules:
   are trimmed, so a generous canvas costs nothing.
 - The **pivot** in `sprite.json` is the point that sits on the character's feet, in frame
   pixels. Keep it in the same place on every frame of a character, or he will jitter.
-- Draw at **final size**: one pixel of art is one pixel on the 1280×720 screen. Ember draws
+- Draw at **final size**: one pixel of art is one pixel on a 1600×900 screen. Ember draws
   textures without smoothing, so scaling art up or down makes it jagged. Fullscreen shows the
-  same view scaled to the monitor: exactly ×2 on 2560×1440, ×1.5 on 1920×1080.
+  same view scaled to the monitor: ×1.6 on 2560×1440, ×1.2 on 1920×1080.
 - Never edit `assets/sprites/` by hand; edit `art/` and repack. `tools/pack_sprites.py
   --check` fails if they are out of step, for CI.
 - A new animation needs a folder, an entry in `sprite.json`, and code that plays it by name
@@ -205,9 +205,10 @@ The list `backgrounds` of a level file names pictures in `assets/backgrounds/`, 
 
 `depth` is how fast a layer moves compared to the room: 0 stays still on the screen, and layers
 from 1 up are in front of Pablo. A layer is centered on the `bounds` of the room. To cover the
-screen everywhere, it has to be at least 1280 + `depth` × (width of the room − 1280) wide and
-720 + `depth` × (height of the room − 720) high; screens that are not 16:9 show more of the room,
-so the `forest_*`, `moss_*` and `bamboo_*` pictures are larger, enough for 4:3 to 21:9. Layers behind the room are paler and have less
+screen everywhere, it has to be at least 1600 + `depth` × (width of the room − 1600) wide and
+900 + `depth` × (height of the room − 900) high. Screens that are not 16:9 show more of the room,
+up to 1780×1000 (`largest_view` in `game/src/screen.cppm`); the `bamboo_*` pictures are large
+enough for that in a room of 2560×1080. Layers behind the room are paler and have less
 contrast than platforms, so that nobody tries to jump on them.
 
 ### Decorations
@@ -270,7 +271,7 @@ game/src/sprites.cppm   sprite sheets, Animator, sprites that follow physics bod
 game/src/player.cppm    Pablo: input, movement, dash, hammer swing, spin and whirl, animations
 game/src/effects.cppm   hammer sparks and other one-time animations, dash and charge particles
 game/src/level.cppm     the room from a level file, background, spores, camera
-game/src/screen.cppm    how the 1280×720 view fits the window, snapping to screen pixels
+game/src/screen.cppm    how the 1600×900 view and the menus fit the window, snapping to screen pixels
 game/src/settings.cppm  fullscreen and volume, kept in the user's configuration folder
 game/src/menu.cppm      title screen, pause menu, settings and controls pages
 game/src/main.cpp       plugins and the order of the systems
