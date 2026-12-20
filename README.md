@@ -16,11 +16,12 @@ So far: one test room, walking and jumping.
 
 ## Building and running
 
-The game needs GCC 16.2 or newer, CMake 4.2 and Ninja. Few systems have that compiler yet, so
-the usual way is Ember's development container, which has all three. It needs Linux on x86-64
-with Docker, and internet access the first time.
+Building the game needs GCC 16.2 or newer, CMake 4.2 and Ninja. Few systems have that compiler
+yet, so the usual way is to compile in Ember's development container, which has all three. It
+needs Linux on x86-64 with Docker, and internet access the first time. The container is only
+for compiling: the game it builds runs directly on your system.
 
-### In the container (recommended)
+### Build in the container (recommended)
 
 Once, get this repository and Ember next to it:
 
@@ -42,7 +43,7 @@ Then, from this folder:
 ```sh
 bash ../ember-engine/docker.sh cmake --preset debug          # configure
 bash ../ember-engine/docker.sh cmake --build --preset debug  # build
-bash ../ember-engine/docker.sh build/debug/game/game         # run
+build/docker/debug/game/game                                 # run
 ```
 
 - **Configure** creates the build folder and downloads Ember's newest `main`. The first run
@@ -50,15 +51,14 @@ bash ../ember-engine/docker.sh build/debug/game/game         # run
   that the image is still current.
 - **Build** compiles Ember's modules and the game. After you change code or a file in
   `assets/`, only this step is needed.
-- **Run** opens the game window on your desktop. The container gets the display (X11, or
-  XWayland on Wayland), the GPU and the sound.
+- **Run** starts the game on your system, without Docker. It is in `build/docker/`, because
+  the container's `build/` folder is `build/docker/` on the host. That way, container builds and
+  host builds never share a folder.
 
-Run the game through `docker.sh` as well. The binary links the C++ library of GCC 16, so
-started directly on the host it usually stops with ``version `GLIBCXX_3.4.36' not found``.
-
-Inside the container, `build/` maps to `build/docker/` on the host. Container builds and host
-builds therefore do not mix, and the game binary on the host is
-`build/docker/debug/game/game`.
+The C++ library of GCC 16 is linked into the game, so it does not depend on your system's
+compiler. It needs glibc 2.38 or newer (Ubuntu 24.04, Debian 13, Fedora 39 and later), X11 or
+XWayland, and OpenGL. The same binary can be copied to another such machine and run there.
+`bash ../ember-engine/docker.sh build/debug/game/game` runs it inside the container instead.
 
 `bash ../ember-engine/docker.sh` with no command opens a shell in the container, where the
 same commands work without the prefix. When Ember starts to need a newer compiler, update the
@@ -66,15 +66,15 @@ clone with `git -C ../ember-engine pull` so that the container gets it too.
 
 ### Debug and release
 
-| Preset    | Binary                   | What it is like                                                   |
-|-----------|--------------------------|-------------------------------------------------------------------|
-| `debug`   | `build/debug/game/game`  | Reloads `assets/` from disk while running, debug overlay, F5      |
-| `release` | `build/release/game/game`| Optimized; uses only the assets embedded at build time            |
+| Preset    | Game built in the container      | What it is like                                              |
+|-----------|----------------------------------|--------------------------------------------------------------|
+| `debug`   | `build/docker/debug/game/game`   | Reloads `assets/` from disk while running, debug overlay, F5 |
+| `release` | `build/docker/release/game/game` | Optimized; uses only the assets embedded at build time       |
 
 For a release build, replace `debug` with `release` in all three commands. Every build embeds
-`assets/`, so the binary runs from any folder.
+`assets/`, so the binary runs from any folder, and a release build is the one to give to others.
 
-### On the host
+### Build on the host
 
 If `g++-16 --version` reports 16.2 or newer, the same three commands work without the
 `docker.sh` prefix, and the game is at `build/debug/game/game`. The March 2026 trunk

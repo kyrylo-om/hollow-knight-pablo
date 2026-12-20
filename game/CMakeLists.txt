@@ -59,6 +59,11 @@ target_compile_definitions(game PRIVATE
     GAME_DEBUG=$<CONFIG:Debug>
 )
 
+# The C++ library of GCC 16 is linked into the executable, so a game built in the container
+# also runs on systems whose own libstdc++ is older (it would stop with "GLIBCXX_3.4.36 not
+# found"). The rest is the C library and the X11, OpenGL and sound libraries of the system.
+target_link_options(game PRIVATE -static-libstdc++ -static-libgcc)
+
 # Ember's warning set. Without EMBER_WARNINGS_AS_ERRORS it does not add -Werror, which a
 # game build keeps off by default.
 ember_enable_warnings(game)
