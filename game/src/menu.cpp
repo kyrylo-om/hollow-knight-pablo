@@ -33,12 +33,16 @@ constexpr Color dim{142, 156, 146, 255};
 constexpr Color accent{176, 214, 160, 255};
 constexpr Color veil_color{5, 9, 8, 255};
 
-// How dark the world is behind each state
-constexpr float title_veil = 0.8f;
+// How dark the world is behind each state. The title scene is opaque and needs no veil
+// behind its name, only behind the pages opened from it.
+constexpr float title_page_veil = 0.6f;
 constexpr float pause_veil = 0.68f;
 // How quickly the veil and the marker follow, per second
 constexpr float veil_rate = 6.0f;
 constexpr float marker_rate = 18.0f;
+// Seconds the screen takes to fade to black and back
+constexpr float fade_out_time = 0.55f;
+constexpr float fade_in_time = 0.9f;
 // Seconds a page takes to fade in; the title takes longer the first time
 constexpr float page_fade = 0.25f;
 constexpr float title_fade = 1.6f;
@@ -46,8 +50,9 @@ constexpr float title_fade = 1.6f;
 constexpr float volume_step = 0.1f;
 
 // Places on the 1280×720 view, scaled to the window when drawn
-constexpr float title_size = 132.0f;
-constexpr float title_letter_spacing = 0.22f;
+// Pablo's mask on both sides of the chosen item, this far from its text, bobbing gently
+constexpr float marker_gap = 34.0f;
+constexpr float marker_bob = 2.5f;
 constexpr float heading_size = 64.0f;
 constexpr float item_size = 38.0f;
 constexpr float item_spacing = 58.0f;
@@ -57,6 +62,12 @@ constexpr float item_half_width = 230.0f;
 constexpr float value_row_half_width = 200.0f;
 constexpr float controls_size = 28.0f;
 constexpr float controls_spacing = 42.0f;
+// The title screen's painting has the name of the game and a place for the menu under it,
+// on the right
+constexpr float title_items_x = 881.0f;
+constexpr float title_items_y = 488.0f;
+constexpr float title_item_size = 32.0f;
+constexpr float title_item_spacing = 45.5f;
 
 enum class Action
 {
@@ -78,12 +89,16 @@ struct Item
     std::string value;
 };
 
-// Where the parts of a page are, on the view
+// Where the parts of a page are, on the view: the middle of the heading, the rule under it,
+// the first item and the column of the items
 struct Layout
 {
     float heading_y = 0.0f;
     float rule_y = 0.0f;
     float items_y = 0.0f;
+    float items_x = view_size.x / 2.0f;
+    float item_size = ::game::item_size;
+    float item_spacing = ::game::item_spacing;
 };
 
 struct ControlRow
@@ -129,16 +144,19 @@ Layout page_layout(const Menu& menu)
 {
     if (menu.page == MenuPage::Main && menu.state == GameState::Title)
     {
-        return {.heading_y = 120.0f, .rule_y = 300.0f, .items_y = 380.0f};
+        return {.items_y = title_items_y,
+                .items_x = title_items_x,
+                .item_size = title_item_size,
+                .item_spacing = title_item_spacing};
     }
     if (menu.page == MenuPage::Controls)
     {
-        return {.heading_y = 110.0f,
+        return {.heading_y = 142.0f,
                 .rule_y = 210.0f,
                 .items_y =
                     270.0f + controls_spacing * static_cast<float>(control_rows.size()) + 30.0f};
     }
-    return {.heading_y = 150.0f, .rule_y = 250.0f, .items_y = 320.0f};
+    return {.heading_y = 182.0f, .rule_y = 250.0f, .items_y = 320.0f};
 }
 
 std::string_view page_heading(const Menu& menu)
@@ -146,7 +164,7 @@ std::string_view page_heading(const Menu& menu)
     switch (menu.page)
     {
         case MenuPage::Main:
-            return menu.state == GameState::Title ? "PABLO" : "Paused";
+            return "Paused";
         case MenuPage::Settings:
             return "Settings";
         case MenuPage::Controls:
@@ -157,7 +175,7 @@ std::string_view page_heading(const Menu& menu)
 
 float item_y(const Layout& layout, int index)
 {
-    return layout.items_y + item_spacing * static_cast<float>(index);
+    return layout.items_y + layout.item_spacing * static_cast<float>(index);
 }
 
 // While the debug console has the keyboard, typing must not move through the menu
@@ -219,6 +237,28 @@ void settings_changed(World& world)
     save_settings(world.resource<Settings>());
 }
 
+// What was chosen happens once the screen is black
+void finish_fade(World& world, Menu& menu)
+{
+    switch (menu.fading_to)
+    {
+        case FadeTarget::None:
+            break;
+        case FadeTarget::Game:
+            show(menu, GameState::Playing, MenuPage::Main, 0);
+            menu.has_started = true;
+            break;
+        case FadeTarget::Title:
+            show(menu, GameState::Title, MenuPage::Main, 0);
+            break;
+        case FadeTarget::Exit:
+            world.resource<ember::core::EventBus>().publish(ember::core::ExitRequested{});
+            // The screen stays black until the window closes
+            return;
+    }
+    menu.fading_to = FadeTarget::None;
+}
+
 // Confirming an item: Enter, Space, Z or a click
 void activate(World& world, Menu& menu, Action action)
 {
@@ -229,9 +269,12 @@ void activate(World& world, Menu& menu, Action action)
             if (menu.state == GameState::Title)
             {
                 play_start_sound(world);
+                menu.fading_to = FadeTarget::Game;
             }
-            show(menu, GameState::Playing, MenuPage::Main, 0);
-            menu.has_started = true;
+            else
+            {
+                show(menu, GameState::Playing, MenuPage::Main, 0);
+            }
             break;
         case Action::OpenSettings:
             show(menu, menu.state, MenuPage::Settings, 0);
@@ -240,10 +283,10 @@ void activate(World& world, Menu& menu, Action action)
             show(menu, menu.state, MenuPage::Controls, 0);
             break;
         case Action::ToTitle:
-            show(menu, GameState::Title, MenuPage::Main, 0);
+            menu.fading_to = FadeTarget::Title;
             break;
         case Action::Quit:
-            world.resource<ember::core::EventBus>().publish(ember::core::ExitRequested{});
+            menu.fading_to = FadeTarget::Exit;
             break;
         case Action::Fullscreen:
             settings.is_fullscreen = !settings.is_fullscreen;
@@ -304,8 +347,8 @@ std::optional<int> item_under(const Menu& menu, std::size_t item_count, Vec2 poi
     for (std::size_t i = 0; i < item_count; ++i)
     {
         const float y = item_y(layout, static_cast<int>(i));
-        if (std::abs(point.x - view_size.x / 2.0f) <= item_half_width &&
-            std::abs(point.y - y) <= item_spacing / 2.0f)
+        if (std::abs(point.x - layout.items_x) <= item_half_width &&
+            std::abs(point.y - y) <= layout.item_spacing / 2.0f)
         {
             return static_cast<int>(i);
         }
@@ -399,24 +442,6 @@ struct Painter
         graphics.draw_text(text, {std::round(at.x), std::round(at.y)}, pixels, color, handle);
     }
 
-    // Text with wide gaps between the letters, for the name of the game
-    void spaced(std::string_view text, Vec2 center, float size, float spacing, Color color) const
-    {
-        const float gap = size * spacing;
-        float total = 0.0f;
-        for (const char letter : text)
-        {
-            total += width_of(std::string_view{&letter, 1}, size) + gap;
-        }
-        float x = center.x - (total - gap) / 2.0f;
-        for (const char letter : text)
-        {
-            const std::string_view glyph{&letter, 1};
-            write(glyph, {x, center.y}, size, color, 0.0f);
-            x += width_of(glyph, size) + gap;
-        }
-    }
-
     void line(Vec2 from, Vec2 to, float thickness, Color color) const
     {
         graphics.draw_line(to_screen(from), to_screen(to), thickness * fit.scale, color);
@@ -443,16 +468,18 @@ void draw_rule(const Painter& paint, float y, float alpha)
     paint.dot({center, y}, 4.0f, faded(accent, alpha));
 }
 
-// Short strokes on both sides of the chosen item, ending in beads
-void draw_marker(const Painter& paint, float y, float half_width, float alpha)
+// Pablo's mask on both sides of the chosen item
+void draw_marker(World& world, Vec2 center, float half_width, float alpha)
 {
-    const float center = view_size.x / 2.0f;
+    const auto time = static_cast<float>(world.resource<ember::core::Time>().elapsed.count());
+    const float bob = std::sin(time * 3.0f) * marker_bob;
     for (const float side : {-1.0f, 1.0f})
     {
-        const float inner = center + side * (half_width + 18.0f);
-        const float outer = center + side * (half_width + 58.0f);
-        paint.line({inner, y}, {outer, y}, 2.0f, faded(accent, alpha * 0.9f));
-        paint.dot({outer, y}, 3.5f, faded(accent, alpha));
+        draw_on_view(world,
+                     {.atlas = "title",
+                      .animation = "mask",
+                      .position = {center.x + side * (half_width + marker_gap), center.y + bob},
+                      .tint = faded(Color::white, alpha)});
     }
 }
 
@@ -469,10 +496,12 @@ void draw_controls(const Painter& paint, float alpha)
     }
 }
 
-void draw_items(const Painter& paint, const Menu& menu, const std::vector<Item>& items, float alpha)
+void draw_items(World& world, const Painter& paint, const Menu& menu,
+                const std::vector<Item>& items, float alpha)
 {
     const Layout layout = page_layout(menu);
-    const float center = view_size.x / 2.0f;
+    const float center = layout.items_x;
+    const float size = layout.item_size;
     for (std::size_t i = 0; i < items.size(); ++i)
     {
         const Item& item = items[i];
@@ -480,12 +509,12 @@ void draw_items(const Painter& paint, const Menu& menu, const std::vector<Item>&
         const Color color = faded(static_cast<int>(i) == menu.selected ? bright : dim, alpha);
         if (item.value.empty())
         {
-            paint.write(item.label, {center, y}, item_size, color, 0.5f);
+            paint.write(item.label, {center, y}, size, color, 0.5f);
         }
         else
         {
-            paint.write(item.label, {center - value_row_half_width, y}, item_size, color, 0.0f);
-            paint.write(item.value, {center + value_row_half_width, y}, item_size, color, 1.0f);
+            paint.write(item.label, {center - value_row_half_width, y}, size, color, 0.0f);
+            paint.write(item.value, {center + value_row_half_width, y}, size, color, 1.0f);
         }
     }
     if (items.empty())
@@ -497,9 +526,52 @@ void draw_items(const Painter& paint, const Menu& menu, const std::vector<Item>&
         std::clamp(std::round(menu.marker), 0.0f, static_cast<float>(items.size() - 1)));
     const Item& item = items[nearest];
     const float half_width =
-        item.value.empty() ? paint.width_of(item.label, item_size) / 2.0f : value_row_half_width;
-    const float y = layout.items_y + item_spacing * menu.marker;
-    draw_marker(paint, y, half_width, alpha);
+        item.value.empty() ? paint.width_of(item.label, size) / 2.0f : value_row_half_width;
+    const float y = layout.items_y + layout.item_spacing * menu.marker;
+    draw_marker(world, {center, y}, half_width, alpha);
+}
+
+// The heading, the items and the hint of the page on show
+void draw_page(World& world, const Menu& menu)
+{
+    const ScreenFit& fit = world.resource<ScreenFit>();
+    const Painter paint{.graphics = world.resource<Graphics>(),
+                        .assets = world.resource<ember::assets::AssetManager>(),
+                        .fit = fit,
+                        .origin = view_origin(fit)};
+    const bool is_title = menu.state == GameState::Title && menu.page == MenuPage::Main;
+    // The title fades in slowly the first time; later pages fade in quickly
+    const float fade = is_title && !menu.has_started ? title_fade : page_fade;
+    const float alpha = std::min(menu.page_time / fade, 1.0f);
+    const Layout layout = page_layout(menu);
+    const float center = view_size.x / 2.0f;
+
+    // The name of the game is in the painting of the title screen
+    if (!is_title)
+    {
+        paint.write(page_heading(menu), {center, layout.heading_y}, heading_size,
+                    faded(bright, alpha), 0.5f);
+        draw_rule(paint, layout.rule_y, alpha);
+    }
+    if (menu.page == MenuPage::Controls)
+    {
+        draw_controls(paint, alpha);
+    }
+    draw_items(world, paint, menu, page_items(menu, world.resource<Settings>()), alpha);
+
+    std::string_view hint = "Up, Down: choose     Enter: confirm     Escape: back";
+    if (menu.page == MenuPage::Settings)
+    {
+        hint = "Up, Down: choose     Left, Right: change     Escape: back";
+    }
+    else if (is_title)
+    {
+        hint = "Up, Down: choose     Enter: confirm";
+    }
+    // On the title screen the hint stays under the menu, away from the bright floor of the
+    // painting
+    paint.write(hint, {is_title ? layout.items_x : center, view_size.y - 40.0f}, hint_size,
+                faded(dim, alpha * 0.8f), 0.5f);
 }
 
 } // namespace
@@ -560,9 +632,9 @@ void run_menu(World& world)
     const float dt = world.resource<ember::core::Time>().delta.count();
     menu.page_time += dt;
     float wanted_veil = 0.0f;
-    if (menu.state == GameState::Title)
+    if (menu.state == GameState::Title && menu.page != MenuPage::Main)
     {
-        wanted_veil = title_veil;
+        wanted_veil = title_page_veil;
     }
     else if (menu.state == GameState::Paused)
     {
@@ -571,6 +643,18 @@ void run_menu(World& world)
     menu.veil += (wanted_veil - menu.veil) * (1.0f - std::exp(-veil_rate * dt));
     menu.marker +=
         (static_cast<float>(menu.selected) - menu.marker) * (1.0f - std::exp(-marker_rate * dt));
+
+    // Nothing can be chosen while the screen fades out
+    if (menu.fading_to != FadeTarget::None)
+    {
+        menu.blackout = std::min(menu.blackout + dt / fade_out_time, 1.0f);
+        if (menu.blackout >= 1.0f)
+        {
+            finish_fade(world, menu);
+        }
+        return;
+    }
+    menu.blackout = std::max(menu.blackout - dt / fade_in_time, 0.0f);
 
     if (is_typing(world))
     {
@@ -650,49 +734,15 @@ void draw_menu(World& world)
     {
         graphics.draw_rect({.position = {}, .size = fit.window}, faded(veil_color, menu.veil));
     }
-    if (menu.state == GameState::Playing)
+    if (menu.state != GameState::Playing)
     {
-        return;
+        draw_page(world, menu);
     }
-
-    const Painter paint{.graphics = graphics,
-                        .assets = world.resource<ember::assets::AssetManager>(),
-                        .fit = fit,
-                        .origin = (fit.window - view_size * fit.scale) * 0.5f};
-    const bool is_title = menu.state == GameState::Title && menu.page == MenuPage::Main;
-    // The title fades in slowly the first time; later pages fade in quickly
-    const float fade = is_title && !menu.has_started ? title_fade : page_fade;
-    const float alpha = std::min(menu.page_time / fade, 1.0f);
-    const Layout layout = page_layout(menu);
-    const float center = view_size.x / 2.0f;
-
-    if (is_title)
+    if (menu.blackout > 0.0f)
     {
-        paint.spaced(page_heading(menu), {center, layout.heading_y + title_size / 2.0f + 40.0f},
-                     title_size, title_letter_spacing, faded(bright, alpha));
+        graphics.draw_rect({.position = {}, .size = fit.window},
+                           faded(Color{0, 0, 0, 255}, menu.blackout));
     }
-    else
-    {
-        paint.write(page_heading(menu), {center, layout.heading_y + heading_size / 2.0f},
-                    heading_size, faded(bright, alpha), 0.5f);
-    }
-    draw_rule(paint, layout.rule_y, alpha);
-    if (menu.page == MenuPage::Controls)
-    {
-        draw_controls(paint, alpha);
-    }
-    draw_items(paint, menu, page_items(menu, world.resource<Settings>()), alpha);
-
-    std::string_view hint = "Up, Down: choose     Enter: confirm     Escape: back";
-    if (menu.page == MenuPage::Settings)
-    {
-        hint = "Up, Down: choose     Left, Right: change     Escape: back";
-    }
-    else if (is_title)
-    {
-        hint = "Up, Down: choose     Enter: confirm";
-    }
-    paint.write(hint, {center, view_size.y - 40.0f}, hint_size, faded(dim, alpha * 0.8f), 0.5f);
 }
 
 } // namespace game

@@ -1,0 +1,61 @@
+{
+ "texture": "sprites/title.png",
+ "frames": [
+  {
+   "x": 2,
+   "y": 2,
+   "width": 1280,
+   "height": 720,
+   "pivot_x": 640,
+   "pivot_y": 360
+  },
+  {
+   "x": 1734,
+   "y": 2,
+   "width": 30,
+   "height": 24,
+   "pivot_x": 15,
+   "pivot_y": 12
+  },
+  {
+   "x": 1284,
+   "y": 2,
+   "width": 448,
+   "height": 167,
+   "pivot_x": 222,
+   "pivot_y": 84
+  }
+ ],
+ "animations": [
+  {
+   "name": "backdrop",
+   "frames": [
+    0
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": true
+  },
+  {
+   "name": "mask",
+   "frames": [
+    1
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": true
+  },
+  {
+   "name": "mist",
+   "frames": [
+    2
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": true
+  }
+ ]
+}

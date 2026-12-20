@@ -37,6 +37,7 @@ target_sources(game
         src/screen.cpp
         src/settings.cpp
         src/sprites.cpp
+        src/title.cpp
         "${embedded_source}"
     PRIVATE
         FILE_SET CXX_MODULES FILES
@@ -48,6 +49,7 @@ target_sources(game
             src/screen.cppm
             src/settings.cppm
             src/sprites.cppm
+            src/title.cppm
 )
 
 target_link_libraries(game PRIVATE

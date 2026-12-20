@@ -1,0 +1,8 @@
+{
+    "pivot": [0, 0],
+    "animations": {
+        "backdrop": {"fps": 1, "loop": true, "pivot": [640, 360]},
+        "mask": {"fps": 1, "loop": true, "pivot": [20, 16]},
+        "mist": {"fps": 1, "loop": true, "pivot": [260, 100]}
+    }
+}

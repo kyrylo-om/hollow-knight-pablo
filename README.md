@@ -197,6 +197,23 @@ python3 tools/pack_sprites.py
 
 The script replaces the frames of the animations it draws, so leave out the ones edited by hand.
 
+### The title screen and Petrovych
+
+`tools/art/generate_title.py` makes `art/title/`: the painting behind the title screen from
+`tools/art/title_background.webp`, with the menu painted in it removed, Pablo's mask that marks
+the chosen item and the mist that drifts over the painting.
+
+Petrovych, the hare at the end of the game, and his cabbage are cut out of the sheets in
+`tools/art/` by `tools/art/cut_petrovych.py`, which lists the cells of every animation. It moves
+each frame so that his back foot always stands on the pivot.
+
+```sh
+pip install opencv-python-headless numpy
+python3 tools/art/generate_title.py
+python3 tools/art/cut_petrovych.py
+python3 tools/pack_sprites.py
+```
+
 ## Code
 
 ```text
@@ -205,9 +222,11 @@ game/src/sprites.cppm   sprite sheets, Animator, sprites that follow physics bod
 game/src/player.cppm    Pablo: input, movement, dash, hammer swing, choosing animations
 game/src/effects.cppm   hammer sparks and other one-time animations, the dash trail
 game/src/level.cppm     the room from a level file, background, spores, camera
-game/src/screen.cppm    how the 1280×720 view fits the window, snapping to screen pixels
+game/src/screen.cppm    how the 1280×720 view fits the window, snapping to screen pixels,
+                        sprite frames drawn on the view
 game/src/settings.cppm  fullscreen and volume, kept in the user's configuration folder
-game/src/menu.cppm      title screen, pause menu, settings and controls pages
+game/src/menu.cppm      title screen, pause menu, settings and controls pages, fades
+game/src/title.cppm     the scene behind the title screen
 game/src/main.cpp       plugins and the order of the systems
 ```
 
