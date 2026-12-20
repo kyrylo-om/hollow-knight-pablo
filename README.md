@@ -17,59 +17,60 @@ So far: one test room, walking and jumping.
 ## Building and running
 
 Building the game needs GCC 16.2 or newer, CMake 4.2 and Ninja. Few systems have that compiler
-yet, so the usual way is to compile in Ember's development container, which has all three. It
-needs Linux on x86-64 with Docker, and internet access the first time. The container is only
-for compiling: the game it builds runs directly on your system.
+yet, so the usual way is to compile in a [Distrobox](https://distrobox.it) container that has
+all three, made from [docker/Dockerfile](docker/Dockerfile). It needs Linux on x86-64 with
+Docker and Distrobox, and internet access the first time. The container is only for compiling:
+the game it builds runs directly on your system.
 
 ### Build in the container (recommended)
 
-Once, get this repository and Ember next to it:
+Once, get the repository, build the image (this takes several minutes) and create the
+container:
 
 ```sh
 git clone https://github.com/kyrylo-om/hollow-knight-pablo.git
-git clone https://github.com/kyrylo-om/ember-engine.git
 cd hollow-knight-pablo
+docker build -t pablo-dev:gcc16 docker
+distrobox create --name ember --image pablo-dev:gcc16
 ```
 
-**Why clone Ember yourself when CMake downloads it?** The second clone is only there for
-`docker.sh`, the script that starts the container, and the Dockerfile it builds the container
-from. Both live in Ember's repository. CMake downloads Ember while it configures, but
-configuring already has to run inside the container, so the script must be on disk before
-that. The game is never compiled against this clone; it always uses the copy CMake downloads.
-Any location works; the commands below assume `../ember-engine`.
+Distrobox uses Podman when it is installed, and Podman does not see images built by Docker.
+In that case build the image with `podman build` instead, or set `container_manager="docker"`
+in `~/.config/distrobox/distrobox.conf`.
 
-Then, from this folder:
+Then build and run, from this folder:
 
 ```sh
-bash ../ember-engine/docker.sh cmake --preset debug          # configure
-bash ../ember-engine/docker.sh cmake --build --preset debug  # build
-build/docker/debug/game/game                                 # run
+distrobox enter ember -- cmake --preset debug          # configure
+distrobox enter ember -- cmake --build --preset debug  # build
+build/debug/bin/game                                   # run
 ```
 
-- **Configure** creates the build folder and downloads Ember's newest `main`. The first run
-  also builds the container image, which takes several minutes. After that, Docker only checks
-  that the image is still current.
+- **Configure** creates `build/debug/` and downloads Ember's newest `main`. The first
+  `distrobox enter` also sets up the container, which takes a minute.
 - **Build** compiles Ember's modules and the game. After you change code or a file in
   `assets/`, only this step is needed.
-- **Run** starts the game on your system, without Docker. It is in `build/docker/`, because
-  the container's `build/` folder is `build/docker/` on the host. That way, container builds and
-  host builds never share a folder.
+- **Run** starts the game on your system, outside the container.
+
+`distrobox enter ember` without a command opens a shell in the container, where the same
+commands work without the prefix. The container shares your home folder and its paths, so
+`build/` is the same folder inside and outside, and paths in errors and in
+`compile_commands.json` are valid on both sides. If `build/debug/` was configured outside the
+container before, configure it again once inside: `cmake --preset debug --fresh`.
 
 The C++ library of GCC 16 is linked into the game, so it does not depend on your system's
 compiler. It needs glibc 2.38 or newer (Ubuntu 24.04, Debian 13, Fedora 39 and later), X11 or
 XWayland, and OpenGL. The same binary can be copied to another such machine and run there.
-`bash ../ember-engine/docker.sh build/debug/game/game` runs it inside the container instead.
 
-`bash ../ember-engine/docker.sh` with no command opens a shell in the container, where the
-same commands work without the prefix. When Ember starts to need a newer compiler, update the
-clone with `git -C ../ember-engine pull` so that the container gets it too.
+When `docker/` changes, for example when Ember starts to need a newer compiler, build the image
+again, then replace the container: `distrobox rm ember` and the `distrobox create` above.
 
 ### Debug and release
 
-| Preset    | Game built in the container      | What it is like                                              |
-|-----------|----------------------------------|--------------------------------------------------------------|
-| `debug`   | `build/docker/debug/game/game`   | Reloads `assets/` from disk while running, debug overlay, F5 |
-| `release` | `build/docker/release/game/game` | Optimized; uses only the assets embedded at build time       |
+| Preset    | Game                      | What it is like                                              |
+|-----------|---------------------------|--------------------------------------------------------------|
+| `debug`   | `build/debug/bin/game`    | Reloads `assets/` from disk while running, debug overlay, F5 |
+| `release` | `build/release/bin/game`  | Optimized; uses only the assets embedded at build time       |
 
 For a release build, replace `debug` with `release` in all three commands. Every build embeds
 `assets/`, so the binary runs from any folder, and a release build is the one to give to others.
@@ -77,9 +78,9 @@ For a release build, replace `debug` with `release` in all three commands. Every
 ### Build on the host
 
 If `g++-16 --version` reports 16.2 or newer, the same three commands work without the
-`docker.sh` prefix, and the game is at `build/debug/game/game`. The March 2026 trunk
-snapshots (16.0.1) fail to build Ember with "conflicting imported declaration" errors. Editors
-that support CMake presets, such as VS Code with CMake Tools, offer `debug` and `release` too.
+`distrobox enter ember --` prefix. The March 2026 trunk snapshots (16.0.1) fail to build Ember
+with "conflicting imported declaration" errors. Editors that support CMake presets, such as VS
+Code with CMake Tools, offer `debug` and `release` too.
 
 ## Working on Ember at the same time
 
@@ -88,9 +89,7 @@ that support CMake presets, such as VS Code with CMake Tools, offer `debug` and 
 - To try engine changes before pushing them, point the build at a local checkout:
   `cmake --preset debug -DFETCHCONTENT_SOURCE_DIR_EMBER=/path/to/ember-engine`. The value
   stays in the build's cache; remove it with `-UFETCHCONTENT_SOURCE_DIR_EMBER`. A personal
-  preset in `CMakeUserPresets.json` (ignored by git) is a good place for it. The container
-  sees only this repository's folder, so there the checkout has to be inside it (for example
-  an ignored `build/ember-engine`).
+  preset in `CMakeUserPresets.json` (ignored by git) is a good place for it.
 
 ## Art and the asset pipeline
 
@@ -159,6 +158,7 @@ sprites are drawn between the last two steps, so it is smooth on any monitor.
 ```text
 CMakeLists.txt      settings Ember requires, Ember itself, then the game
 CMakePresets.json   debug and release builds with Ninja and g++-16
+docker/             the image of the build container: compiler and tools
 art/                source art: frames per animation and their sprite.json
 assets/             what the game loads: sprite sheets, levels, tuning; all embedded
 tools/              sprite packer and the placeholder art generator

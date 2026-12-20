@@ -37,3 +37,9 @@ CMakeUserPresets.json
 
 # clangd
 .cache/
+
+# In-source CMake configure artifacts and fetched dependencies
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+_deps/
