@@ -2,6 +2,12 @@
     "spawn_x": 320,
     "spawn_y": 960,
     "bounds": {"x": 0, "y": 0, "width": 2560, "height": 1080},
+    "backgrounds": [
+        {"name": "forest_light", "depth": 0.15},
+        {"name": "forest_bamboo", "depth": 0.4},
+        {"name": "forest_ruins", "depth": 0.7},
+        {"name": "forest_front", "depth": 1.3}
+    ],
     "solids": [
         {"x": 0, "y": 960, "width": 2560, "height": 120},
         {"x": 0, "y": 0, "width": 64, "height": 960},

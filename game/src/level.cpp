@@ -26,11 +26,9 @@ using ember::render::LineShape;
 using ember::render::RectShape;
 using ember::render::ShapeQueue;
 
-// Placeholder look of the room: dark stone with a rim of moss, in a green haze
+// Solids without a picture: dark stone with a rim of moss
 constexpr Color stone{14, 24, 21, 255};
 constexpr Color moss{78, 112, 60, 255};
-constexpr Color far_pillar{36, 64, 54, 255};
-constexpr Color near_pillar{24, 43, 36, 255};
 constexpr float moss_thickness = 5.0f;
 constexpr Color thorn{176, 84, 98, 255};
 /// Width of one thorn at its base.
@@ -64,14 +62,6 @@ struct CameraRig
     Vec2 position{};
     float look = 0.0f;
     bool is_placed = false;
-};
-
-/// A background pillar: x in the world, width, and depth 0 (far) to 1 (at the level).
-struct Pillar
-{
-    float x = 0.0f;
-    float width = 0.0f;
-    float depth = 0.0f;
 };
 
 Rect to_rect(const Block& block)
@@ -178,22 +168,29 @@ Entity create_decoration(World& world, Entity origin, const Decoration& decorati
     return sprite;
 }
 
-// Pillars behind the room at two depths. They come from a fixed seed, so the background is
-// the same every time.
-std::vector<Pillar> make_pillars(const Block& bounds)
+void create_backgrounds(World& world, Level& level)
 {
-    std::mt19937 random{7};
-    std::uniform_real_distribution<float> unit{0.0f, 1.0f};
-    std::vector<Pillar> pillars;
-    for (const float depth : {0.35f, 0.6f})
+    int order = 0;
+    for (const BackgroundLayer& background : level.data.backgrounds)
     {
-        for (float x = bounds.x; x < bounds.x + bounds.width; x += 260.0f + 200.0f * unit(random))
+        const std::string file = std::format("backgrounds/{}.png", background.name);
+        const auto texture = world.resource<ember::assets::AssetManager>().load_texture(file);
+        if (!texture)
         {
-            pillars.push_back({.x = x, .width = std::round(40.0f + 70.0f * unit(random) * depth),
-                               .depth = depth});
+            ember::core::log_error("{}: the background {} cannot be loaded", level.file, file);
+            continue;
         }
+        const Vec2 center = center_of(level.data.bounds);
+        const int layer = background.depth < 1.0f ? ember::render::layer::background
+                                                  : ember::render::layer::foreground;
+        const Entity entity = world.create();
+        world.add<ember::ecs::Name>(entity, {std::format("background {}", background.name)});
+        world.add<Transform>(entity, {.position = center});
+        world.add<ember::ecs::Sprite>(entity, {.texture = *texture, .layer = layer + order});
+        world.add<ember::ecs::Parallax>(entity, {.depth = background.depth, .origin = center});
+        level.entities.push_back(entity);
+        ++order;
     }
-    return pillars;
 }
 
 // Keeps the camera inside the level, or centered on it if the level is smaller than the
@@ -243,6 +240,7 @@ void build_level(World& world)
         world.destroy(entity);
     }
     level.entities.clear();
+    create_backgrounds(world, level);
     for (Block& block : level.data.solids)
     {
         const Entity solid = world.create();
@@ -371,19 +369,6 @@ void draw_level(World& world)
         return;
     }
     ShapeQueue& shapes = world.resource<ShapeQueue>();
-    const Block& bounds = level->data.bounds;
-
-    // Made again every frame from the bounds, a few dozen numbers, so a reloaded level with
-    // other bounds gets a fitting background
-    for (const Pillar& pillar : make_pillars(bounds))
-    {
-        const Vec2 corner{pillar.x, bounds.y - 400.0f};
-        shapes.add({.geometry = RectShape{.rect = {corner, {pillar.width, bounds.height + 800.0f}}},
-                    .color = pillar.depth < 0.5f ? far_pillar : near_pillar,
-                    .layer = ember::render::layer::background +
-                             static_cast<int>(pillar.depth * 10.0f),
-                    .parallax = {.depth = pillar.depth, .origin = corner}});
-    }
 
     for (const Block& block : level->data.thorns)
     {

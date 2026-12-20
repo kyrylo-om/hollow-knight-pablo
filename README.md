@@ -184,6 +184,22 @@ of another size is a new folder in `art/platforms/` with an entry in its `sprite
 is the top-left corner of the solid. `art/bamboo/` has loose parts to put one together from: ends,
 middles that repeat without a seam and pillars.
 
+### Backgrounds
+
+The list `backgrounds` of a level file names pictures in `assets/backgrounds/`, from back to front:
+
+```json
+{"name": "forest_bamboo", "depth": 0.4},
+{"name": "forest_front", "depth": 1.3}
+```
+
+`depth` is how fast a layer moves compared to the room: 0 stays still on the screen, and layers
+from 1 up are in front of Pablo. A layer is centered on the `bounds` of the room. To cover the
+screen everywhere, it has to be at least 1280 + `depth` × (width of the room − 1280) wide and
+720 + `depth` × (height of the room − 720) high; screens that are not 16:9 show more of the room,
+so the `forest_*` pictures are larger, enough for 4:3 to 21:9. Layers behind the room are paler and have less
+contrast than platforms, so that nobody tries to jump on them.
+
 ### Decorations
 
 Moss, leaves, vines, mushrooms and the like are pictures of their own in `art/overlays/`. The list
