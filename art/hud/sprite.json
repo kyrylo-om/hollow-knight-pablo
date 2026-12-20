@@ -2,6 +2,7 @@
     "pivot": [80, 52],
     "animations": {
         "vessel": {"fps": 1, "loop": true, "pivot": [110, 130]},
+        "soul": {"fps": 1, "loop": true, "pivot": [64, 64]},
         "mask": {"fps": 1, "loop": true},
         "mask_empty": {"fps": 1, "loop": true},
         "mask_break": {"fps": 18, "loop": false}

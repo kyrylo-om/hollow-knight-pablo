@@ -4,8 +4,10 @@
 Writes the frames into art/hud/<part>/NN.png. The game puts the parts together; see
 game/src/hud.cpp.
 
-    vessel      a round vessel in a frame of ink, empty for now, with a curling stroke that
-                reaches over the masks and two leaves of Pablo's cloak
+    vessel      a round vessel in a frame of ink, with a curling stroke that reaches over the
+                masks and two leaves of Pablo's cloak
+    soul        the pale soul that fills the vessel; the game draws only its lower part, as
+                high as the vessel is full
     mask        one health: Pablo's mask, pale, with his slanted eyes
     mask_empty  a lost health: the dark shell of the mask
     mask_break  the mask flashes, cracks and falls apart in two halves
@@ -241,8 +243,25 @@ def vessel() -> Image:
     return canvas.result()
 
 
+def soul() -> Image:
+    size = round(VESSEL_INNER * 2 + 8)
+    canvas = Canvas(size, size)
+    center = (size / 2, size / 2)
+    disc = canvas.ellipse_mask(center, (VESSEL_INNER - 1, VESSEL_INNER - 1))
+    h, w = disc.shape
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32) / SUPERSAMPLE
+    swirl = cv2.resize(fractal_noise((size, size), seed=11, octaves=4), (w, h))
+    # Brighter in the middle and where the swirls gather, a little blue at the rim
+    edge = np.clip(np.hypot(x - center[0], y - center[1]) / VESSEL_INNER, 0, 1)
+    light = 0.78 + 0.22 * swirl - 0.18 * edge**3
+    color = np.dstack([0.86 * light, 0.93 * light, 0.92 * light + 0.04 * edge])
+    m = (disc.astype(np.float32) / 255 * 0.96)[..., None]
+    canvas.pixels = np.concatenate([color * m, m], axis=2)
+    return canvas.result()
+
+
 def main() -> None:
-    parts = {"vessel": lambda: [vessel()], "mask": lambda: [mask()],
+    parts = {"vessel": lambda: [vessel()], "soul": lambda: [soul()], "mask": lambda: [mask()],
              "mask_empty": lambda: [mask_empty()], "mask_break": mask_break}
     for name, make in parts.items():
         save(FOLDER / name, make())
