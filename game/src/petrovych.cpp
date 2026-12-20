@@ -49,10 +49,10 @@ constexpr int boss_layer = ember::render::layer::world - 1;
 constexpr int rain_layer = ember::render::layer::world - 11;
 
 /// His body, which hurts Pablo and takes blows: without the ears and the club.
-constexpr Vec2 calm_size{76.0f, 180.0f};
-constexpr Vec2 rage_size{112.0f, 186.0f};
+constexpr Vec2 calm_size{95.0f, 225.0f};
+constexpr Vec2 rage_size{140.0f, 232.0f};
 /// How far from the sides of the arena he stays.
-constexpr float side_margin = 95.0f;
+constexpr float side_margin = 120.0f;
 
 /// Where a blow hurts, relative to his feet when he faces right: from `left` to `right` and
 /// `height` up from the ground.
@@ -63,10 +63,10 @@ struct Zone
     float height = 0.0f;
 };
 // Measured from the frames that show the blows
-constexpr Zone club_zone{10.0f, 125.0f, 120.0f};
-constexpr Zone slam_zone{15.0f, 185.0f, 110.0f};
-constexpr Zone swing_zone{-115.0f, 150.0f, 140.0f};
-constexpr Zone claw_zone{10.0f, 175.0f, 130.0f};
+constexpr Zone club_zone{12.0f, 156.0f, 150.0f};
+constexpr Zone slam_zone{19.0f, 231.0f, 138.0f};
+constexpr Zone swing_zone{-166.0f, 216.0f, 201.0f};
+constexpr Zone claw_zone{12.0f, 219.0f, 162.0f};
 /// How long a blow hurts after it has landed.
 constexpr float blow_time = 0.16f;
 
@@ -74,12 +74,12 @@ constexpr float hop_height = 85.0f;
 constexpr float hop_time = 0.42f;
 constexpr float leap_height = 190.0f;
 /// He aims the club rather than himself at Pablo.
-constexpr float club_reach = 75.0f;
+constexpr float club_reach = 94.0f;
 /// The step between the two blows of a double slam.
 constexpr float slam_step = 130.0f;
 constexpr float claw_step = 150.0f;
 /// Distances from Pablo at which he counts as close, and as far away.
-constexpr float close_distance = 190.0f;
+constexpr float close_distance = 240.0f;
 constexpr float far_distance = 560.0f;
 
 /// The claws are raised this long before they strike, and strike this long.
@@ -102,7 +102,7 @@ constexpr float rain_gravity = 1100.0f;
 /// Leaves trickle from the ceiling this long before a cabbage falls there.
 constexpr float rain_warning = 0.55f;
 /// Where a cabbage leaves his hand, relative to his feet when he faces right.
-constexpr Vec2 throwing_hand{115.0f, -80.0f};
+constexpr Vec2 throwing_hand{170.0f, -112.0f};
 
 constexpr Vec2 wave_size{52.0f, 62.0f};
 constexpr float wave_stones = 58.0f;
@@ -695,9 +695,9 @@ void act_swing(Scene& scene, Petrovych& boss)
         step_forward(scene, boss, tuning(world).swing_distance * scene.dt / rush);
         hurt_in_zone(scene, boss, swing_zone);
         strike_plants(world,
-                      {.from = scene.feet - Vec2{70.0f, 50.0f},
-                       .to = scene.feet + Vec2{70.0f, -50.0f},
-                       .radius = 60.0f},
+                      {.from = scene.feet - Vec2{88.0f, 62.0f},
+                       .to = scene.feet + Vec2{88.0f, -62.0f},
+                       .radius = 75.0f},
                       scene.feet.x);
         throw_dust(world, boss, scene.feet, 2);
         return;
