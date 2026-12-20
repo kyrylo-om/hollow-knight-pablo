@@ -107,17 +107,19 @@ void track_masks(World& world, HudState& hud, float dt)
     {
         return;
     }
-    const int max = movement_tuning(world).max_health;
-    hud.masks.resize(static_cast<std::size_t>(std::max(max, 0)));
+    const MovementTuning& t = movement_tuning(world);
+    const int max = std::max(t.max_health, 0);
+    hud.masks.resize(static_cast<std::size_t>(max));
     for (MaskChange& mask : hud.masks)
     {
         mask.since += dt;
     }
-    const MovementTuning& t = movement_tuning(world);
     const float soul = t.soul_max > 0.0f ? std::clamp(player->soul / t.soul_max, 0.0f, 1.0f) : 0.0f;
     const float step = soul_speed * dt;
     hud.soul_part = std::clamp(soul, hud.soul_part - step, hud.soul_part + step);
     const int health = std::clamp(player->health, 0, max);
+    // The tuning may have lowered his health while the game runs
+    hud.health = std::min(hud.health, max);
     if (hud.health >= 0 && health != hud.health)
     {
         for (int i = std::min(health, hud.health); i < std::max(health, hud.health); ++i)
