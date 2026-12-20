@@ -180,16 +180,19 @@ does not need Python.
 A solid in a level file can name a picture from `art/platforms/`; without one it is plain stone:
 
 ```json
-{"x": 1200, "y": 770, "width": 300, "height": 56, "platform": "thin_300"}
+{"x": 1920, "y": 450, "width": 300, "height": 64, "platform": "bridge_300"}
 ```
 
-The numbers in a name are the size the picture is drawn for: `rock_260x120` is 260 wide and 120
-high. `rock_*` are mossy stones; `ground_2560`, `wall_left`, `wall_right` and `ceiling_2432` are the
-edges of the test room; the others are bamboo and a mushroom. With a width alone, `thin_*`, `bound_*` and `hanging_*` are 56 high, `thick_*` are 100 and
-`mushroom_140` is 40. The ropes of `hanging_180` reach a ceiling 336 above the platform. A picture
-of another size is a new folder in `art/platforms/` with an entry in its `sprite.json`; the pivot
-is the top-left corner of the solid. `art/bamboo/` has loose parts to put one together from: ends,
-middles that repeat without a seam and pillars.
+The numbers in a name are the size the picture is drawn for: `earth_260x120` is 260 wide and 120
+high. The test room uses one family, drawn in the same manner: `bridge_*` are stalks tied with
+vines, 64 high (`bridge_520` is 522 wide), `earth_*` is mossy ground and `stone_120x90` a low
+block. Do not mix them with the older families `thin_*`, `bound_*`, `posts_*` and `rock_*` in one
+room: those have harder lines. With a width alone, `thin_*`, `bound_*` and `hanging_*` are 56
+high, `thick_*` are 100 and `mushroom_140` is 40. The ropes of `bridge_hanging_180` and
+`hanging_180` reach a ceiling 336 above the platform. A picture of another size is a new folder
+in `art/platforms/` with an entry in its `sprite.json`; the pivot is the top-left corner of the
+solid. `art/bamboo/` has loose parts to put one together from: ends, middles that repeat without
+a seam and pillars.
 
 ### Backgrounds
 
@@ -204,7 +207,7 @@ The list `backgrounds` of a level file names pictures in `assets/backgrounds/`, 
 from 1 up are in front of Pablo. A layer is centered on the `bounds` of the room. To cover the
 screen everywhere, it has to be at least 1280 + `depth` × (width of the room − 1280) wide and
 720 + `depth` × (height of the room − 720) high; screens that are not 16:9 show more of the room,
-so the `forest_*` and `moss_*` pictures are larger, enough for 4:3 to 21:9. Layers behind the room are paler and have less
+so the `forest_*`, `moss_*` and `bamboo_*` pictures are larger, enough for 4:3 to 21:9. Layers behind the room are paler and have less
 contrast than platforms, so that nobody tries to jump on them.
 
 ### Decorations
@@ -227,9 +230,10 @@ Moss, leaves, vines, mushrooms and the like are pictures of their own in `art/ov
 | Use                | Names                                                                  |
 | ------------------ | ---------------------------------------------------------------------- |
 | on top of a platform | `moss_long`, `moss_medium`, `moss_small`, `moss_corner_left`, `moss_corner_right`, `leaves_long`, `leaves_medium`, `leaves_small` |
-| growing            | `grass`, `grass_tall`, `flowers`, `fern`, `mushrooms`, `mushrooms_pale` |
-| hanging            | `vine_short`, `vine_long`, `roots`, `roots_mossy`, `lantern`            |
-| on the bamboo      | `lichen`, `rope_cross`, `rope_bow`                                      |
+| growing            | `grass`, `grass_tall`, `flowers`, `fern`, `mushrooms`, `mushrooms_pale`, `sprout`, `glow_sprouts`, `bamboo_shoot`, `bamboo_shoots`, `bamboo_small`, `bamboo_young`, `bamboo_thin`, `bamboo_clump` |
+| standing           | `post_tall`, `post_short`, `bamboo_stumps`, `bamboo_bundle`, `bamboo_fence` |
+| hanging            | `vine_a`, `vine_b`, `vine_c`, `vine_short`, `vine_long`, `roots`, `roots_mossy`, `lantern`, `garland`, `bamboo_chimes`, `stone_lantern`           |
+| on the bamboo      | `lichen`, `leaves_pair`, `rope_cross`, `rope_bow`, `lashing_56`, `lashing_100`                                      |
 
 A debug build shows the room again as soon as the level file is saved, so decorations can be moved
 while the game runs.
