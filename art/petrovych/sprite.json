@@ -1,5 +1,5 @@
 {
-    "pivot": [240, 304],
+    "pivot": [380, 420],
     "animations": {
         "idle": {"fps": 6, "loop": true},
         "attack": {"fps": 12, "loop": false,

@@ -50,7 +50,7 @@ HERE = Path(__file__).parent
 ART = Path(__file__).resolve().parents[2] / "art"
 WORK = 4
 COLUMNS = 8
-SCALE = {"petrovych": 1.6, "cabbage": 0.6}
+SCALE = {"petrovych": 2.0, "cabbage": 0.6}
 SHARPEN = 0.7
 
 # name: (file, rows)
@@ -98,6 +98,15 @@ FOOT_SEARCH: dict[Cell, tuple[int, int]] = {
     ("r", 3, 6): (40, 100),
     ("r", 3, 7): (38, 100),
 }
+# Cells that show the hare smaller than the others, mostly those with the club held high, and
+# how much larger they are cut, around the heel of his back foot so that he stays on the ground.
+# Measured by the size of his head against the cells of him standing.
+CELL_SCALE: dict[Cell, float] = {
+    **{cell: 1.15 for cell in cells("c", 3, 5, 6, 7, 8)},
+    **{cell: 1.15 for cell in cells("r", 2, 1, 2, 4, 5)},
+    **{cell: 1.15 for cell in cells("r", 3, *range(1, 8))},
+    **{cell: 1.12 for cell in cells("r", 4, 1, 2, 3, 4, 5, 7)},
+}
 # Cells where only the ground is given, in the pixels of the cell: he leaps over the ground
 # where the club hits it
 GROUND = {("c", 2, c): 167 for c in (1, 2, 3, 4)}
@@ -114,9 +123,9 @@ SMOKY = {
 
 # Where the heel of the back foot stands in a frame of Petrovych, in pixels of the sheets.
 # The pivot in sprite.json is HEEL_TO_CENTER to the right of it, below the middle of his body.
-HEEL = (110, 190)
+HEEL = (150, 210)
 HEEL_TO_CENTER = 40
-CANVAS = (290, 250)
+CANVAS = (370, 270)
 
 Image = np.ndarray
 
@@ -209,11 +218,11 @@ def cut(cell: Image, smoky: bool) -> Image:
     return np.dstack([color / 255 * alpha[..., None], alpha]).astype(np.float32)
 
 
-def place(frame: Image, heel: tuple[int, int]) -> Image:
+def place(frame: Image, heel: tuple[float, float]) -> Image:
     """Puts a cut cell on the canvas so that its heel lands on HEEL."""
     canvas = np.zeros((CANVAS[1] * WORK, CANVAS[0] * WORK, 4), np.float32)
-    left = (HEEL[0] - heel[0]) * WORK
-    top = (HEEL[1] - heel[1]) * WORK
+    left = round((HEEL[0] - heel[0]) * WORK)
+    top = round((HEEL[1] - heel[1]) * WORK)
     height, width = frame.shape[:2]
     x0, y0 = max(left, 0), max(top, 0)
     x1, y1 = min(left + width, canvas.shape[1]), min(top + height, canvas.shape[0])
@@ -268,7 +277,11 @@ def main() -> None:
                 image = cut(padded, cell in SMOKY)
                 if sprite == "petrovych":
                     x, ground = heel(cell)
-                    image = place(image, (x + border, ground + border))
+                    factor = CELL_SCALE.get(cell, 1.0)
+                    if factor != 1.0:
+                        image = cv2.resize(image, None, fx=factor, fy=factor,
+                                           interpolation=cv2.INTER_CUBIC).clip(0, 1)
+                    image = place(image, ((x + border) * factor, (ground + border) * factor))
                 images.append(image)
             # Cells of a row differ by a pixel; the cabbage is cut to the smallest of them
             height = min(image.shape[0] for image in images)
