@@ -1,0 +1,119 @@
+{
+ "texture": "sprites/hud.png",
+ "frames": [
+  {
+   "x": 2,
+   "y": 2,
+   "width": 547,
+   "height": 228,
+   "pivot_x": 94,
+   "pivot_y": 125
+  },
+  {
+   "x": 649,
+   "y": 2,
+   "width": 100,
+   "height": 68,
+   "pivot_x": 50,
+   "pivot_y": 37
+  },
+  {
+   "x": 751,
+   "y": 2,
+   "width": 96,
+   "height": 64,
+   "pivot_x": 48,
+   "pivot_y": 35
+  },
+  {
+   "x": 551,
+   "y": 2,
+   "width": 96,
+   "height": 78,
+   "pivot_x": 48,
+   "pivot_y": 42
+  },
+  {
+   "x": 849,
+   "y": 2,
+   "width": 106,
+   "height": 64,
+   "pivot_x": 53,
+   "pivot_y": 36
+  },
+  {
+   "x": 2,
+   "y": 232,
+   "width": 118,
+   "height": 64,
+   "pivot_x": 59,
+   "pivot_y": 34
+  },
+  {
+   "x": 122,
+   "y": 232,
+   "width": 133,
+   "height": 64,
+   "pivot_x": 66,
+   "pivot_y": 28
+  },
+  {
+   "x": 257,
+   "y": 232,
+   "width": 148,
+   "height": 62,
+   "pivot_x": 74,
+   "pivot_y": 16
+  }
+ ],
+ "animations": [
+  {
+   "name": "vessel",
+   "frames": [
+    0
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": true
+  },
+  {
+   "name": "mask",
+   "frames": [
+    1
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": true
+  },
+  {
+   "name": "mask_empty",
+   "frames": [
+    2
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": true
+  },
+  {
+   "name": "mask_break",
+   "frames": [
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "durations": [
+    0.055556,
+    0.055556,
+    0.055556,
+    0.055556,
+    0.055556
+   ],
+   "is_looping": false
+  }
+ ]
+}

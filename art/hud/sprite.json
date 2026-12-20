@@ -1,0 +1,9 @@
+{
+    "pivot": [80, 52],
+    "animations": {
+        "vessel": {"fps": 1, "loop": true, "pivot": [110, 130]},
+        "mask": {"fps": 1, "loop": true},
+        "mask_empty": {"fps": 1, "loop": true},
+        "mask_break": {"fps": 18, "loop": false}
+    }
+}
