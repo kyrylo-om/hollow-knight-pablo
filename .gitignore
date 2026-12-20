@@ -30,3 +30,10 @@
 *.exe
 *.out
 *.app
+
+# CMake build trees and personal presets (e.g. one that sets FETCHCONTENT_SOURCE_DIR_EMBER)
+build/
+CMakeUserPresets.json
+
+# clangd
+.cache/
