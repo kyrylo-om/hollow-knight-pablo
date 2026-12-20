@@ -22,6 +22,7 @@ import game.effects;
 import game.level;
 import game.menu;
 import game.orbs;
+import game.petrovych;
 import game.plants;
 import game.player;
 import game.screen;
@@ -134,6 +135,7 @@ int main()
     app.add_system(Stage::PreUpdate, "handle_keys", handle_keys);
     app.add_system(Stage::PreUpdate, "load_sprite_atlases", game::load_sprite_atlases);
     app.add_system(Stage::PreUpdate, "load_movement_tuning", game::load_movement_tuning);
+    app.add_system(Stage::PreUpdate, "load_petrovych_tuning", game::load_petrovych_tuning);
     app.add_system(Stage::PreUpdate, "build_level", game::build_level);
     app.add_system(Stage::PreUpdate, "read_player_input", while_playing(game::read_player_input));
     app.add_system(Stage::PreUpdate, "run_menu", game::run_menu);
@@ -149,6 +151,7 @@ int main()
                    while_playing(game::strike_with_hammer));
     app.add_system(Stage::FixedUpdate, "break_plants", while_playing(game::break_plants));
     app.add_system(Stage::FixedUpdate, "run_arena", while_playing(game::run_arena));
+    app.add_system(Stage::FixedUpdate, "run_petrovych", while_playing(game::run_petrovych));
     app.add_plugin(ember::physics::PhysicsPlugin{});
     app.add_system(Stage::FixedUpdate, "record_body_positions",
                    while_playing(game::record_body_positions));
@@ -163,6 +166,7 @@ int main()
     app.add_system(Stage::Update, "move_debris", while_playing(game::move_debris));
     app.add_system(Stage::Update, "fire_orbs", while_playing(game::fire_orbs));
     app.add_system(Stage::Update, "fly_orbs", while_playing(game::fly_orbs));
+    app.add_system(Stage::Update, "shoot_petrovych", while_playing(game::shoot_petrovych));
     app.add_system(Stage::Update, "drift_wisps", game::drift_wisps);
 
     app.add_system(Stage::PostUpdate, "animate_sprites", unless_paused(game::animate_sprites));

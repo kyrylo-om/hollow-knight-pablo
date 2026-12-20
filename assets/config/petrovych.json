@@ -1,0 +1,17 @@
+{
+    "health": 100,
+    "rage_part": 0.5,
+    "stagger_damage": 26,
+    "swing_damage": 4,
+    "spin_damage": 3,
+    "whirl_damage": 9,
+    "shot_damage": 1,
+    "rest_time": 0.75,
+    "rage_rest_time": 0.5,
+    "hop_distance": 240,
+    "leap_distance": 780,
+    "wave_speed": 640,
+    "swing_distance": 430,
+    "cabbage_count": 6,
+    "rain_wait": 11
+}

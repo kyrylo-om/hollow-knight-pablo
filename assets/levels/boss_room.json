@@ -46,7 +46,8 @@
         "gates": [
             {"x": 800, "y": 700, "width": 64, "height": 260, "platform": "gate_64x260"}
         ],
-        "hold_time": 10
+        "hold_time": 0,
+        "boss_x": 1900
     },
     "wisp_count": 10
 }

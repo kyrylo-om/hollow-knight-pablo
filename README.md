@@ -14,7 +14,8 @@ around him. G makes Pablo take a gun off his back; while he holds it he stands h
 and every press of the attack key fires a glowing orb that trails sparks and bursts into a
 shower of them where it hits. The hammer throws sparks where it hits a surface and breaks grass
 and bamboo to pieces, and a dash leaves a trail of leaf flecks. Thorns hurt Pablo; the third hit
-kills him and he starts again. There are no enemies yet.
+kills him and he starts again. Behind the gates of the second room waits Petrovych, a hare with a
+club.
 
 | Key                  | Does                                                    |
 |----------------------|---------------------------------------------------------|
@@ -225,7 +226,8 @@ a seam and pillars.
 "arena": {
     "area": {"x": 870, "y": 144, "width": 1626, "height": 816},
     "gates": [{"x": 800, "y": 700, "width": 64, "height": 260, "platform": "gate_64x260"}],
-    "hold_time": 10
+    "hold_time": 0,
+    "boss_x": 1900
 }
 ```
 
@@ -233,7 +235,21 @@ The gates are given as they stand when shut; they come out of the ground. They s
 well inside the `area`, and the camera stays with him, with the gates
 in sight. `hold_time` is the seconds until they open by
 themselves; with 0 they stay shut until the game calls `clear_arena`. If he dies, he appears at the
-entrance and the gates open again.
+entrance and the gates open again. `boss_x` is where Petrovych stands when Pablo comes in; a room
+without it has no boss.
+
+### Petrovych
+
+Petrovych sleeps in the arena of the boss room and wakes when the gates shut. At first he leaps at
+Pablo and smashes the club down where he lands, or hops closer. At half of his health he roars and
+goes into a rage: he swings the club around him, smashes the ground twice, sends a wave of stones
+along the floor, claws at Pablo when he is close, throws a thorny cabbage and calls a rain of
+cabbages from above. The hammer and the orbs of the gun hurt him and burst the cabbages; after
+enough blows in the rage he staggers for a moment. When he falls, the gates open and he does not
+come back. If Pablo dies, Petrovych waits at full health again.
+
+`assets/config/petrovych.json` holds his health, the damage of every blow of Pablo's, the rests
+between his attacks and the distances of his jumps. A debug build reloads it while the game runs.
 
 `art/transition/` has the stalks and leaves that cover the screen between two rooms.
 
@@ -344,6 +360,7 @@ game/src/effects.cppm   hammer sparks and other one-time animations, dash and ch
 game/src/level.cppm     the room from a level file, exits, background, spores, camera
 game/src/transition.cppm  the way from room to room behind the bamboo stalks
 game/src/arena.cppm     the arena that locks Pablo in, and its gates
+game/src/petrovych.cppm Petrovych: his attacks, cabbages, ground waves and how he is hurt
 game/src/screen.cppm    how the 1600×900 view and the menus fit the window, snapping to screen pixels,
                         sprite frames drawn on the menu page
 game/src/settings.cppm  fullscreen and volume, kept in the user's configuration folder

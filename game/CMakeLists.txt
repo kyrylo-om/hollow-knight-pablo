@@ -35,6 +35,7 @@ target_sources(game
         src/level.cpp
         src/menu.cpp
         src/orbs.cpp
+        src/petrovych.cpp
         src/plants.cpp
         src/player.cpp
         src/screen.cpp
@@ -51,6 +52,7 @@ target_sources(game
             src/level.cppm
             src/menu.cppm
             src/orbs.cppm
+            src/petrovych.cppm
             src/plants.cppm
             src/player.cppm
             src/screen.cppm

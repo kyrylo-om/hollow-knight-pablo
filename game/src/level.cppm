@@ -89,6 +89,8 @@ struct ArenaPlan
     std::vector<Block> gates;
     /// Seconds until the gates open by themselves; 0 keeps them shut until `clear_arena`.
     float hold_time = 0.0f;
+    /// Where Petrovych stands before the fight; 0 for an arena without him.
+    float boss_x = 0.0f;
 };
 
 /// Contents of a level file.
