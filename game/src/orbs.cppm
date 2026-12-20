@@ -4,10 +4,20 @@
 // shorn where an orb flies close over it. Orbs are drawn as shapes; the sparks are particles.
 export module game.orbs;
 
+import ember.common;
 import ember.ecs;
 
 export namespace game
 {
+
+/// Published when a shot hits a collider.
+struct OrbStruck
+{
+    /// Entity whose collider was hit.
+    ember::ecs::Entity target{};
+    /// Where it was hit, in world units.
+    ember::Vec2 point{};
+};
 
 /// Starts an orb for every shot published in the last frame (`GunFired`). A shot whose barrel
 /// is in a wall bursts at once, and one fired in the middle of plants breaks them. `Stage::Update`.

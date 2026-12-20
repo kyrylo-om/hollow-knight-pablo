@@ -210,6 +210,8 @@ void fire_orbs(World& world)
         const auto hit = ember::physics::raycast(world, shot.from, shot.muzzle);
         if (hit && !world.has<Player>(hit->entity))
         {
+            world.resource<ember::core::EventBus>().publish(
+                OrbStruck{.target = hit->entity, .point = hit->point});
             burst(world, hit->point, hit->normal);
             continue;
         }
@@ -269,6 +271,8 @@ void fly_orbs(World& world)
         }
         if (is_blocked)
         {
+            world.resource<ember::core::EventBus>().publish(
+                OrbStruck{.target = hit->entity, .point = hit->point});
             hits.push_back({entity, hit->point, hit->normal});
             continue;
         }
