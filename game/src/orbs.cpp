@@ -5,6 +5,7 @@ import ember.core;
 import ember.ecs;
 import ember.physics;
 import ember.render;
+import game.hitboxes;
 import game.plants;
 import game.player;
 import std;
@@ -208,6 +209,8 @@ void fire_orbs(World& world)
                       shot.from.x);
         // A wall between him and the muzzle takes the shot at once
         const auto hit = ember::physics::raycast(world, shot.from, shot.muzzle);
+        show_hitbox(world, shot.from, hit ? hit->point : shot.muzzle, 0.0f, Victim::Enemies,
+                    HitboxTime::Flash);
         if (hit && !world.has<Player>(hit->entity))
         {
             world.resource<ember::core::EventBus>().publish(
@@ -262,6 +265,7 @@ void fly_orbs(World& world)
         const auto hit = ember::physics::raycast(world, orb.position, next);
         const bool is_blocked = hit && !world.has<Player>(hit->entity);
         const Vec2 end = is_blocked ? hit->point : next;
+        show_hitbox(world, orb.position, end, 0.0f, Victim::Enemies, HitboxTime::Frame);
         const std::optional<Vec2> bamboo = find_bamboo(world, orb.position, end);
         ways.emplace_back(orb.position, bamboo.value_or(end));
         if (bamboo)

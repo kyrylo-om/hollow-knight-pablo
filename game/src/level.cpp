@@ -6,6 +6,7 @@ import ember.core;
 import ember.ecs;
 import ember.render;
 import game.assets;
+import game.hitboxes;
 import game.player;
 import game.screen;
 import game.sprites;
@@ -437,6 +438,12 @@ void touch_thorns(World& world)
             }
         }
         return;
+    }
+    for (const Block& thorns : level->data.thorns)
+    {
+        show_hitbox(world,
+                    {.position = {thorns.x, thorns.y}, .size = {thorns.width, thorns.height}},
+                    Victim::Pablo, HitboxTime::Step);
     }
     for (const Block& thorns : level->data.thorns)
     {

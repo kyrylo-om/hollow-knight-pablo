@@ -9,6 +9,7 @@ import ember.physics;
 import ember.platform;
 import ember.render;
 import game.assets;
+import game.hitboxes;
 import game.sprites;
 import std;
 
@@ -928,6 +929,11 @@ void strike_with_hammer(World& world)
     for (auto [entity, player, transform, velocity] :
          world.view<Player, const Transform, const Velocity>())
     {
+        for (const StrikeReach& reach : hammer_reaches(world, entity))
+        {
+            show_hitbox(world, reach.from, reach.to, reach.radius, Victim::Enemies,
+                        HitboxTime::Step);
+        }
         if (is_spinning(player))
         {
             // The rays reach as far as he moves in this step, so at any speed the spin hits

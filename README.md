@@ -255,7 +255,9 @@ enough blows in the rage he staggers for a moment. When he falls, the gates open
 come back. If Pablo dies, Petrovych waits at full health again. While he fights, his name and the
 bar of his health are at the bottom of the screen; Pablo's health is the row of masks under the
 vessel in the top-left corner; `tools/art/generate_hud.py` draws them into `art/hud/`. Debug builds
-write the health of every enemy above it.
+write the health of every enemy above it, and while the debug overlay is open they outline in red
+what hurts Pablo (thorns, the body and blows of Petrovych, waves, cabbages) and in blue what he
+hits with (the hammer, the shots of the gun).
 
 `assets/config/petrovych.json` holds his health, the damage of every blow of Pablo's, the rests
 between his attacks and the distances of his jumps. A debug build reloads it while the game runs.
@@ -371,6 +373,7 @@ game/src/transition.cppm  the way from room to room behind the bamboo stalks
 game/src/arena.cppm     the arena that locks Pablo in, and its gates
 game/src/petrovych.cppm Petrovych: his attacks, cabbages, ground waves and how he is hurt
 game/src/hud.cppm       Pablo's masks, the health bar of the boss, enemy health in debug builds
+game/src/hitboxes.cppm  debug outlines of what hurts Pablo (red) and what he hits with (blue)
 game/src/screen.cppm    how the 1600×900 view and the menus fit the window, snapping to screen pixels,
                         sprite frames drawn on the menu page
 game/src/settings.cppm  fullscreen and volume, kept in the user's configuration folder

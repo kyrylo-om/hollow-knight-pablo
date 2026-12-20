@@ -9,6 +9,7 @@ import ember.render;
 import game.arena;
 import game.assets;
 import game.effects;
+import game.hitboxes;
 import game.level;
 import game.orbs;
 import game.plants;
@@ -179,6 +180,7 @@ Rect around(Vec2 center, Vec2 size)
 // Hurts Pablo if he touches the rectangle.
 void hurt_in(World& world, Entity player, const Rect& rect, Vec2 source)
 {
+    show_hitbox(world, rect, Victim::Pablo, HitboxTime::Step);
     if (overlaps(around(world.get<Transform>(player).position, player_size), rect))
     {
         hurt_player(world, player, source);
@@ -1012,8 +1014,13 @@ void touch_cabbages(World& world, Entity player)
     std::vector<Entity> hit;
     for (auto [entity, cabbage, transform] : world.view<const Cabbage, const Transform>())
     {
-        if (cabbage.wait <= 0.0f &&
-            overlaps(body, around(transform.position, {touching, touching})))
+        if (cabbage.wait > 0.0f)
+        {
+            continue;
+        }
+        const Rect rect = around(transform.position, {touching, touching});
+        show_hitbox(world, rect, Victim::Pablo, HitboxTime::Step);
+        if (overlaps(body, rect))
         {
             hit.push_back(entity);
         }

@@ -32,6 +32,7 @@ target_sources(game
         src/arena.cpp
         src/assets.cpp
         src/effects.cpp
+        src/hitboxes.cpp
         src/hud.cpp
         src/level.cpp
         src/menu.cpp
@@ -50,6 +51,7 @@ target_sources(game
             src/arena.cppm
             src/assets.cppm
             src/effects.cppm
+            src/hitboxes.cppm
             src/hud.cppm
             src/level.cppm
             src/menu.cppm

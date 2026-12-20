@@ -19,6 +19,7 @@ import ember.render;
 import game.arena;
 import game.assets;
 import game.effects;
+import game.hitboxes;
 import game.hud;
 import game.level;
 import game.menu;
@@ -136,6 +137,10 @@ int main()
     // closes the menu does not also make him jump.
     app.add_system(Stage::PreUpdate, "fit_screen", game::fit_screen);
     app.add_system(Stage::PreUpdate, "handle_keys", handle_keys);
+#if GAME_DEBUG
+    app.add_system(Stage::PreUpdate, "forget_frame_hitboxes",
+                   unless_paused(game::forget_frame_hitboxes));
+#endif
     app.add_system(Stage::PreUpdate, "load_sprite_atlases", game::load_sprite_atlases);
     app.add_system(Stage::PreUpdate, "load_movement_tuning", game::load_movement_tuning);
     app.add_system(Stage::PreUpdate, "load_petrovych_tuning", game::load_petrovych_tuning);
@@ -149,6 +154,10 @@ int main()
     // The movement sets velocities before the physics step; positions are recorded after it
     // so that the sprites can be drawn between steps. While the game stands still, the bodies
     // are held in place before anything else moves them.
+#if GAME_DEBUG
+    app.add_system(Stage::FixedUpdate, "forget_step_hitboxes",
+                   unless_paused(game::forget_step_hitboxes));
+#endif
     app.add_system(Stage::FixedUpdate, "hold_bodies_still", game::hold_bodies_still);
     app.add_system(Stage::FixedUpdate, "move_player", while_playing(game::move_player));
     app.add_system(Stage::FixedUpdate, "strike_with_hammer",
@@ -188,9 +197,13 @@ int main()
     // trail's emitter is already in place. Stage::Render draws in the order the systems are
     // added: the world, the particles of the spores and dashes, Pablo's masks and the bar of
     // the boss, the stalks between two rooms, the title scene over them while the title screen
-    // is shown, the menu and, in debug builds, the debug overlay on top.
+    // is shown, the menu and, in debug builds, the debug overlay on top. Debug builds also
+    // outline what can hurt over the particles.
     app.add_plugin(ember::render::RenderPlugin{});
     app.add_plugin(ember::particles::ParticlePlugin{});
+#if GAME_DEBUG
+    app.add_system(Stage::Render, "draw_hitboxes", game::draw_hitboxes);
+#endif
     app.add_system(Stage::Render, "draw_hud", game::draw_hud);
     app.add_system(Stage::Render, "draw_transition", game::draw_transition);
     app.add_system(Stage::Render, "draw_title_scene", game::draw_title_scene);
