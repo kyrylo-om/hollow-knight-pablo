@@ -97,13 +97,15 @@ int main()
     Application app;
     register_components(app.world().resource<ember::ecs::ComponentRegistry>());
     // The settings are read before the window opens, so that it opens in the right mode.
-    // The window is 1600×900, the size the art is drawn for (see README.md, "Art and the asset
-    // pipeline"); fullscreen shows the same view scaled to the monitor.
+    // The window opens at 1600×900, the size the art is drawn for (see README.md, "Art and the
+    // asset pipeline"). It can be resized, and fullscreen shows the same view scaled to the
+    // monitor; game.screen fits the view to any size.
     const game::Settings settings = game::load_settings();
     app.add_plugin(ember::platform::PlatformPlugin{
         .settings = {.window = {.title = "Pablo",
                                 .width = static_cast<int>(game::view_size.x),
                                 .height = static_cast<int>(game::view_size.y),
+                                .is_resizable = true,
                                 .is_fullscreen = settings.is_fullscreen},
                      .clear_color = haze}});
     // Without a window there is nothing to play on; the plugin has already logged the reason.
