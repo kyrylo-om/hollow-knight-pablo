@@ -32,7 +32,10 @@ target_sources(game
         src/assets.cpp
         src/effects.cpp
         src/level.cpp
+        src/menu.cpp
         src/player.cpp
+        src/screen.cpp
+        src/settings.cpp
         src/sprites.cpp
         "${embedded_source}"
     PRIVATE
@@ -40,7 +43,10 @@ target_sources(game
             src/assets.cppm
             src/effects.cppm
             src/level.cppm
+            src/menu.cppm
             src/player.cppm
+            src/screen.cppm
+            src/settings.cppm
             src/sprites.cppm
 )
 

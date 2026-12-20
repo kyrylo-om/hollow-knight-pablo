@@ -5,6 +5,7 @@ import ember.common;
 import ember.core;
 import ember.ecs;
 import game.assets;
+import game.screen;
 import std;
 
 namespace game
@@ -221,6 +222,8 @@ void place_anchored_sprites(World& world)
     {
         return;
     }
+    const ScreenFit* fit = world.try_resource<ScreenFit>();
+    const float scale = fit != nullptr ? fit->scale : 1.0f;
     for (auto [entity, anchor, animator, transform] :
          world.view<const SpriteAnchor, const Animator, Transform>())
     {
@@ -233,10 +236,9 @@ void place_anchored_sprites(World& world)
         const Vec2 point = drawn_position(world, anchor.body) + anchor.offset;
         // A mirrored frame has its pivot mirrored too
         const float pivot_x = animator.is_facing_left ? frame.width - frame.pivot_x : frame.pivot_x;
-        // The top-left corner goes on a whole pixel, so the pixels of the texture meet the
-        // pixels of the screen exactly and the art stays sharp. The camera is on whole pixels
-        // as well (see follow_player).
-        const Vec2 top_left{std::round(point.x - pivot_x), std::round(point.y - frame.pivot_y)};
+        // The top-left corner goes on a whole pixel of the screen, so the art stays sharp.
+        // The camera is on whole pixels as well (see follow_player).
+        const Vec2 top_left = snap_to_pixels({point.x - pivot_x, point.y - frame.pivot_y}, scale);
         transform.position = top_left + Vec2{frame.width, frame.height} * 0.5f;
     }
 }

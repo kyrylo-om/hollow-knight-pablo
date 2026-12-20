@@ -4,10 +4,10 @@ import ember.assets;
 import ember.common;
 import ember.core;
 import ember.ecs;
-import ember.platform;
 import ember.render;
 import game.assets;
 import game.player;
+import game.screen;
 import game.sprites;
 import std;
 
@@ -267,7 +267,9 @@ void follow_player(World& world)
     rig->position.x += (target.x - rig->position.x) * (1.0f - std::exp(-follow_rate_x * dt));
     rig->position.y += (target.y - rig->position.y) * (1.0f - std::exp(-follow_rate_y * dt));
 
-    const Vec2 half_view = world.resource<ember::platform::Window>().size() * 0.5f;
+    // A larger window shows the same part of the world, scaled up
+    const float scale = world.resource<ScreenFit>().scale;
+    const Vec2 half_view = world.resource<ScreenFit>().window * (0.5f / scale);
     const Block& bounds = level->data.bounds;
     rig->position.x =
         clamp_axis(rig->position.x, bounds.x, bounds.x + bounds.width, half_view.x);
@@ -275,8 +277,9 @@ void follow_player(World& world)
         clamp_axis(rig->position.y, bounds.y, bounds.y + bounds.height, half_view.y);
 
     // Drawn from whole pixels, like the sprites, so the art does not shimmer
-    world.get<ember::ecs::Camera>(rig->camera).position = {std::round(rig->position.x),
-                                                           std::round(rig->position.y)};
+    auto& camera = world.get<ember::ecs::Camera>(rig->camera);
+    camera.position = snap_to_pixels(rig->position, scale);
+    camera.zoom = scale;
 }
 
 void draw_level(World& world)

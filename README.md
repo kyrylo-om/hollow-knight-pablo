@@ -4,7 +4,8 @@ A 2D action platformer about Pablo, a masked wanderer in a leaf cloak who carrie
 hammer, built on [Ember](https://github.com/kyrylo-om/ember-engine). CMake downloads Ember
 with FetchContent and follows its `main` branch, so every configure picks up the newest engine.
 
-So far: one test room, walking, jumping, dashing and swinging the hammer. The hammer
+So far: a title screen with settings, one test room, walking, jumping, dashing and swinging
+the hammer. The hammer
 throws sparks where it hits a surface, and a dash leaves a trail of leaf flecks. Thorns hurt
 Pablo; the third hit kills him and he starts again. There are no enemies yet.
 
@@ -14,11 +15,25 @@ Pablo; the third hit kills him and he starts again. There are no enemies yet.
 | Z or Space           | jump; hold for a higher jump                            |
 | X                    | swing the hammer                                        |
 | C                    | dash; once per jump in the air                          |
-| Escape               | quit                                                    |
+| Escape               | pause; in the menu, go back                             |
+| F11                  | switch between fullscreen and a window                  |
 | F5 (debug)           | read `assets/` again (also happens on its own)          |
 | key left of 1 (debug)| Ember's debug overlay                                   |
 
+The menu is used with the arrows or W/S, Enter, Space or Z to confirm, left and right to
+change a setting, and Escape or Backspace to go back; the mouse works too. The game starts in
+fullscreen. The settings are kept in `~/.config/pablo/settings.json` (or under
+`$XDG_CONFIG_HOME`); deleting the file restores the defaults.
+
 ## Building and running
+
+The quickest way is `./run.sh`: it builds the release preset and starts the game.
+`./run.sh debug` builds the debug preset instead, and `./run.sh --update` downloads Ember's
+newest `main` first. It compiles with whatever is available: `g++-16` 16.2 or newer on this
+system, the Distrobox container `ember` described below, or Docker with the image from
+`docker/Dockerfile` (built the first time, which takes several minutes). Docker builds go to
+`build/docker/`. The number of parallel compile jobs follows the free memory; set `JOBS` to
+choose it. The sections below do the same steps by hand.
 
 Building the game needs GCC 16.2 or newer, CMake 4.2 and Ninja. Few systems have that compiler
 yet, so the usual way is to compile in a [Distrobox](https://distrobox.it) container that has
@@ -126,12 +141,16 @@ Rules:
 - The **pivot** in `sprite.json` is the point that sits on the character's feet, in frame
   pixels. Keep it in the same place on every frame of a character, or he will jitter.
 - Draw at **final size**: one pixel of art is one pixel on the 1280×720 screen. Ember draws
-  textures without smoothing, so scaling art up or down makes it jagged.
+  textures without smoothing, so scaling art up or down makes it jagged. Fullscreen shows the
+  same view scaled to the monitor: exactly ×2 on 2560×1440, ×1.5 on 1920×1080.
 - Never edit `assets/sprites/` by hand; edit `art/` and repack. `tools/pack_sprites.py
   --check` fails if they are out of step, for CI.
 - A new animation needs a folder, an entry in `sprite.json`, and code that plays it by name
   (`Animator::play("name")`); timing and frame order need no code.
 - Files in `assets/` whose names start with `.` or `_` are not embedded.
+
+The menu font is EB Garamond, under the SIL Open Font License; its license is
+`assets/fonts/EBGaramond-OFL.txt`, which must stay next to it.
 
 The tools need Python with Pillow (`pip install pillow`). They run on the host; the game build
 does not need Python.
@@ -172,12 +191,17 @@ game/src/sprites.cppm   sprite sheets, Animator, sprites that follow physics bod
 game/src/player.cppm    Pablo: input, movement, dash, hammer swing, choosing animations
 game/src/effects.cppm   hammer sparks and other one-time animations, the dash trail
 game/src/level.cppm     the room from a level file, background, spores, camera
+game/src/screen.cppm    how the 1280×720 view fits the window, snapping to screen pixels
+game/src/settings.cppm  fullscreen and volume, kept in the user's configuration folder
+game/src/menu.cppm      title screen, pause menu, settings and controls pages
 game/src/main.cpp       plugins and the order of the systems
 ```
 
 Anything built from asset files keeps the `AssetVersion` it was built from and builds again
 when it changes; that is all hot reloading needs. Movement runs in the fixed physics step, and
-sprites are drawn between the last two steps, so it is smooth on any monitor.
+sprites are drawn between the last two steps, so it is smooth on any monitor. On the title
+screen and in the pause menu the world stands still: `main.cpp` wraps the systems of the game
+in `while_playing` or `unless_paused`, and the physics bodies are held in place.
 
 ## Layout
 
@@ -188,5 +212,6 @@ docker/             the image of the build container: compiler and tools
 art/                source art: frames per animation and their sprite.json
 assets/             what the game loads: sprite sheets, levels, tuning; all embedded
 tools/              sprite packer and the script that draws the frames of Pablo
+run.sh              builds the game and starts it
 game/               the game executable and its sources
 ```
