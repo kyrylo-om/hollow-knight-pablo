@@ -1,4 +1,5 @@
-// Pablo, the character the player controls: walking and jumping.
+// Pablo, the character the player controls: walking, jumping, dashing and swinging
+// his hammer.
 //
 // The keys are read once per frame into `Player`; the movement runs in the fixed physics
 // step, so it behaves the same at any frame rate. Physics only resolves collisions: Pablo's
@@ -42,6 +43,17 @@ struct MovementTuning
     float coyote_time = 0.09f;
     /// A jump pressed this long before landing happens on landing.
     float jump_buffer_time = 0.12f;
+    /// Speed and length of a dash. Gravity does not act on him while he dashes.
+    float dash_speed = 820.0f;
+    float dash_time = 0.25f;
+    /// Time from the end of a dash until the next one can start.
+    float dash_cooldown = 0.35f;
+    /// Length of a hammer swing; the same as the "attack" animation.
+    float attack_time = 0.72f;
+    /// Factor of the walking speed during a swing on the ground, because the hammer is heavy.
+    float attack_move_factor = 0.25f;
+    /// A dash or swing pressed this long before it is possible happens as soon as it is.
+    float action_buffer_time = 0.12f;
 };
 
 /// The character the player controls. On the physics body; the picture is a separate
@@ -63,6 +75,19 @@ struct Player
     bool is_jumping = false;
     /// Set when he lands, cleared when the animation has reacted to it.
     bool has_landed = false;
+    /// Seconds a dash press and a swing press are still remembered.
+    float dash_buffer = 0.0f;
+    float attack_buffer = 0.0f;
+    /// Seconds left of the dash and of the swing in progress; 0 when there is none.
+    float dash_left = 0.0f;
+    float attack_left = 0.0f;
+    /// Seconds until the next dash can start.
+    float dash_wait = 0.0f;
+    /// One dash per jump: cleared by a dash, set again on the ground.
+    bool can_dash = true;
+    /// Set when a dash or a swing starts, cleared when its animation has started.
+    bool has_started_dash = false;
+    bool has_started_attack = false;
 };
 
 /// Size of Pablo's collider. The body's position is its center; his feet are at the bottom.
@@ -78,7 +103,8 @@ void bind_player_keys(ember::platform::Input& input);
 void load_movement_tuning(ember::ecs::World& world);
 /// Reads the keys into `Player`. `Stage::PreUpdate`.
 void read_player_input(ember::ecs::World& world);
-/// Walks, jumps and falls. `Stage::FixedUpdate`, before the physics plugin.
+/// Walks, jumps, falls, dashes and swings the hammer.
+/// `Stage::FixedUpdate`, before the physics plugin.
 void move_player(ember::ecs::World& world);
 /// Chooses the animation that fits what he does. `Stage::Update`.
 void choose_player_animation(ember::ecs::World& world);

@@ -1,7 +1,8 @@
 // Pablo: a 2D action platformer about Pablo, a masked wanderer in a leaf cloak who carries a
-// stone sword. For now: one test room, walking and jumping.
+// stone hammer. For now: one test room, walking, jumping, dashing and swinging the hammer.
 //
-// Controls: arrows or A/D walk, Z or Space jumps, Escape quits.
+// Controls: arrows or A/D walk, Z or Space jumps, X swings the hammer, C dashes,
+// Escape quits.
 // Debug builds: F5 reads assets/ again (it also happens on its own when a file changes), and
 // the key left of 1 shows the debug overlay.
 
