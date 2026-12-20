@@ -85,6 +85,30 @@ constexpr std::string_view spin_end = "spin_end";
 /// frame of the "gun_idle" animation.
 constexpr Vec2 muzzle{111.0f, -79.0f};
 
+/// Played when he takes the gun out or puts it away, and with every shot.
+constexpr std::string_view gun_draw_sound = "sounds/draw.mp3";
+constexpr std::string_view gun_shoot_sound = "sounds/shoot.mp3";
+/// Copies of each sound that can ring at once. A shot rings longer than the cooldown, so it
+/// needs more of them than taking the gun out and putting it away.
+constexpr int draw_voice_count = 3;
+constexpr int shoot_voice_count = 10;
+
+/// Copies of one sound, played in turn. The engine restarts a sound that is played again
+/// while it rings, so each play takes the next copy and lets the ones before it ring out.
+struct SoundVoices
+{
+    std::vector<ember::Handle<ember::Sound>> voices;
+    std::size_t next = 0;
+};
+
+/// The gun's sounds and the asset version they were loaded from.
+struct GunSounds
+{
+    SoundVoices draw;
+    SoundVoices shoot;
+    int version = -1;
+};
+
 /// The tuning in use and the asset version it was read from.
 struct LoadedTuning
 {
@@ -217,6 +241,20 @@ void start_actions(Player& player, const MovementTuning& t)
     }
 }
 
+void play_next(World& world, SoundVoices GunSounds::* which)
+{
+    // Without a sound device there is no Audio, and the game runs silently
+    auto* audio = world.try_resource<ember::platform::Audio>();
+    auto* sounds = world.try_resource<GunSounds>();
+    if (audio == nullptr || sounds == nullptr || (sounds->*which).voices.empty())
+    {
+        return;
+    }
+    SoundVoices& sound = sounds->*which;
+    audio->play_sound(sound.voices[sound.next]);
+    sound.next = (sound.next + 1) % sound.voices.size();
+}
+
 // G on the ground takes the gun out and, once it is out, puts it away again. While it is out,
 // every press of the attack key fires a shot, as fast as the cooldown allows.
 void use_gun(World& world, Player& player, Vec2 position, const MovementTuning& t)
@@ -238,12 +276,14 @@ void use_gun(World& world, Player& player, Vec2 position, const MovementTuning& 
             player.is_gun_out = false;
             player.gun_away_left = t.gun_away_time;
             player.has_stowed_gun = true;
+            play_next(world, &GunSounds::draw);
         }
         else
         {
             player.is_gun_out = true;
             player.gun_draw_left = t.gun_draw_time;
             player.has_drawn_gun = true;
+            play_next(world, &GunSounds::draw);
             // A charged whirl is given up for the gun
             player.charge = 0.0f;
             player.is_charged = false;
@@ -258,6 +298,7 @@ void use_gun(World& world, Player& player, Vec2 position, const MovementTuning& 
     player.attack_buffer = 0.0f;
     player.shot_wait = t.shot_cooldown;
     player.has_fired = true;
+    play_next(world, &GunSounds::shoot);
     const float side = player.is_facing_left ? -1.0f : 1.0f;
     const Vec2 feet = position + Vec2{0.0f, player_size.y / 2.0f};
     world.resource<ember::core::EventBus>().publish(
@@ -496,6 +537,57 @@ void load_movement_tuning(World& world)
         return;
     }
     loaded.tuning = *read;
+}
+
+void load_gun_sounds(World& world)
+{
+    if (world.try_resource<GunSounds>() == nullptr)
+    {
+        world.insert_resource(GunSounds{});
+    }
+    GunSounds& sounds = world.resource<GunSounds>();
+    const int version = world.resource<AssetVersion>().value;
+    if (sounds.version == version)
+    {
+        return;
+    }
+    sounds.version = version;
+    // Without a sound device there is no Audio, and the game runs silently
+    auto* audio = world.try_resource<ember::platform::Audio>();
+    if (audio == nullptr)
+    {
+        return;
+    }
+    const auto& catalog = world.resource<ember::assets::AssetCatalog>();
+    // The copies are loaded here rather than through the asset manager, which keeps one
+    // copy of a file, so they are freed here too before the new files are read
+    const auto load = [&](SoundVoices& sound, std::string_view file, int count)
+    {
+        for (const ember::Handle<ember::Sound> voice : sound.voices)
+        {
+            audio->unload_sound(voice);
+        }
+        sound = {};
+        const std::optional<std::span<const std::byte>> data = catalog.find(file);
+        if (!data)
+        {
+            ember::core::log_error("there is no sound {}", file);
+            return;
+        }
+        const std::string_view format = file.substr(file.rfind('.'));
+        for (int i = 0; i < count; ++i)
+        {
+            const auto voice = audio->load_sound(*data, format);
+            if (!voice)
+            {
+                ember::core::log_error("the sound {} cannot be loaded", file);
+                return;
+            }
+            sound.voices.push_back(*voice);
+        }
+    };
+    load(sounds.draw, gun_draw_sound, draw_voice_count);
+    load(sounds.shoot, gun_shoot_sound, shoot_voice_count);
 }
 
 void read_player_input(World& world)

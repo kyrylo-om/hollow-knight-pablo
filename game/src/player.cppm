@@ -213,6 +213,8 @@ void bind_player_keys(ember::platform::Input& input);
 void load_movement_tuning(ember::ecs::World& world);
 /// Returns the tuning read by `load_movement_tuning`, which must have run.
 const MovementTuning& movement_tuning(const ember::ecs::World& world);
+/// Loads the gun's sounds again whenever the asset files change. `Stage::PreUpdate`.
+void load_gun_sounds(ember::ecs::World& world);
 /// Reads the keys into `Player`. `Stage::PreUpdate`.
 void read_player_input(ember::ecs::World& world);
 /// Walks, jumps, falls, dashes, swings the hammer, takes the gun out and puts it away, and
