@@ -34,7 +34,7 @@ struct PetrovychTuning
     int shot_damage = 10;
     /// Pause between two attacks, before and in the rage.
     float rest_time = 0.75f;
-    float rage_rest_time = 0.5f;
+    float rage_rest_time = 1.2f;
     /// The longest hop and the longest leap.
     float hop_distance = 240.0f;
     float leap_distance = 780.0f;

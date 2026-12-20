@@ -7,7 +7,7 @@
     "whirl_damage": 9,
     "shot_damage": 10,
     "rest_time": 0.75,
-    "rage_rest_time": 0.5,
+    "rage_rest_time": 1.2,
     "hop_distance": 240,
     "leap_distance": 780,
     "wave_speed": 640,
