@@ -177,11 +177,39 @@ A solid in a level file can name a picture from `art/platforms/`; without one it
 {"x": 1200, "y": 770, "width": 300, "height": 56, "platform": "thin_300"}
 ```
 
-The number in a name is the width the picture is drawn for, and a block also has its height. Thin
-platforms are 56 high. The pictures are put together from the parts in `art/bamboo/`: ends, middles
-that repeat without a seam, moss, roots and pillars. A picture for another width is a new folder
-in `art/platforms/` with an entry in its `sprite.json`; the pivot is the top-left corner of the
-solid, and moss and roots may reach over the edges.
+The numbers in a name are the size the picture is drawn for: `posts_260x120` is 260 wide and 120
+high. With a width alone, `thin_*`, `bound_*` and `hanging_*` are 56 high, `thick_*` are 100 and
+`mushroom_140` is 40. The ropes of `hanging_180` reach a ceiling 336 above the platform. A picture
+of another size is a new folder in `art/platforms/` with an entry in its `sprite.json`; the pivot
+is the top-left corner of the solid. `art/bamboo/` has loose parts to put one together from: ends,
+middles that repeat without a seam and pillars.
+
+### Decorations
+
+Moss, leaves, vines, mushrooms and the like are pictures of their own in `art/overlays/`. The list
+`decorations` of a level file puts them anywhere in the room; nothing collides with them:
+
+```json
+{"name": "moss_medium", "x": 950, "y": 681},
+{"name": "roots", "x": 640, "y": 850, "depth": "Behind"},
+{"name": "grass", "x": 500, "y": 963, "depth": "InFront", "is_flipped": true}
+```
+
+- `x`, `y`: the point a plant grows from, moss and leaves lie on, or a vine, a root or a lantern
+  hangs from; the centre of `lichen` and the ropes.
+- `depth`: `Behind` the platforms, `OnPlatform` (the default) or `InFront` of Pablo. At the same
+  depth, later decorations cover earlier ones.
+- `is_flipped`: mirrors the picture.
+
+| Use                | Names                                                                  |
+| ------------------ | ---------------------------------------------------------------------- |
+| on top of a platform | `moss_long`, `moss_medium`, `moss_small`, `moss_corner_left`, `moss_corner_right`, `leaves_long`, `leaves_medium`, `leaves_small` |
+| growing            | `grass`, `grass_tall`, `flowers`, `fern`, `mushrooms`, `mushrooms_pale` |
+| hanging            | `vine_short`, `vine_long`, `roots`, `roots_mossy`, `lantern`            |
+| on the bamboo      | `lichen`, `rope_cross`, `rope_bow`                                      |
+
+A debug build shows the room again as soon as the level file is saved, so decorations can be moved
+while the game runs.
 
 ### Redrawing Pablo
 

@@ -1,14 +1,19 @@
 {
-    "pivot": [60, 44],
+    "pivot": [0, 0],
     "animations": {
-        "thin_200": {"fps": 1, "loop": false},
-        "thin_220": {"fps": 1, "loop": false},
-        "thin_240": {"fps": 1, "loop": false},
-        "thin_300": {"fps": 1, "loop": false},
-        "thin_plain_240": {"fps": 1, "loop": false},
-        "thick_300": {"fps": 1, "loop": false},
-        "thick_plain_300": {"fps": 1, "loop": false},
-        "block_260x120": {"fps": 1, "loop": false},
-        "block_276x240": {"fps": 1, "loop": false}
+        "thin_160": {"fps": 1, "loop": false, "pivot": [4, 2]},
+        "thin_200": {"fps": 1, "loop": false, "pivot": [4, 2]},
+        "thin_220": {"fps": 1, "loop": false, "pivot": [4, 2]},
+        "thin_240": {"fps": 1, "loop": false, "pivot": [4, 2]},
+        "thin_300": {"fps": 1, "loop": false, "pivot": [4, 2]},
+        "bound_220": {"fps": 1, "loop": false, "pivot": [4, 4]},
+        "bound_300": {"fps": 1, "loop": false, "pivot": [4, 4]},
+        "hanging_180": {"fps": 1, "loop": false, "pivot": [4, 341]},
+        "thick_200": {"fps": 1, "loop": false, "pivot": [4, 2]},
+        "thick_300": {"fps": 1, "loop": false, "pivot": [4, 4]},
+        "block_276x240": {"fps": 1, "loop": false, "pivot": [4, 2]},
+        "posts_120x90": {"fps": 1, "loop": false, "pivot": [4, 2]},
+        "posts_260x120": {"fps": 1, "loop": false, "pivot": [4, 2]},
+        "mushroom_140": {"fps": 1, "loop": false, "pivot": [2, 2]}
     }
 }

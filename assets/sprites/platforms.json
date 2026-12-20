@@ -2,81 +2,121 @@
  "texture": "sprites/platforms.png",
  "frames": [
   {
-   "x": 2,
-   "y": 407,
+   "x": 458,
+   "y": 517,
+   "width": 168,
+   "height": 61,
+   "pivot_x": 4,
+   "pivot_y": 2
+  },
+  {
+   "x": 628,
+   "y": 517,
    "width": 208,
-   "height": 81,
-   "pivot_x": 4,
-   "pivot_y": 22
-  },
-  {
-   "x": 212,
-   "y": 407,
-   "width": 228,
-   "height": 75,
-   "pivot_x": 4,
-   "pivot_y": 14
-  },
-  {
-   "x": 572,
-   "y": 2,
-   "width": 253,
-   "height": 140,
-   "pivot_x": 9,
-   "pivot_y": 14
-  },
-  {
-   "x": 624,
-   "y": 269,
-   "width": 310,
-   "height": 101,
-   "pivot_x": 5,
-   "pivot_y": 31
-  },
-  {
-   "x": 442,
-   "y": 407,
-   "width": 248,
    "height": 61,
    "pivot_x": 4,
    "pivot_y": 2
   },
   {
    "x": 2,
-   "y": 269,
-   "width": 310,
-   "height": 136,
-   "pivot_x": 5,
-   "pivot_y": 31
+   "y": 584,
+   "width": 228,
+   "height": 61,
+   "pivot_x": 4,
+   "pivot_y": 2
   },
   {
-   "x": 314,
-   "y": 269,
+   "x": 232,
+   "y": 584,
+   "width": 248,
+   "height": 61,
+   "pivot_x": 4,
+   "pivot_y": 2
+  },
+  {
+   "x": 482,
+   "y": 584,
    "width": 308,
+   "height": 61,
+   "pivot_x": 4,
+   "pivot_y": 2
+  },
+  {
+   "x": 652,
+   "y": 406,
+   "width": 228,
+   "height": 65,
+   "pivot_x": 4,
+   "pivot_y": 4
+  },
+  {
+   "x": 2,
+   "y": 517,
+   "width": 308,
+   "height": 65,
+   "pivot_x": 4,
+   "pivot_y": 4
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "width": 188,
+   "height": 402,
+   "pivot_x": 4,
+   "pivot_y": 341
+  },
+  {
+   "x": 312,
+   "y": 406,
+   "width": 208,
    "height": 105,
    "pivot_x": 4,
    "pivot_y": 2
   },
   {
-   "x": 293,
-   "y": 2,
-   "width": 277,
-   "height": 145,
-   "pivot_x": 9,
-   "pivot_y": 22
+   "x": 2,
+   "y": 406,
+   "width": 308,
+   "height": 109,
+   "pivot_x": 4,
+   "pivot_y": 4
   },
   {
-   "x": 2,
+   "x": 192,
    "y": 2,
-   "width": 289,
-   "height": 265,
-   "pivot_x": 9,
-   "pivot_y": 22
+   "width": 284,
+   "height": 245,
+   "pivot_x": 4,
+   "pivot_y": 2
+  },
+  {
+   "x": 522,
+   "y": 406,
+   "width": 128,
+   "height": 94,
+   "pivot_x": 4,
+   "pivot_y": 2
+  },
+  {
+   "x": 478,
+   "y": 2,
+   "width": 268,
+   "height": 124,
+   "pivot_x": 4,
+   "pivot_y": 2
+  },
+  {
+   "x": 312,
+   "y": 517,
+   "width": 144,
+   "height": 64,
+   "pivot_x": 2,
+   "pivot_y": 2
   }
  ],
  "animations": [
   {
-   "name": "thin_200",
+   "name": "thin_160",
    "frames": [
     0
    ],
@@ -86,7 +126,7 @@
    "is_looping": false
   },
   {
-   "name": "thin_220",
+   "name": "thin_200",
    "frames": [
     1
    ],
@@ -96,7 +136,7 @@
    "is_looping": false
   },
   {
-   "name": "thin_240",
+   "name": "thin_220",
    "frames": [
     2
    ],
@@ -106,7 +146,7 @@
    "is_looping": false
   },
   {
-   "name": "thin_300",
+   "name": "thin_240",
    "frames": [
     3
    ],
@@ -116,7 +156,7 @@
    "is_looping": false
   },
   {
-   "name": "thin_plain_240",
+   "name": "thin_300",
    "frames": [
     4
    ],
@@ -126,7 +166,7 @@
    "is_looping": false
   },
   {
-   "name": "thick_300",
+   "name": "bound_220",
    "frames": [
     5
    ],
@@ -136,7 +176,7 @@
    "is_looping": false
   },
   {
-   "name": "thick_plain_300",
+   "name": "bound_300",
    "frames": [
     6
    ],
@@ -146,7 +186,7 @@
    "is_looping": false
   },
   {
-   "name": "block_260x120",
+   "name": "hanging_180",
    "frames": [
     7
    ],
@@ -156,9 +196,59 @@
    "is_looping": false
   },
   {
-   "name": "block_276x240",
+   "name": "thick_200",
    "frames": [
     8
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "thick_300",
+   "frames": [
+    9
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "block_276x240",
+   "frames": [
+    10
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "posts_120x90",
+   "frames": [
+    11
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "posts_260x120",
+   "frames": [
+    12
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "mushroom_140",
+   "frames": [
+    13
    ],
    "durations": [
     1.0

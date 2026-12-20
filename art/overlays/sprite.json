@@ -1,0 +1,27 @@
+{
+    "pivot": [0, 0],
+    "animations": {
+        "moss_long": {"fps": 1, "loop": false, "pivot": [156, 30]},
+        "moss_medium": {"fps": 1, "loop": false, "pivot": [90, 22]},
+        "moss_small": {"fps": 1, "loop": false, "pivot": [47, 14]},
+        "moss_corner_left": {"fps": 1, "loop": false, "pivot": [71, 11]},
+        "moss_corner_right": {"fps": 1, "loop": false, "pivot": [68, 11]},
+        "roots": {"fps": 1, "loop": false, "pivot": [59, 4]},
+        "roots_mossy": {"fps": 1, "loop": false, "pivot": [54, 3]},
+        "leaves_long": {"fps": 1, "loop": false, "pivot": [144, 6]},
+        "leaves_medium": {"fps": 1, "loop": false, "pivot": [86, 6]},
+        "leaves_small": {"fps": 1, "loop": false, "pivot": [43, 6]},
+        "vine_short": {"fps": 1, "loop": false, "pivot": [13, 3]},
+        "vine_long": {"fps": 1, "loop": false, "pivot": [18, 3]},
+        "mushrooms": {"fps": 1, "loop": false, "pivot": [28, 40]},
+        "mushrooms_pale": {"fps": 1, "loop": false, "pivot": [22, 30]},
+        "grass": {"fps": 1, "loop": false, "pivot": [36, 27]},
+        "grass_tall": {"fps": 1, "loop": false, "pivot": [55, 43]},
+        "flowers": {"fps": 1, "loop": false, "pivot": [26, 35]},
+        "fern": {"fps": 1, "loop": false, "pivot": [46, 62]},
+        "lichen": {"fps": 1, "loop": false, "pivot": [35, 9]},
+        "lantern": {"fps": 1, "loop": false, "pivot": [20, 2]},
+        "rope_cross": {"fps": 1, "loop": false, "pivot": [36, 34]},
+        "rope_bow": {"fps": 1, "loop": false, "pivot": [36, 34]}
+    }
+}
