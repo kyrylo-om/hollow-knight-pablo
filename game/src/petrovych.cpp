@@ -1050,6 +1050,11 @@ void move_waves(World& world, const Level& level, float dt)
 
 } // namespace
 
+const PetrovychTuning& petrovych_tuning(const World& world)
+{
+    return tuning(world);
+}
+
 void load_petrovych_tuning(World& world)
 {
     if (world.try_resource<LoadedTuning>() == nullptr)

@@ -130,6 +130,8 @@ struct GroundWave
 /// Reads assets/config/petrovych.json again whenever the asset files change.
 /// `Stage::PreUpdate`.
 void load_petrovych_tuning(ember::ecs::World& world);
+/// Returns the tuning read by `load_petrovych_tuning`, which must have run.
+const PetrovychTuning& petrovych_tuning(const ember::ecs::World& world);
 /// Creates Petrovych in a room whose level file has a place for him, moves him and everything he
 /// throws, hurts Pablo and takes the blows of the hammer. `Stage::FixedUpdate`, after `run_arena`
 /// and before the physics plugin.
