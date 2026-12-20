@@ -2,20 +2,62 @@
     "spawn_x": 320,
     "spawn_y": 960,
     "bounds": {"x": 0, "y": 0, "width": 2560, "height": 1080},
+    "backgrounds": [
+        {"name": "bamboo_light", "depth": 0.15},
+        {"name": "bamboo_hills", "depth": 0.4},
+        {"name": "bamboo_gates", "depth": 0.7},
+        {"name": "bamboo_front", "depth": 1.3}
+    ],
     "solids": [
-        {"x": 0, "y": 960, "width": 2560, "height": 120},
-        {"x": 0, "y": 0, "width": 64, "height": 960},
-        {"x": 2496, "y": 0, "width": 64, "height": 960},
-        {"x": 64, "y": 0, "width": 2432, "height": 64},
-        {"x": 520, "y": 800, "width": 240, "height": 56, "platform": "thin_240"},
-        {"x": 860, "y": 680, "width": 200, "height": 56, "platform": "thin_200"},
-        {"x": 1200, "y": 770, "width": 300, "height": 56, "platform": "thin_300"},
-        {"x": 1620, "y": 620, "width": 220, "height": 56, "platform": "thin_220"},
-        {"x": 1960, "y": 840, "width": 260, "height": 120, "platform": "block_260x120"},
-        {"x": 2220, "y": 720, "width": 276, "height": 240, "platform": "block_276x240"}
+        {"x": 0, "y": 0, "width": 64, "height": 960, "platform": "wall_left"},
+        {"x": 2496, "y": 0, "width": 64, "height": 400, "platform": "wall_right_400"},
+        {"x": 64, "y": 0, "width": 2432, "height": 64, "platform": "ceiling_2432"},
+        {"x": 300, "y": 400, "width": 180, "height": 64, "platform": "bridge_hanging_180"},
+        {"x": 590, "y": 515, "width": 160, "height": 64, "platform": "bridge_160"},
+        {"x": 520, "y": 800, "width": 240, "height": 64, "platform": "bridge_240"},
+        {"x": 860, "y": 680, "width": 200, "height": 64, "platform": "bridge_200"},
+        {"x": 1120, "y": 770, "width": 522, "height": 64, "platform": "bridge_520"},
+        {"x": 1200, "y": 500, "width": 160, "height": 64, "platform": "bridge_160"},
+        {"x": 1620, "y": 620, "width": 220, "height": 64, "platform": "bridge_220"},
+        {"x": 1920, "y": 450, "width": 300, "height": 64, "platform": "bridge_300"},
+        {"x": 2296, "y": 320, "width": 200, "height": 64, "platform": "bridge_200"},
+        {"x": 2560, "y": 722, "width": 160, "height": 60},
+        {"x": 2220, "y": 720, "width": 340, "height": 240, "platform": "earth_340x240"},
+        {"x": 1960, "y": 840, "width": 260, "height": 120, "platform": "earth_260x120"},
+        {"x": 1000, "y": 870, "width": 120, "height": 90, "platform": "stone_120x90"},
+        {"x": 0, "y": 960, "width": 2560, "height": 120, "platform": "earth_2560"}
+    ],
+    "decorations": [
+        {"name": "bamboo_clump", "x": 190, "y": 968, "depth": "Behind"},
+        {"name": "post_tall", "x": 560, "y": 1000, "depth": "Behind"},
+        {"name": "post_tall", "x": 725, "y": 1000, "depth": "Behind", "is_flipped": true},
+        {"name": "bamboo_young", "x": 1330, "y": 968, "depth": "Behind"},
+        {"name": "post_tall", "x": 1165, "y": 968, "depth": "Behind"},
+        {"name": "post_tall", "x": 1535, "y": 968, "depth": "Behind", "is_flipped": true},
+        {"name": "bamboo_young", "x": 1850, "y": 968, "depth": "Behind", "is_flipped": true},
+        {"name": "bamboo_clump", "x": 2400, "y": 728, "depth": "Behind", "is_flipped": true},
+        {"name": "glow_sprouts", "x": 915, "y": 960, "depth": "Behind"},
+        {"name": "glow_sprouts", "x": 1745, "y": 622, "depth": "Behind"},
+        {"name": "glow_sprouts", "x": 2080, "y": 842, "depth": "Behind"},
+        {"name": "sprout", "x": 930, "y": 682, "depth": "Behind"},
+        {"name": "sprout", "x": 2140, "y": 452, "depth": "Behind", "is_flipped": true},
+        {"name": "leaves_pair", "x": 1440, "y": 960, "depth": "Behind"},
+        {"name": "vine_b", "x": 2240, "y": 744, "depth": "OnPlatform"},
+        {"name": "vine_c", "x": 2272, "y": 748, "depth": "OnPlatform"},
+        {"name": "garland", "x": 560, "y": 60, "depth": "Behind"},
+        {"name": "garland", "x": 1500, "y": 60, "depth": "Behind", "is_flipped": true},
+        {"name": "vine_b", "x": 930, "y": 62, "depth": "Behind"},
+        {"name": "vine_a", "x": 960, "y": 62, "depth": "Behind"},
+        {"name": "vine_b", "x": 2080, "y": 62, "depth": "Behind"},
+        {"name": "vine_c", "x": 2110, "y": 62, "depth": "Behind"},
+        {"name": "vine_b", "x": 2290, "y": 62, "depth": "Behind", "is_flipped": true}
     ],
     "thorns": [
         {"x": 1560, "y": 934, "width": 160, "height": 26}
     ],
-    "wisp_count": 14
+    "wisp_count": 14,
+    "exits": [
+        {"name": "east", "x": 2550, "y": 400, "width": 200, "height": 320, "arrive_x": 2430, "arrive_y": 720,
+         "level": "levels/boss_room.json", "entry": "west"}
+    ]
 }

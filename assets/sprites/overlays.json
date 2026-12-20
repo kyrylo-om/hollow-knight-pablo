@@ -1,0 +1,853 @@
+{
+ "texture": "sprites/overlays.png",
+ "frames": [
+  {
+   "x": 2,
+   "y": 414,
+   "width": 325,
+   "height": 82,
+   "pivot_x": 158,
+   "pivot_y": 12
+  },
+  {
+   "x": 464,
+   "y": 414,
+   "width": 190,
+   "height": 70,
+   "pivot_x": 97,
+   "pivot_y": 10
+  },
+  {
+   "x": 405,
+   "y": 498,
+   "width": 101,
+   "height": 53,
+   "pivot_x": 51,
+   "pivot_y": 9
+  },
+  {
+   "x": 539,
+   "y": 296,
+   "width": 153,
+   "height": 97,
+   "pivot_x": 76,
+   "pivot_y": 10
+  },
+  {
+   "x": 198,
+   "y": 296,
+   "width": 154,
+   "height": 99,
+   "pivot_x": 74,
+   "pivot_y": 10
+  },
+  {
+   "x": 766,
+   "y": 296,
+   "width": 116,
+   "height": 90,
+   "pivot_x": 59,
+   "pivot_y": 4
+  },
+  {
+   "x": 884,
+   "y": 296,
+   "width": 108,
+   "height": 86,
+   "pivot_x": 54,
+   "pivot_y": 3
+  },
+  {
+   "x": 508,
+   "y": 498,
+   "width": 290,
+   "height": 52,
+   "pivot_x": 144,
+   "pivot_y": 6
+  },
+  {
+   "x": 230,
+   "y": 498,
+   "width": 173,
+   "height": 58,
+   "pivot_x": 86,
+   "pivot_y": 6
+  },
+  {
+   "x": 218,
+   "y": 566,
+   "width": 87,
+   "height": 42,
+   "pivot_x": 43,
+   "pivot_y": 6
+  },
+  {
+   "x": 329,
+   "y": 414,
+   "width": 24,
+   "height": 76,
+   "pivot_x": 13,
+   "pivot_y": 3
+  },
+  {
+   "x": 931,
+   "y": 2,
+   "width": 36,
+   "height": 143,
+   "pivot_x": 18,
+   "pivot_y": 3
+  },
+  {
+   "x": 159,
+   "y": 566,
+   "width": 57,
+   "height": 44,
+   "pivot_x": 28,
+   "pivot_y": 40
+  },
+  {
+   "x": 399,
+   "y": 566,
+   "width": 46,
+   "height": 34,
+   "pivot_x": 22,
+   "pivot_y": 30
+  },
+  {
+   "x": 447,
+   "y": 566,
+   "width": 65,
+   "height": 30,
+   "pivot_x": 36,
+   "pivot_y": 27
+  },
+  {
+   "x": 49,
+   "y": 566,
+   "width": 108,
+   "height": 46,
+   "pivot_x": 55,
+   "pivot_y": 43
+  },
+  {
+   "x": 343,
+   "y": 566,
+   "width": 54,
+   "height": 38,
+   "pivot_x": 26,
+   "pivot_y": 35
+  },
+  {
+   "x": 26,
+   "y": 498,
+   "width": 92,
+   "height": 65,
+   "pivot_x": 46,
+   "pivot_y": 62
+  },
+  {
+   "x": 514,
+   "y": 566,
+   "width": 75,
+   "height": 23,
+   "pivot_x": 35,
+   "pivot_y": 9
+  },
+  {
+   "x": 85,
+   "y": 296,
+   "width": 40,
+   "height": 111,
+   "pivot_x": 20,
+   "pivot_y": 2
+  },
+  {
+   "x": 155,
+   "y": 498,
+   "width": 73,
+   "height": 64,
+   "pivot_x": 36,
+   "pivot_y": 34
+  },
+  {
+   "x": 679,
+   "y": 414,
+   "width": 71,
+   "height": 68,
+   "pivot_x": 36,
+   "pivot_y": 34
+  },
+  {
+   "x": 471,
+   "y": 2,
+   "width": 49,
+   "height": 186,
+   "pivot_x": 24,
+   "pivot_y": 184
+  },
+  {
+   "x": 127,
+   "y": 296,
+   "width": 34,
+   "height": 110,
+   "pivot_x": 16,
+   "pivot_y": 108
+  },
+  {
+   "x": 338,
+   "y": 2,
+   "width": 131,
+   "height": 194,
+   "pivot_x": 65,
+   "pivot_y": 12
+  },
+  {
+   "x": 2,
+   "y": 566,
+   "width": 45,
+   "height": 47,
+   "pivot_x": 22,
+   "pivot_y": 45
+  },
+  {
+   "x": 307,
+   "y": 566,
+   "width": 34,
+   "height": 42,
+   "pivot_x": 16,
+   "pivot_y": 40
+  },
+  {
+   "x": 752,
+   "y": 414,
+   "width": 60,
+   "height": 68,
+   "pivot_x": 30,
+   "pivot_y": 67
+  },
+  {
+   "x": 694,
+   "y": 296,
+   "width": 70,
+   "height": 92,
+   "pivot_x": 36,
+   "pivot_y": 89
+  },
+  {
+   "x": 806,
+   "y": 2,
+   "width": 123,
+   "height": 150,
+   "pivot_x": 61,
+   "pivot_y": 146
+  },
+  {
+   "x": 111,
+   "y": 2,
+   "width": 225,
+   "height": 271,
+   "pivot_x": 111,
+   "pivot_y": 267
+  },
+  {
+   "x": 522,
+   "y": 2,
+   "width": 75,
+   "height": 186,
+   "pivot_x": 33,
+   "pivot_y": 183
+  },
+  {
+   "x": 814,
+   "y": 414,
+   "width": 64,
+   "height": 67,
+   "pivot_x": 33,
+   "pivot_y": 64
+  },
+  {
+   "x": 800,
+   "y": 498,
+   "width": 27,
+   "height": 52,
+   "pivot_x": 14,
+   "pivot_y": 49
+  },
+  {
+   "x": 355,
+   "y": 414,
+   "width": 107,
+   "height": 72,
+   "pivot_x": 54,
+   "pivot_y": 64
+  },
+  {
+   "x": 829,
+   "y": 498,
+   "width": 160,
+   "height": 48,
+   "pivot_x": 78,
+   "pivot_y": 44
+  },
+  {
+   "x": 354,
+   "y": 296,
+   "width": 183,
+   "height": 98,
+   "pivot_x": 91,
+   "pivot_y": 93
+  },
+  {
+   "x": 120,
+   "y": 498,
+   "width": 33,
+   "height": 65,
+   "pivot_x": 19,
+   "pivot_y": 4
+  },
+  {
+   "x": 163,
+   "y": 296,
+   "width": 33,
+   "height": 109,
+   "pivot_x": 19,
+   "pivot_y": 4
+  },
+  {
+   "x": 720,
+   "y": 2,
+   "width": 84,
+   "height": 152,
+   "pivot_x": 42,
+   "pivot_y": 3
+  },
+  {
+   "x": 599,
+   "y": 2,
+   "width": 119,
+   "height": 166,
+   "pivot_x": 59,
+   "pivot_y": 156
+  },
+  {
+   "x": 2,
+   "y": 296,
+   "width": 81,
+   "height": 116,
+   "pivot_x": 40,
+   "pivot_y": 107
+  },
+  {
+   "x": 880,
+   "y": 414,
+   "width": 140,
+   "height": 66,
+   "pivot_x": 66,
+   "pivot_y": 60
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "width": 107,
+   "height": 292,
+   "pivot_x": 58,
+   "pivot_y": 287
+  },
+  {
+   "x": 2,
+   "y": 498,
+   "width": 22,
+   "height": 66,
+   "pivot_x": 11,
+   "pivot_y": 3
+  },
+  {
+   "x": 994,
+   "y": 296,
+   "width": 25,
+   "height": 85,
+   "pivot_x": 11,
+   "pivot_y": 3
+  },
+  {
+   "x": 656,
+   "y": 414,
+   "width": 21,
+   "height": 69,
+   "pivot_x": 10,
+   "pivot_y": 3
+  }
+ ],
+ "animations": [
+  {
+   "name": "moss_long",
+   "frames": [
+    0
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "moss_medium",
+   "frames": [
+    1
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "moss_small",
+   "frames": [
+    2
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "moss_corner_left",
+   "frames": [
+    3
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "moss_corner_right",
+   "frames": [
+    4
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "roots",
+   "frames": [
+    5
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "roots_mossy",
+   "frames": [
+    6
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "leaves_long",
+   "frames": [
+    7
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "leaves_medium",
+   "frames": [
+    8
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "leaves_small",
+   "frames": [
+    9
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "vine_short",
+   "frames": [
+    10
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "vine_long",
+   "frames": [
+    11
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "mushrooms",
+   "frames": [
+    12
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "mushrooms_pale",
+   "frames": [
+    13
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "grass",
+   "frames": [
+    14
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "grass_tall",
+   "frames": [
+    15
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "flowers",
+   "frames": [
+    16
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "fern",
+   "frames": [
+    17
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "lichen",
+   "frames": [
+    18
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "lantern",
+   "frames": [
+    19
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "rope_cross",
+   "frames": [
+    20
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "rope_bow",
+   "frames": [
+    21
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "post_tall",
+   "frames": [
+    22
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "post_short",
+   "frames": [
+    23
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "garland",
+   "frames": [
+    24
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "leaves_pair",
+   "frames": [
+    25
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "sprout",
+   "frames": [
+    26
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "glow_sprouts",
+   "frames": [
+    27
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bamboo_small",
+   "frames": [
+    28
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bamboo_young",
+   "frames": [
+    29
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bamboo_clump",
+   "frames": [
+    30
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bamboo_thin",
+   "frames": [
+    31
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bamboo_shoots",
+   "frames": [
+    32
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bamboo_shoot",
+   "frames": [
+    33
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bamboo_stumps",
+   "frames": [
+    34
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bamboo_bundle",
+   "frames": [
+    35
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bamboo_fence",
+   "frames": [
+    36
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "lashing_56",
+   "frames": [
+    37
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "lashing_100",
+   "frames": [
+    38
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bamboo_chimes",
+   "frames": [
+    39
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "stone_lantern",
+   "frames": [
+    40
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "stone_lantern_small",
+   "frames": [
+    41
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "stones",
+   "frames": [
+    42
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "stone_pillar",
+   "frames": [
+    43
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "vine_a",
+   "frames": [
+    44
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "vine_b",
+   "frames": [
+    45
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "vine_c",
+   "frames": [
+    46
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  }
+ ]
+}

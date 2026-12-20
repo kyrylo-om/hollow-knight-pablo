@@ -29,26 +29,32 @@ set_source_files_properties("${embedded_source}" PROPERTIES OBJECT_DEPENDS "${ga
 target_sources(game
     PRIVATE
         src/main.cpp
+        src/arena.cpp
         src/assets.cpp
         src/effects.cpp
         src/level.cpp
         src/menu.cpp
+        src/orbs.cpp
         src/player.cpp
         src/screen.cpp
         src/settings.cpp
         src/sprites.cpp
+        src/transition.cpp
         src/title.cpp
         "${embedded_source}"
     PRIVATE
         FILE_SET CXX_MODULES FILES
+            src/arena.cppm
             src/assets.cppm
             src/effects.cppm
             src/level.cppm
             src/menu.cppm
+            src/orbs.cppm
             src/player.cppm
             src/screen.cppm
             src/settings.cppm
             src/sprites.cppm
+            src/transition.cppm
             src/title.cppm
 )
 

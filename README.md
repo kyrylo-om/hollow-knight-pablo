@@ -4,17 +4,26 @@ A 2D action platformer about Pablo, a masked wanderer in a leaf cloak who carrie
 hammer, built on [Ember](https://github.com/kyrylo-om/ember-engine). CMake downloads Ember
 with FetchContent and follows its `main` branch, so every configure picks up the newest engine.
 
-So far: a title screen with settings, one test room, walking, jumping, dashing and swinging
-the hammer. The hammer
-throws sparks where it hits a surface, and a dash leaves a trail of leaf flecks. Thorns hurt
-Pablo; the third hit kills him and he starts again. There are no enemies yet.
+So far: a title screen with settings, two rooms, walking, jumping, dashing and swinging the
+hammer. Walking out of one room leads to the other behind a sweep of bamboo stalks, and the
+second room has an arena whose gates shut behind Pablo. In the air the swing is a spin: Pablo curls into a ball around the hammer, and
+anything the ball touches, ground, walls or thorns, throws him back up and keeps him spinning,
+so he can bounce from one to the next. Holding the swing on the ground charges a whirl: light
+gathers into Pablo, he glows faintly while he keeps holding, and letting go swings the hammer
+around him. G makes Pablo take a gun off his back; while he holds it he stands his ground,
+and every press of the attack key fires a glowing orb that trails sparks and bursts into a
+shower of them where it hits. The hammer throws sparks where it hits a surface, and a dash
+leaves a trail of leaf flecks. Thorns hurt Pablo; the third hit kills him and he starts again. There are no enemies yet.
 
 | Key                  | Does                                                    |
 |----------------------|---------------------------------------------------------|
 | Arrows or A/D        | walk                                                    |
 | Z or Space           | jump; hold for a higher jump                            |
-| X                    | swing the hammer                                        |
+| X                    | swing the hammer; in the air, spin and bounce           |
+| X held, then let go  | on the ground: charge for half a second, then whirl     |
 | C                    | dash; once per jump in the air                          |
+| G                    | on the ground: take the gun out, or put it away         |
+| X with the gun out   | fire; one shot per press, as fast as you can press      |
 | Escape               | pause; in the menu, go back                             |
 | F11                  | switch between fullscreen and a window                  |
 | F5 (debug)           | read `assets/` again (also happens on its own)          |
@@ -140,9 +149,9 @@ Rules:
   are trimmed, so a generous canvas costs nothing.
 - The **pivot** in `sprite.json` is the point that sits on the character's feet, in frame
   pixels. Keep it in the same place on every frame of a character, or he will jitter.
-- Draw at **final size**: one pixel of art is one pixel on the 1280×720 screen. Ember draws
+- Draw at **final size**: one pixel of art is one pixel on a 1600×900 screen. Ember draws
   textures without smoothing, so scaling art up or down makes it jagged. Fullscreen shows the
-  same view scaled to the monitor: exactly ×2 on 2560×1440, ×1.5 on 1920×1080.
+  same view scaled to the monitor: ×1.6 on 2560×1440, ×1.2 on 1920×1080.
 - Never edit `assets/sprites/` by hand; edit `art/` and repack. `tools/pack_sprites.py
   --check` fails if they are out of step, for CI.
 - A new animation needs a folder, an entry in `sprite.json`, and code that plays it by name
@@ -167,6 +176,10 @@ does not need Python.
 | `dash`, `attack`          | dash and hammer swing from the ground                          |
 | `dash_shoulder`, `attack_shoulder` | the same with the hammer on the shoulder              |
 | `air_ready`               | falling after a dash or swing: the hammer goes to the shoulder |
+| `spin_start`, `spin`, `spin_end` | swing in the air: winding up, the ball (looped), unrolling |
+| `whirl`                   | the charged attack: the hammer swings around him (looped)      |
+| `gun_draw`, `gun_away`    | taking the gun off his back and putting it back                |
+| `gun_idle`, `gun_fire`    | aiming the gun, and a shot with its flame, recoil and smoke    |
 | `hurt`, `death`           | touching thorns                                                |
 
 ### Platforms
@@ -174,14 +187,99 @@ does not need Python.
 A solid in a level file can name a picture from `art/platforms/`; without one it is plain stone:
 
 ```json
-{"x": 1200, "y": 770, "width": 300, "height": 56, "platform": "thin_300"}
+{"x": 1920, "y": 450, "width": 300, "height": 64, "platform": "bridge_300"}
 ```
 
-The number in a name is the width the picture is drawn for, and a block also has its height. Thin
-platforms are 56 high. The pictures are put together from the parts in `art/bamboo/`: ends, middles
-that repeat without a seam, moss, roots and pillars. A picture for another width is a new folder
+The numbers in a name are the size the picture is drawn for: `earth_260x120` is 260 wide and 120
+high. The test room uses one family, drawn in the same manner: `bridge_*` are stalks tied with
+vines, 64 high (`bridge_520` is 522 wide), `earth_*` is mossy ground and `stone_120x90` a low
+block. Do not mix them with the older families `thin_*`, `bound_*`, `posts_*` and `rock_*` in one
+room: those have harder lines. With a width alone, `thin_*`, `bound_*` and `hanging_*` are 56
+high, `thick_*` are 100 and `mushroom_140` is 40. The ropes of `bridge_hanging_180` and
+`hanging_180` reach a ceiling 336 above the platform. A picture of another size is a new folder
 in `art/platforms/` with an entry in its `sprite.json`; the pivot is the top-left corner of the
-solid, and moss and roots may reach over the edges.
+solid. `art/bamboo/` has loose parts to put one together from: ends, middles that repeat without
+a seam and pillars.
+
+### Exits and arenas
+
+`exits` of a level file connect rooms. `assets/levels/test_room.json` and
+`assets/levels/boss_room.json` lead to each other:
+
+```json
+{"name": "east", "x": 2550, "y": 400, "width": 200, "height": 320,
+ "arrive_x": 2430, "arrive_y": 720, "level": "levels/boss_room.json", "entry": "west"}
+```
+
+- `x`, `y`, `width`, `height`: Pablo leaves when he walks into this area. It starts just inside the
+  `bounds` and reaches past them. The ground has to go on there too; that part is out of sight, so
+  a solid without a picture will do, 2 lower than the ground so that he does not catch on the seam.
+- `arrive_x`, `arrive_y`: where his feet stop after he comes in here. He also appears here again
+  when he dies in this room.
+- `level`, `entry`: the file of the other room and the `name` of the exit there.
+
+`arena` makes a part of the room lock:
+
+```json
+"arena": {
+    "area": {"x": 870, "y": 144, "width": 1626, "height": 816},
+    "gates": [{"x": 800, "y": 700, "width": 64, "height": 260, "platform": "gate_64x260"}],
+    "hold_time": 10
+}
+```
+
+The gates are given as they stand when shut; they come out of the ground. They shut when Pablo is
+well inside the `area`, and the camera stays with him, with the gates
+in sight. `hold_time` is the seconds until they open by
+themselves; with 0 they stay shut until the game calls `clear_arena`. If he dies, he appears at the
+entrance and the gates open again.
+
+`art/transition/` has the stalks and leaves that cover the screen between two rooms.
+
+### Backgrounds
+
+The list `backgrounds` of a level file names pictures in `assets/backgrounds/`, from back to front:
+
+```json
+{"name": "forest_bamboo", "depth": 0.4},
+{"name": "forest_front", "depth": 1.3}
+```
+
+`depth` is how fast a layer moves compared to the room: 0 stays still on the screen, and layers
+from 1 up are in front of Pablo. A layer is centered on the `bounds` of the room. To cover the
+screen everywhere, it has to be at least 1600 + `depth` × (width of the room − 1600) wide and
+900 + `depth` × (height of the room − 900) high. Screens that are not 16:9 show more of the room,
+up to 1780×1000 (`largest_view` in `game/src/screen.cppm`); the `bamboo_*` pictures are large
+enough for that in a room of 2560×1080. Layers behind the room are paler and have less
+contrast than platforms, so that nobody tries to jump on them.
+
+### Decorations
+
+Moss, leaves, vines, mushrooms and the like are pictures of their own in `art/overlays/`. The list
+`decorations` of a level file puts them anywhere in the room; nothing collides with them:
+
+```json
+{"name": "moss_medium", "x": 950, "y": 681},
+{"name": "roots", "x": 640, "y": 850, "depth": "Behind"},
+{"name": "grass", "x": 500, "y": 963, "depth": "InFront", "is_flipped": true}
+```
+
+- `x`, `y`: the point a plant grows from, moss and leaves lie on, or a vine, a root or a lantern
+  hangs from; the centre of `lichen` and the ropes.
+- `depth`: `Behind` the platforms, `OnPlatform` (the default) or `InFront` of Pablo. At the same
+  depth, later decorations cover earlier ones.
+- `is_flipped`: mirrors the picture.
+
+| Use                | Names                                                                  |
+| ------------------ | ---------------------------------------------------------------------- |
+| on top of a platform | `moss_long`, `moss_medium`, `moss_small`, `moss_corner_left`, `moss_corner_right`, `leaves_long`, `leaves_medium`, `leaves_small` |
+| growing            | `grass`, `grass_tall`, `flowers`, `fern`, `mushrooms`, `mushrooms_pale`, `sprout`, `glow_sprouts`, `bamboo_shoot`, `bamboo_shoots`, `bamboo_small`, `bamboo_young`, `bamboo_thin`, `bamboo_clump` |
+| standing           | `post_tall`, `post_short`, `bamboo_stumps`, `bamboo_bundle`, `bamboo_fence` |
+| hanging            | `vine_a`, `vine_b`, `vine_c`, `vine_short`, `vine_long`, `roots`, `roots_mossy`, `lantern`, `garland`, `bamboo_chimes`, `stone_lantern`           |
+| on the bamboo      | `lichen`, `leaves_pair`, `rope_cross`, `rope_bow`, `lashing_56`, `lashing_100`                                      |
+
+A debug build shows the room again as soon as the level file is saved, so decorations can be moved
+while the game runs.
 
 ### Redrawing Pablo
 
@@ -196,6 +294,20 @@ python3 tools/pack_sprites.py
 ```
 
 The script replaces the frames of the animations it draws, so leave out the ones edited by hand.
+
+The spin in the air, the whirl and the gun are not drawn by it: `tools/art/cut_drawings.py`
+cuts their frames out of the drawings in `tools/art/pablo_spin_sheet.jpg`,
+`pablo_whirl_sheet.jpg`, `pablo_gun_draw_sheet.jpg` and `pablo_gun_fire_sheet.jpg`, takes out
+the grey background, scales them to Pablo's size and places them on his canvas. The gun's
+frames have a larger canvas, for the flame and the smoke, and their own pivot in
+`art/pablo/sprite.json`. The drawings of the gun sheets touch each other, so each is grown from
+its mask; the list of sheets at the top of the script says which drawing is which animation.
+It needs NumPy, SciPy and Pillow:
+
+```sh
+python3 tools/art/cut_drawings.py                 # or --only gun_fire
+python3 tools/pack_sprites.py
+```
 
 ### The title screen and Petrovych
 
@@ -219,11 +331,13 @@ python3 tools/pack_sprites.py
 ```text
 game/src/assets.cppm    embedded files, the live assets/ folder in debug builds, AssetVersion
 game/src/sprites.cppm   sprite sheets, Animator, sprites that follow physics bodies smoothly
-game/src/player.cppm    Pablo: input, movement, dash, hammer swing, choosing animations
-game/src/effects.cppm   hammer sparks and other one-time animations, the dash trail
-game/src/level.cppm     the room from a level file, background, spores, camera
-game/src/screen.cppm    how the 1280×720 view fits the window, snapping to screen pixels,
-                        sprite frames drawn on the view
+game/src/player.cppm    Pablo: input, movement, dash, hammer swing, spin, whirl, gun, animations
+game/src/effects.cppm   hammer sparks and other one-time animations, dash and charge particles
+game/src/level.cppm     the room from a level file, exits, background, spores, camera
+game/src/transition.cppm  the way from room to room behind the bamboo stalks
+game/src/arena.cppm     the arena that locks Pablo in, and its gates
+game/src/screen.cppm    how the 1600×900 view and the menus fit the window, snapping to screen pixels,
+                        sprite frames drawn on the menu page
 game/src/settings.cppm  fullscreen and volume, kept in the user's configuration folder
 game/src/menu.cppm      title screen, pause menu, settings and controls pages, fades
 game/src/title.cppm     the scene behind the title screen

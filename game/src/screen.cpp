@@ -17,8 +17,18 @@ void fit_screen(ember::ecs::World& world)
     }
     ScreenFit& fit = world.resource<ScreenFit>();
     fit.window = world.resource<ember::platform::Window>().size();
-    // The smaller factor keeps the whole view visible on screens of any aspect ratio
-    fit.scale = std::max(std::min(fit.window.x / view_size.x, fit.window.y / view_size.y), 0.1f);
+    // The smaller factor keeps the whole page visible on screens of any aspect ratio, the larger
+    // one fills the window with a part of it
+    const auto smaller = [&fit](ember::Vec2 size)
+    {
+        return std::min(fit.window.x / size.x, fit.window.y / size.y);
+    };
+    const auto larger = [&fit](ember::Vec2 size)
+    {
+        return std::max(fit.window.x / size.x, fit.window.y / size.y);
+    };
+    fit.scale = std::max({smaller(view_size), larger(largest_view), 0.1f});
+    fit.menu_scale = std::max(smaller(menu_size), 0.1f);
 }
 
 ember::Vec2 snap_to_pixels(ember::Vec2 point, float scale)
@@ -26,12 +36,12 @@ ember::Vec2 snap_to_pixels(ember::Vec2 point, float scale)
     return {std::round(point.x * scale) / scale, std::round(point.y * scale) / scale};
 }
 
-ember::Vec2 view_origin(const ScreenFit& fit)
+ember::Vec2 page_origin(const ScreenFit& fit)
 {
-    return (fit.window - view_size * fit.scale) * 0.5f;
+    return (fit.window - menu_size * fit.menu_scale) * 0.5f;
 }
 
-void draw_on_view(ember::ecs::World& world, const ViewSprite& sprite)
+void draw_on_page(ember::ecs::World& world, const PageSprite& sprite)
 {
     const auto* atlases = world.try_resource<SpriteAtlases>();
     const SpriteAtlas* atlas = atlases == nullptr ? nullptr : atlases->find(sprite.atlas);
@@ -61,7 +71,7 @@ void draw_on_view(ember::ecs::World& world, const ViewSprite& sprite)
 
     const AtlasFrame& frame = atlas->file.frames[static_cast<std::size_t>(index)];
     const ScreenFit& fit = world.resource<ScreenFit>();
-    const float scale = sprite.scale * fit.scale;
+    const float scale = sprite.scale * fit.menu_scale;
     // The texture is drawn around its center; the pivot is placed instead, and a mirrored
     // frame has its pivot mirrored too
     float from_pivot_x = frame.width / 2.0f - frame.pivot_x;
@@ -75,7 +85,7 @@ void draw_on_view(ember::ecs::World& world, const ViewSprite& sprite)
     world.resource<ember::platform::Graphics>().draw_texture(
         atlas->texture,
         {.source = {.position = {frame.x, frame.y}, .size = {frame.width, frame.height}},
-         .position = view_origin(fit) + center * fit.scale,
+         .position = page_origin(fit) + center * fit.menu_scale,
          .scale = {scale, scale},
          .tint = sprite.tint,
          .is_flipped_x = sprite.is_flipped_x});

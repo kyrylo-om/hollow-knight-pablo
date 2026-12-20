@@ -32,7 +32,7 @@ constexpr float glint_start = 7.5f;
 constexpr float glint_length = 1.4f;
 constexpr Color glint_color{255, 70, 48, 255};
 
-// A cloud of mist drifting across the view from left to right, wrapping around
+// A cloud of mist drifting across the page from left to right, wrapping around
 struct MistBank
 {
     float y = 0.0f;
@@ -52,7 +52,7 @@ constexpr std::array near_mist{
     MistBank{.y = 670.0f, .scale = 2.2f, .speed = 16.0f, .offset = 300.0f, .alpha = 0.22f},
     MistBank{.y = 700.0f, .scale = 2.6f, .speed = 11.0f, .offset = 1400.0f, .alpha = 0.2f},
 };
-// How far beyond the view a bank goes before it comes back on the other side
+// How far beyond the page a bank goes before it comes back on the other side
 constexpr float mist_margin = 700.0f;
 
 constexpr int spore_count = 42;
@@ -76,22 +76,22 @@ void draw_backdrop(World& world, const ScreenFit& fit)
     // The painting covers the whole window, also one of another aspect ratio, and is a
     // little larger than it, so that it can sway slowly without showing its edges
     const float cover =
-        std::max(fit.window.x / view_size.x, fit.window.y / view_size.y) / fit.scale * 1.03f;
+        std::max(fit.window.x / menu_size.x, fit.window.y / menu_size.y) / fit.menu_scale * 1.03f;
     const auto time = static_cast<float>(world.resource<ember::core::Time>().elapsed.count());
     const Vec2 sway{std::sin(time * 0.07f) * 9.0f, std::sin(time * 0.05f + 1.0f) * 4.0f};
-    draw_on_view(world, {.atlas = "title",
+    draw_on_page(world, {.atlas = "title",
                          .animation = "backdrop",
-                         .position = view_size * 0.5f + sway,
+                         .position = menu_size * 0.5f + sway,
                          .scale = cover});
 }
 
 void draw_mist(World& world, std::span<const MistBank> banks, float time)
 {
-    const float span = view_size.x + 2.0f * mist_margin;
+    const float span = menu_size.x + 2.0f * mist_margin;
     for (const MistBank& bank : banks)
     {
         const float x = std::fmod(bank.offset + time * bank.speed, span) - mist_margin;
-        draw_on_view(world, {.atlas = "title",
+        draw_on_page(world, {.atlas = "title",
                              .animation = "mist",
                              .position = {x, bank.y},
                              .scale = bank.scale,
@@ -101,7 +101,7 @@ void draw_mist(World& world, std::span<const MistBank> banks, float time)
 
 void draw_lurker(World& world, double time)
 {
-    draw_on_view(world, {.atlas = "petrovych",
+    draw_on_page(world, {.atlas = "petrovych",
                          .animation = "idle",
                          .time = time * 0.6,
                          .position = lurker_feet,
@@ -119,36 +119,37 @@ void draw_lurker(World& world, double time)
     const float blink = std::clamp(std::abs(moment - glint_length * 0.55f) / 0.06f, 0.0f, 1.0f);
     const float strength = rise * rise * blink;
     const ScreenFit& fit = world.resource<ScreenFit>();
-    const Vec2 eye = view_origin(fit) + (lurker_feet + lurker_eye * lurker_scale) * fit.scale;
+    const Vec2 eye = page_origin(fit) + (lurker_feet + lurker_eye * lurker_scale) * fit.menu_scale;
     auto& graphics = world.resource<ember::platform::Graphics>();
-    graphics.draw_circle(eye, 7.0f * fit.scale, faded(glint_color, strength * 0.12f));
-    graphics.draw_circle(eye, 3.5f * fit.scale, faded(glint_color, strength * 0.3f));
-    graphics.draw_circle(eye, 1.4f * fit.scale, faded(glint_color, strength));
+    graphics.draw_circle(eye, 7.0f * fit.menu_scale, faded(glint_color, strength * 0.12f));
+    graphics.draw_circle(eye, 3.5f * fit.menu_scale, faded(glint_color, strength * 0.3f));
+    graphics.draw_circle(eye, 1.4f * fit.menu_scale, faded(glint_color, strength));
 }
 
 // Spores rise from the floor, swaying, and fade out as they go up
 void draw_spores(World& world, float time)
 {
     const ScreenFit& fit = world.resource<ScreenFit>();
-    const Vec2 origin = view_origin(fit);
+    const Vec2 origin = page_origin(fit);
     auto& graphics = world.resource<ember::platform::Graphics>();
     constexpr float travel = 860.0f;
     for (int i = 0; i < spore_count; ++i)
     {
         const float speed = 10.0f + scatter(4 * i) * 22.0f;
         const float y =
-            view_size.y + 60.0f - std::fmod(time * speed + scatter(4 * i + 1) * travel, travel);
-        const float x = scatter(4 * i + 2) * view_size.x +
+            menu_size.y + 60.0f - std::fmod(time * speed + scatter(4 * i + 1) * travel, travel);
+        const float x = scatter(4 * i + 2) * menu_size.x +
                         std::sin(time * 0.5f + scatter(4 * i + 3) * 2.0f * pi) * 18.0f;
-        const float height = 1.0f - y / view_size.y;
+        const float height = 1.0f - y / menu_size.y;
         const float alpha = (0.35f + 0.55f * scatter(4 * i + 1)) *
                             std::clamp(height * 4.0f, 0.0f, 1.0f) *
                             std::clamp((1.0f - height) * 1.6f, 0.0f, 1.0f) *
                             (0.65f + 0.35f * std::sin(time * 2.1f + static_cast<float>(i)));
         const float radius = 1.0f + scatter(4 * i) * 1.6f;
-        const Vec2 point = origin + Vec2{x, y} * fit.scale;
-        graphics.draw_circle(point, radius * 3.5f * fit.scale, faded(spore_color, alpha * 0.1f));
-        graphics.draw_circle(point, radius * fit.scale, faded(spore_color, alpha));
+        const Vec2 point = origin + Vec2{x, y} * fit.menu_scale;
+        graphics.draw_circle(point, radius * 3.5f * fit.menu_scale,
+                             faded(spore_color, alpha * 0.1f));
+        graphics.draw_circle(point, radius * fit.menu_scale, faded(spore_color, alpha));
     }
 }
 

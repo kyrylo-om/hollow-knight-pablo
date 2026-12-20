@@ -2,87 +2,7 @@
  "texture": "sprites/bamboo.png",
  "frames": [
   {
-   "x": 531,
-   "y": 2,
-   "width": 310,
-   "height": 101,
-   "pivot_x": 0,
-   "pivot_y": 0
-  },
-  {
-   "x": 596,
-   "y": 228,
-   "width": 178,
-   "height": 77,
-   "pivot_x": 0,
-   "pivot_y": 0
-  },
-  {
-   "x": 304,
-   "y": 321,
-   "width": 93,
-   "height": 51,
-   "pivot_x": 0,
-   "pivot_y": 0
-  },
-  {
-   "x": 872,
-   "y": 2,
-   "width": 138,
-   "height": 91,
-   "pivot_x": 0,
-   "pivot_y": 0
-  },
-  {
-   "x": 2,
-   "y": 228,
-   "width": 138,
-   "height": 91,
-   "pivot_x": 0,
-   "pivot_y": 0
-  },
-  {
-   "x": 776,
-   "y": 228,
-   "width": 69,
-   "height": 70,
-   "pivot_x": 0,
-   "pivot_y": 0
-  },
-  {
-   "x": 325,
-   "y": 228,
-   "width": 108,
-   "height": 86,
-   "pivot_x": 0,
-   "pivot_y": 0
-  },
-  {
-   "x": 142,
-   "y": 228,
-   "width": 116,
-   "height": 90,
-   "pivot_x": 0,
-   "pivot_y": 0
-  },
-  {
-   "x": 435,
-   "y": 228,
-   "width": 81,
-   "height": 85,
-   "pivot_x": 0,
-   "pivot_y": 0
-  },
-  {
-   "x": 260,
-   "y": 228,
-   "width": 63,
-   "height": 87,
-   "pivot_x": 0,
-   "pivot_y": 0
-  },
-  {
-   "x": 518,
+   "x": 133,
    "y": 228,
    "width": 76,
    "height": 82,
@@ -90,48 +10,32 @@
    "pivot_y": 0
   },
   {
-   "x": 920,
+   "x": 211,
    "y": 228,
-   "width": 73,
-   "height": 64,
-   "pivot_x": 0,
-   "pivot_y": 0
-  },
-  {
-   "x": 847,
-   "y": 228,
-   "width": 71,
-   "height": 68,
-   "pivot_x": 0,
-   "pivot_y": 0
-  },
-  {
-   "x": 2,
-   "y": 321,
    "width": 100,
    "height": 61,
    "pivot_x": 0,
    "pivot_y": -2
   },
   {
-   "x": 104,
-   "y": 321,
+   "x": 313,
+   "y": 228,
    "width": 96,
    "height": 61,
    "pivot_x": 0,
    "pivot_y": -2
   },
   {
-   "x": 202,
-   "y": 321,
+   "x": 2,
+   "y": 334,
    "width": 100,
    "height": 61,
    "pivot_x": 0,
    "pivot_y": -2
   },
   {
-   "x": 429,
-   "y": 2,
+   "x": 2,
+   "y": 228,
    "width": 100,
    "height": 104,
    "pivot_x": 0,
@@ -154,8 +58,8 @@
    "pivot_y": -2
   },
   {
-   "x": 843,
-   "y": 2,
+   "x": 104,
+   "y": 228,
    "width": 27,
    "height": 96,
    "pivot_x": 0,
@@ -180,7 +84,7 @@
  ],
  "animations": [
   {
-   "name": "moss_long",
+   "name": "shoot",
    "frames": [
     0
    ],
@@ -190,7 +94,7 @@
    "is_looping": false
   },
   {
-   "name": "moss_medium",
+   "name": "thin_left",
    "frames": [
     1
    ],
@@ -200,7 +104,7 @@
    "is_looping": false
   },
   {
-   "name": "moss_small",
+   "name": "thin_middle",
    "frames": [
     2
    ],
@@ -210,7 +114,7 @@
    "is_looping": false
   },
   {
-   "name": "moss_corner_left",
+   "name": "thin_right",
    "frames": [
     3
    ],
@@ -220,7 +124,7 @@
    "is_looping": false
   },
   {
-   "name": "moss_corner_right",
+   "name": "thick_left",
    "frames": [
     4
    ],
@@ -230,7 +134,7 @@
    "is_looping": false
   },
   {
-   "name": "vine",
+   "name": "thick_middle",
    "frames": [
     5
    ],
@@ -240,7 +144,7 @@
    "is_looping": false
   },
   {
-   "name": "roots_mossy",
+   "name": "thick_right",
    "frames": [
     6
    ],
@@ -250,7 +154,7 @@
    "is_looping": false
   },
   {
-   "name": "roots",
+   "name": "pillar_middle",
    "frames": [
     7
    ],
@@ -260,7 +164,7 @@
    "is_looping": false
   },
   {
-   "name": "leaves_wide",
+   "name": "pillar_top",
    "frames": [
     8
    ],
@@ -270,129 +174,9 @@
    "is_looping": false
   },
   {
-   "name": "leaves_small",
-   "frames": [
-    9
-   ],
-   "durations": [
-    1.0
-   ],
-   "is_looping": false
-  },
-  {
-   "name": "shoot",
-   "frames": [
-    10
-   ],
-   "durations": [
-    1.0
-   ],
-   "is_looping": false
-  },
-  {
-   "name": "rope_cross",
-   "frames": [
-    11
-   ],
-   "durations": [
-    1.0
-   ],
-   "is_looping": false
-  },
-  {
-   "name": "rope_bow",
-   "frames": [
-    12
-   ],
-   "durations": [
-    1.0
-   ],
-   "is_looping": false
-  },
-  {
-   "name": "thin_left",
-   "frames": [
-    13
-   ],
-   "durations": [
-    1.0
-   ],
-   "is_looping": false
-  },
-  {
-   "name": "thin_middle",
-   "frames": [
-    14
-   ],
-   "durations": [
-    1.0
-   ],
-   "is_looping": false
-  },
-  {
-   "name": "thin_right",
-   "frames": [
-    15
-   ],
-   "durations": [
-    1.0
-   ],
-   "is_looping": false
-  },
-  {
-   "name": "thick_left",
-   "frames": [
-    16
-   ],
-   "durations": [
-    1.0
-   ],
-   "is_looping": false
-  },
-  {
-   "name": "thick_middle",
-   "frames": [
-    17
-   ],
-   "durations": [
-    1.0
-   ],
-   "is_looping": false
-  },
-  {
-   "name": "thick_right",
-   "frames": [
-    18
-   ],
-   "durations": [
-    1.0
-   ],
-   "is_looping": false
-  },
-  {
-   "name": "pillar_middle",
-   "frames": [
-    19
-   ],
-   "durations": [
-    1.0
-   ],
-   "is_looping": false
-  },
-  {
-   "name": "pillar_top",
-   "frames": [
-    20
-   ],
-   "durations": [
-    1.0
-   ],
-   "is_looping": false
-  },
-  {
    "name": "pillar_base",
    "frames": [
-    21
+    9
    ],
    "durations": [
     1.0

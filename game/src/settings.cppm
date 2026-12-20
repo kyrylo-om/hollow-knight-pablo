@@ -12,7 +12,7 @@ export namespace game
 /// Settings the player chooses in the menu. A world resource.
 struct Settings
 {
-    /// Whether the game covers the whole monitor instead of a 1280×720 window.
+    /// Whether the game covers the whole monitor instead of a 1600×900 window.
     bool is_fullscreen = true;
     /// Volume of everything the game plays, from 0 to 1.
     float volume = 1.0f;

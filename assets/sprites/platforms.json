@@ -2,81 +2,361 @@
  "texture": "sprites/platforms.png",
  "frames": [
   {
-   "x": 2,
-   "y": 407,
-   "width": 208,
-   "height": 81,
+   "x": 2386,
+   "y": 1237,
+   "width": 181,
+   "height": 72,
    "pivot_x": 4,
-   "pivot_y": 22
+   "pivot_y": 12
   },
   {
-   "x": 212,
-   "y": 407,
-   "width": 228,
+   "x": 2569,
+   "y": 1237,
+   "width": 224,
+   "height": 72,
+   "pivot_x": 7,
+   "pivot_y": 12
+  },
+  {
+   "x": 1556,
+   "y": 1237,
+   "width": 241,
    "height": 75,
+   "pivot_x": 7,
+   "pivot_y": 14
+  },
+  {
+   "x": 1799,
+   "y": 1237,
+   "width": 264,
+   "height": 74,
+   "pivot_x": 17,
+   "pivot_y": 14
+  },
+  {
+   "x": 2065,
+   "y": 1237,
+   "width": 319,
+   "height": 73,
    "pivot_x": 4,
-   "pivot_y": 14
+   "pivot_y": 13
   },
   {
-   "x": 572,
+   "x": 2795,
+   "y": 1237,
+   "width": 228,
+   "height": 72,
+   "pivot_x": 4,
+   "pivot_y": 12
+  },
+  {
+   "x": 3025,
+   "y": 1237,
+   "width": 322,
+   "height": 72,
+   "pivot_x": 14,
+   "pivot_y": 12
+  },
+  {
+   "x": 497,
    "y": 2,
-   "width": 253,
-   "height": 140,
-   "pivot_x": 9,
-   "pivot_y": 14
+   "width": 200,
+   "height": 424,
+   "pivot_x": 4,
+   "pivot_y": 364
   },
   {
-   "x": 624,
-   "y": 269,
-   "width": 310,
-   "height": 101,
+   "x": 3360,
+   "y": 1101,
+   "width": 210,
+   "height": 121,
    "pivot_x": 5,
-   "pivot_y": 31
+   "pivot_y": 16
   },
   {
-   "x": 442,
-   "y": 407,
+   "x": 3726,
+   "y": 1101,
+   "width": 317,
+   "height": 119,
+   "pivot_x": 8,
+   "pivot_y": 15
+  },
+  {
+   "x": 1163,
+   "y": 2,
+   "width": 296,
+   "height": 255,
+   "pivot_x": 10,
+   "pivot_y": 10
+  },
+  {
+   "x": 2,
+   "y": 1237,
+   "width": 132,
+   "height": 113,
+   "pivot_x": 6,
+   "pivot_y": 12
+  },
+  {
+   "x": 3691,
+   "y": 2,
+   "width": 282,
+   "height": 146,
+   "pivot_x": 16,
+   "pivot_y": 15
+  },
+  {
+   "x": 2436,
+   "y": 1352,
+   "width": 144,
+   "height": 64,
+   "pivot_x": 2,
+   "pivot_y": 2
+  },
+  {
+   "x": 1359,
+   "y": 1237,
+   "width": 195,
+   "height": 80,
+   "pivot_x": 15,
+   "pivot_y": 11
+  },
+  {
+   "x": 1131,
+   "y": 1237,
+   "width": 226,
+   "height": 91,
+   "pivot_x": 14,
+   "pivot_y": 15
+  },
+  {
+   "x": 881,
+   "y": 1237,
    "width": 248,
-   "height": 61,
+   "height": 92,
+   "pivot_x": 10,
+   "pivot_y": 19
+  },
+  {
+   "x": 307,
+   "y": 1237,
+   "width": 253,
+   "height": 96,
    "pivot_x": 4,
-   "pivot_y": 2
+   "pivot_y": 16
+  },
+  {
+   "x": 562,
+   "y": 1237,
+   "width": 317,
+   "height": 93,
+   "pivot_x": 4,
+   "pivot_y": 17
+  },
+  {
+   "x": 2564,
+   "y": 1101,
+   "width": 237,
+   "height": 133,
+   "pivot_x": 18,
+   "pivot_y": 15
+  },
+  {
+   "x": 3572,
+   "y": 1101,
+   "width": 152,
+   "height": 121,
+   "pivot_x": 16,
+   "pivot_y": 15
+  },
+  {
+   "x": 3395,
+   "y": 2,
+   "width": 294,
+   "height": 155,
+   "pivot_x": 18,
+   "pivot_y": 14
+  },
+  {
+   "x": 855,
+   "y": 2,
+   "width": 306,
+   "height": 272,
+   "pivot_x": 14,
+   "pivot_y": 19
   },
   {
    "x": 2,
-   "y": 269,
-   "width": 310,
-   "height": 136,
+   "y": 1101,
+   "width": 2560,
+   "height": 134,
+   "pivot_x": 0,
+   "pivot_y": 14
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "width": 72,
+   "height": 960,
+   "pivot_x": 0,
+   "pivot_y": 0
+  },
+  {
+   "x": 76,
+   "y": 2,
+   "width": 72,
+   "height": 960,
+   "pivot_x": 8,
+   "pivot_y": 0
+  },
+  {
+   "x": 2,
+   "y": 1352,
+   "width": 2432,
+   "height": 72,
+   "pivot_x": 0,
+   "pivot_y": 0
+  },
+  {
+   "x": 2089,
+   "y": 2,
+   "width": 531,
+   "height": 187,
    "pivot_x": 5,
-   "pivot_y": 31
+   "pivot_y": 13
   },
   {
-   "x": 314,
-   "y": 269,
-   "width": 308,
-   "height": 105,
+   "x": 136,
+   "y": 1237,
+   "width": 169,
+   "height": 109,
+   "pivot_x": 5,
+   "pivot_y": 13
+  },
+  {
+   "x": 2803,
+   "y": 1101,
+   "width": 189,
+   "height": 127,
    "pivot_x": 4,
-   "pivot_y": 2
+   "pivot_y": 13
   },
   {
-   "x": 293,
+   "x": 2933,
    "y": 2,
-   "width": 277,
-   "height": 145,
-   "pivot_x": 9,
-   "pivot_y": 22
+   "width": 209,
+   "height": 156,
+   "pivot_x": 5,
+   "pivot_y": 13
+  },
+  {
+   "x": 2994,
+   "y": 1101,
+   "width": 229,
+   "height": 127,
+   "pivot_x": 4,
+   "pivot_y": 13
+  },
+  {
+   "x": 3144,
+   "y": 2,
+   "width": 249,
+   "height": 156,
+   "pivot_x": 5,
+   "pivot_y": 13
+  },
+  {
+   "x": 2622,
+   "y": 2,
+   "width": 309,
+   "height": 171,
+   "pivot_x": 4,
+   "pivot_y": 13
+  },
+  {
+   "x": 306,
+   "y": 2,
+   "width": 189,
+   "height": 450,
+   "pivot_x": 4,
+   "pivot_y": 336
   },
   {
    "x": 2,
+   "y": 964,
+   "width": 2560,
+   "height": 135,
+   "pivot_x": 0,
+   "pivot_y": 15
+  },
+  {
+   "x": 2564,
+   "y": 964,
+   "width": 266,
+   "height": 135,
+   "pivot_x": 4,
+   "pivot_y": 15
+  },
+  {
+   "x": 1461,
    "y": 2,
-   "width": 289,
-   "height": 265,
-   "pivot_x": 9,
-   "pivot_y": 22
+   "width": 280,
+   "height": 255,
+   "pivot_x": 4,
+   "pivot_y": 15
+  },
+  {
+   "x": 3225,
+   "y": 1101,
+   "width": 133,
+   "height": 126,
+   "pivot_x": 5,
+   "pivot_y": 12
+  },
+  {
+   "x": 699,
+   "y": 2,
+   "width": 72,
+   "height": 405,
+   "pivot_x": 8,
+   "pivot_y": 0
+  },
+  {
+   "x": 150,
+   "y": 2,
+   "width": 72,
+   "height": 705,
+   "pivot_x": 0,
+   "pivot_y": 0
+  },
+  {
+   "x": 224,
+   "y": 2,
+   "width": 80,
+   "height": 705,
+   "pivot_x": 8,
+   "pivot_y": 0
+  },
+  {
+   "x": 1743,
+   "y": 2,
+   "width": 344,
+   "height": 255,
+   "pivot_x": 4,
+   "pivot_y": 15
+  },
+  {
+   "x": 773,
+   "y": 2,
+   "width": 80,
+   "height": 287,
+   "pivot_x": 8,
+   "pivot_y": -3
   }
  ],
  "animations": [
   {
-   "name": "thin_200",
+   "name": "thin_160",
    "frames": [
     0
    ],
@@ -86,7 +366,7 @@
    "is_looping": false
   },
   {
-   "name": "thin_220",
+   "name": "thin_200",
    "frames": [
     1
    ],
@@ -96,7 +376,7 @@
    "is_looping": false
   },
   {
-   "name": "thin_240",
+   "name": "thin_220",
    "frames": [
     2
    ],
@@ -106,7 +386,7 @@
    "is_looping": false
   },
   {
-   "name": "thin_300",
+   "name": "thin_240",
    "frames": [
     3
    ],
@@ -116,7 +396,7 @@
    "is_looping": false
   },
   {
-   "name": "thin_plain_240",
+   "name": "thin_300",
    "frames": [
     4
    ],
@@ -126,7 +406,7 @@
    "is_looping": false
   },
   {
-   "name": "thick_300",
+   "name": "bound_220",
    "frames": [
     5
    ],
@@ -136,7 +416,7 @@
    "is_looping": false
   },
   {
-   "name": "thick_plain_300",
+   "name": "bound_300",
    "frames": [
     6
    ],
@@ -146,7 +426,7 @@
    "is_looping": false
   },
   {
-   "name": "block_260x120",
+   "name": "hanging_180",
    "frames": [
     7
    ],
@@ -156,9 +436,359 @@
    "is_looping": false
   },
   {
-   "name": "block_276x240",
+   "name": "thick_200",
    "frames": [
     8
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "thick_300",
+   "frames": [
+    9
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "block_276x240",
+   "frames": [
+    10
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "posts_120x90",
+   "frames": [
+    11
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "posts_260x120",
+   "frames": [
+    12
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "mushroom_140",
+   "frames": [
+    13
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "rock_160x56",
+   "frames": [
+    14
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "rock_200x56",
+   "frames": [
+    15
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "rock_220x56",
+   "frames": [
+    16
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "rock_240x56",
+   "frames": [
+    17
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "rock_300x56",
+   "frames": [
+    18
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "rock_200x100",
+   "frames": [
+    19
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "rock_120x90",
+   "frames": [
+    20
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "rock_260x120",
+   "frames": [
+    21
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "rock_276x240",
+   "frames": [
+    22
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "ground_2560",
+   "frames": [
+    23
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "wall_left",
+   "frames": [
+    24
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "wall_right",
+   "frames": [
+    25
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "ceiling_2432",
+   "frames": [
+    26
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bridge_520",
+   "frames": [
+    27
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bridge_160",
+   "frames": [
+    28
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bridge_180",
+   "frames": [
+    29
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bridge_200",
+   "frames": [
+    30
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bridge_220",
+   "frames": [
+    31
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bridge_240",
+   "frames": [
+    32
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bridge_300",
+   "frames": [
+    33
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bridge_hanging_180",
+   "frames": [
+    34
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "earth_2560",
+   "frames": [
+    35
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "earth_260x120",
+   "frames": [
+    36
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "earth_276x240",
+   "frames": [
+    37
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "stone_120x90",
+   "frames": [
+    38
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "wall_right_400",
+   "frames": [
+    39
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "wall_left_700",
+   "frames": [
+    40
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "wall_hanging_700",
+   "frames": [
+    41
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "earth_340x240",
+   "frames": [
+    42
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "gate_64x260",
+   "frames": [
+    43
    ],
    "durations": [
     1.0

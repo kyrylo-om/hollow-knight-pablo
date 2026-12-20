@@ -66,6 +66,19 @@ constexpr float strike_end = 0.6f;
 /// Where the arms start, relative to his feet.
 constexpr Vec2 shoulder{0.0f, -66.0f};
 
+/// Rays from the center of his collider find what a spin hits, spread from straight ahead
+/// through straight down to straight behind. None go up: a ceiling has nothing to throw him
+/// up from.
+constexpr int spin_ray_count = 9;
+/// Time after a bounce in which he does not bounce again, so that one touch is one bounce.
+constexpr float bounce_pause = 0.1f;
+/// The animation that ends a spin; it plays for its own length at the end of `spin_left`.
+constexpr std::string_view spin_end = "spin_end";
+
+/// Where a shot leaves the barrel, relative to his feet when he faces right. Measured from the
+/// frame of the "gun_idle" animation.
+constexpr Vec2 muzzle{111.0f, -79.0f};
+
 /// The tuning in use and the asset version it was read from.
 struct LoadedTuning
 {
@@ -111,13 +124,18 @@ HammerPose hammer_at(float time)
             .front = mix(before.front, next->front)};
 }
 
-void respawn(World& world, Entity entity, Player& player, const MovementTuning& t)
+void move_to(World& world, Entity entity, Vec2 feet)
 {
-    const Vec2 center = player.spawn - Vec2{0.0f, player_size.y / 2.0f};
+    const Vec2 center = feet - Vec2{0.0f, player_size.y / 2.0f};
     world.get<Transform>(entity).position = center;
     world.get<Velocity>(entity).value = {};
-    // Both, or he would be drawn sliding from where he died
+    // Both, or he would be drawn sliding from where he was
     world.get<Interpolated>(entity) = {.previous = center, .current = center};
+}
+
+void respawn(World& world, Entity entity, Player& player, const MovementTuning& t)
+{
+    move_to(world, entity, player.spawn);
     player = {.sprite = player.sprite, .health = t.max_health, .safe_left = t.safe_time,
               .spawn = player.spawn};
 }
@@ -140,6 +158,15 @@ bool is_on_ground(const World& world, Vec2 position)
     return false;
 }
 
+// The gun goes back at once when he jumps, dashes, is hit or leaves the ground, so it never
+// keeps him from getting out of the way.
+void drop_gun(Player& player)
+{
+    player.is_gun_out = false;
+    player.gun_draw_left = 0.0f;
+    player.gun_away_left = 0.0f;
+}
+
 // Starts a dash or a swing if its key was pressed and it is possible now. A dash cuts a swing
 // short, so he can always get out of the way.
 void start_actions(Player& player, const MovementTuning& t)
@@ -158,15 +185,103 @@ void start_actions(Player& player, const MovementTuning& t)
         player.can_dash = false;
         player.has_started_dash = true;
         player.attack_left = 0.0f;
+        player.spin_left = 0.0f;
+        player.whirl_left = 0.0f;
         player.is_jumping = false;
+        drop_gun(player);
     }
-    if (player.attack_buffer > 0.0f && player.attack_left <= 0.0f && player.dash_left <= 0.0f)
+    // With the gun in his hands the attack key fires it instead (see use_gun)
+    if (player.attack_buffer > 0.0f && player.attack_left <= 0.0f && player.dash_left <= 0.0f &&
+        player.spin_left <= 0.0f && player.whirl_left <= 0.0f && !is_holding_gun(player))
     {
         player.attack_buffer = 0.0f;
-        player.attack_left = t.attack_time;
-        player.has_struck = false;
-        player.has_started_attack = true;
+        // In the air the swing is a spin, which bounces him off what it hits
+        if (player.is_grounded)
+        {
+            player.attack_left = t.attack_time;
+            player.has_struck = false;
+            player.has_started_attack = true;
+        }
+        else
+        {
+            player.spin_left = t.spin_time;
+            player.bounce_wait = 0.0f;
+            player.has_started_spin = true;
+        }
     }
+}
+
+// G on the ground takes the gun out and, once it is out, puts it away again. While it is out,
+// every press of the attack key fires a shot, as fast as the cooldown allows.
+void use_gun(World& world, Player& player, Vec2 position, const MovementTuning& t)
+{
+    if (!player.is_grounded)
+    {
+        // A press in the air is remembered for a moment, so it works on landing
+        drop_gun(player);
+        return;
+    }
+    const bool is_busy = player.dash_left > 0.0f || player.attack_left > 0.0f ||
+                         player.spin_left > 0.0f || player.whirl_left > 0.0f ||
+                         player.gun_draw_left > 0.0f || player.gun_away_left > 0.0f;
+    if (player.gun_buffer > 0.0f && !is_busy)
+    {
+        player.gun_buffer = 0.0f;
+        if (player.is_gun_out)
+        {
+            player.is_gun_out = false;
+            player.gun_away_left = t.gun_away_time;
+            player.has_stowed_gun = true;
+        }
+        else
+        {
+            player.is_gun_out = true;
+            player.gun_draw_left = t.gun_draw_time;
+            player.has_drawn_gun = true;
+            // A charged whirl is given up for the gun
+            player.charge = 0.0f;
+            player.is_charged = false;
+        }
+        return;
+    }
+    if (!player.is_gun_out || player.gun_draw_left > 0.0f || player.attack_buffer <= 0.0f ||
+        player.shot_wait > 0.0f)
+    {
+        return;
+    }
+    player.attack_buffer = 0.0f;
+    player.shot_wait = t.shot_cooldown;
+    player.has_fired = true;
+    const float side = player.is_facing_left ? -1.0f : 1.0f;
+    const Vec2 feet = position + Vec2{0.0f, player_size.y / 2.0f};
+    world.resource<ember::core::EventBus>().publish(
+        GunFired{.from = {position.x, feet.y + muzzle.y},
+                 .muzzle = feet + Vec2{side * muzzle.x, muzzle.y},
+                 .direction = {side, 0.0f}});
+}
+
+// Holding the attack key on the ground charges a whirl, also while the swing that the press
+// started goes on. Letting go of it once charged starts the whirl and cuts the swing short.
+// Leaving the ground or dashing loses the charge.
+void charge_whirl(Player& player, const MovementTuning& t, float dt)
+{
+    const bool can_charge = player.is_grounded && player.dash_left <= 0.0f &&
+                            player.whirl_left <= 0.0f && !is_holding_gun(player);
+    if (player.is_attack_held && can_charge)
+    {
+        player.charge += dt;
+        player.is_charged = player.charge >= t.charge_time;
+        return;
+    }
+    if (player.is_charged && can_charge)
+    {
+        player.whirl_left = t.whirl_time;
+        player.has_started_whirl = true;
+        player.attack_left = 0.0f;
+        player.attack_buffer = 0.0f;
+    }
+    player.charge = 0.0f;
+    player.is_charged = false;
 }
 
 // Whether the hammer is in front of him rather than on his shoulder at the end of an animation
@@ -174,8 +289,21 @@ bool ends_with_hammer_down(std::string_view animation)
 {
     return animation == "idle" || animation == "hurt" || animation == "death" ||
            animation == "land" || animation == "run_stop" ||
-           animation == "air_ready" || animation.starts_with("dash") ||
-           animation.starts_with("attack");
+           animation == "air_ready" || animation == "whirl" || animation.starts_with("dash") ||
+           animation.starts_with("attack") || animation.starts_with("gun");
+}
+
+// Taking the gun out, a shot and putting it away play to their end; between them he aims.
+void animate_gun(Animator& animator)
+{
+    const std::string& current = animator.animation;
+    const bool is_playing = current == "gun_away" ||
+                            ((current == "gun_draw" || current == "gun_fire") &&
+                             !animator.is_finished);
+    if (!is_playing)
+    {
+        animator.play("gun_idle");
+    }
 }
 
 // The pose in the air follows the vertical speed, so it fits the height at any moment, also
@@ -205,6 +333,32 @@ void animate_air(Animator& animator, float speed, const MovementTuning& t)
     animator.progress =
         speed < 0.0f ? jump_top * std::max(0.0f, 1.0f + speed / take_off_speed)
                      : jump_top + (1.0f - jump_top) * speed / falling_speed;
+}
+
+// Seconds that an animation of the animator's sprite sheet lasts, or 0 if there is none.
+float animation_length(const World& world, const Animator& animator, std::string_view name)
+{
+    const auto* atlases = world.try_resource<SpriteAtlases>();
+    const SpriteAtlas* atlas = atlases != nullptr ? atlases->find(animator.atlas) : nullptr;
+    const AtlasAnimation* animation =
+        atlas != nullptr ? atlas->find_animation(name) : nullptr;
+    return animation != nullptr
+               ? std::ranges::fold_left(animation->durations, 0.0f, std::plus{}) / animator.speed
+               : 0.0f;
+}
+
+// He winds up, spins in a ball for as long as the spin lasts, and unrolls at its end. A bounce
+// starts the spin again, so he curls up again if he was unrolling.
+void animate_spin(Animator& animator, float spin_left, float end_length)
+{
+    if (spin_left <= end_length)
+    {
+        animator.play(spin_end);
+    }
+    else if (animator.animation != "spin_start" || animator.is_finished)
+    {
+        animator.play("spin");
+    }
 }
 
 // Landing while walking goes straight into the run, which feels more responsive.
@@ -248,6 +402,7 @@ Entity spawn_player(World& world, Vec2 feet)
     const Vec2 center = feet - Vec2{0.0f, player_size.y / 2.0f};
 
     const Entity body = world.create();
+    world.add<ember::ecs::Name>(body, {"Pablo"});
     world.add<Transform>(body, {.position = center});
     world.add<Velocity>(body);
     // Friction 0 so he slides along walls instead of sticking to them; no gravity, because
@@ -261,6 +416,7 @@ Entity spawn_player(World& world, Vec2 feet)
     world.add<Interpolated>(body, {.previous = center, .current = center});
 
     const Entity sprite = world.create();
+    world.add<ember::ecs::Name>(sprite, {"Pablo sprite"});
     world.add<Transform>(sprite, {.position = center});
     world.add<ember::ecs::Sprite>(sprite, {.layer = ember::render::layer::world});
     world.add<Animator>(sprite, {.atlas = "pablo", .animation = "idle"});
@@ -269,6 +425,18 @@ Entity spawn_player(World& world, Vec2 feet)
 
     world.add<Player>(body, {.sprite = sprite, .health = tuning(world).max_health, .spawn = feet});
     return body;
+}
+
+void place_player(World& world, Entity entity, Vec2 feet)
+{
+    move_to(world, entity, feet);
+    Player& player = world.get<Player>(entity);
+    player = {.sprite = player.sprite,
+              .is_facing_left = player.is_facing_left,
+              .is_grounded = true,
+              .health = player.health,
+              .safe_left = player.safe_left,
+              .spawn = feet};
 }
 
 void bind_player_keys(ember::platform::Input& input)
@@ -282,6 +450,7 @@ void bind_player_keys(ember::platform::Input& input)
     input.bind("jump", Key::Space);
     input.bind("attack", Key::X);
     input.bind("dash", Key::C);
+    input.bind("gun", Key::G);
 }
 
 void load_movement_tuning(World& world)
@@ -329,10 +498,12 @@ void read_player_input(World& world)
         {
             player.move = 0.0f;
             player.is_jump_held = false;
+            player.is_attack_held = false;
             continue;
         }
         player.move = input.axis("left", "right");
         player.is_jump_held = input.is_action_down("jump");
+        player.is_attack_held = input.is_action_down("attack");
         if (input.is_action_pressed("jump"))
         {
             player.jump_buffer = t.jump_buffer_time;
@@ -344,6 +515,10 @@ void read_player_input(World& world)
         if (input.is_action_pressed("dash"))
         {
             player.dash_buffer = t.action_buffer_time;
+        }
+        if (input.is_action_pressed("gun"))
+        {
+            player.gun_buffer = t.action_buffer_time;
         }
         // He does not turn around in the middle of a dash, a swing or a hit
         const bool can_turn = player.dash_left <= 0.0f && player.attack_left <= 0.0f &&
@@ -373,6 +548,8 @@ void move_player(World& world)
             player.coyote = t.coyote_time;
             player.is_jumping = false;
             player.has_landed = player.has_landed || !was_grounded;
+            // A spin bounces him before he lands; if it did not, he lands as usual
+            player.spin_left = 0.0f;
         }
         else
         {
@@ -394,15 +571,26 @@ void move_player(World& world)
         if (is_helpless)
         {
             player.jump_buffer = 0.0f;
+            player.charge = 0.0f;
+            player.is_charged = false;
         }
         else
         {
             start_actions(player, t);
+            use_gun(world, player, transform.position, t);
+            charge_whirl(player, t, dt);
         }
         player.dash_buffer = std::max(0.0f, player.dash_buffer - dt);
         player.attack_buffer = std::max(0.0f, player.attack_buffer - dt);
+        player.gun_buffer = std::max(0.0f, player.gun_buffer - dt);
+        player.gun_draw_left = std::max(0.0f, player.gun_draw_left - dt);
+        player.gun_away_left = std::max(0.0f, player.gun_away_left - dt);
+        player.shot_wait = std::max(0.0f, player.shot_wait - dt);
         player.dash_wait = std::max(0.0f, player.dash_wait - dt);
         player.attack_left = std::max(0.0f, player.attack_left - dt);
+        player.spin_left = std::max(0.0f, player.spin_left - dt);
+        player.whirl_left = std::max(0.0f, player.whirl_left - dt);
+        player.bounce_wait = std::max(0.0f, player.bounce_wait - dt);
         if (player.dash_left > 0.0f)
         {
             player.dash_left = std::max(0.0f, player.dash_left - dt);
@@ -415,13 +603,22 @@ void move_player(World& world)
 
         // Walking: speed up toward the keys' direction, slow down faster than that, so
         // turning around is snappy.
-        const float move = is_helpless ? 0.0f : player.move;
+        // With the gun in his hands he stands his ground; the keys only turn him
+        const float move = is_helpless || is_holding_gun(player) ? 0.0f : player.move;
         const bool is_pushing = move != 0.0f && v.x * move >= 0.0f;
         const float rate = player.is_grounded
                                ? (is_pushing ? t.ground_acceleration : t.ground_deceleration)
                                : (is_pushing ? t.air_acceleration : t.air_deceleration);
-        const bool is_slowed = player.is_grounded && player.attack_left > 0.0f;
-        const float top_speed = t.run_speed * (is_slowed ? t.attack_move_factor : 1.0f);
+        // The hammer is heavy: a swing on the ground and a whirl slow him down
+        float top_speed = t.run_speed;
+        if (player.is_grounded && player.attack_left > 0.0f)
+        {
+            top_speed *= t.attack_move_factor;
+        }
+        else if (player.whirl_left > 0.0f)
+        {
+            top_speed *= t.whirl_move_factor;
+        }
         // A hit throws him back at full speed until he lands
         if (player.hurt_left <= 0.0f || player.is_grounded)
         {
@@ -436,6 +633,7 @@ void move_player(World& world)
             player.coyote = 0.0f;
             player.is_grounded = false;
             player.is_jumping = true;
+            drop_gun(player);
         }
         player.jump_buffer = std::max(0.0f, player.jump_buffer - dt);
 
@@ -473,20 +671,91 @@ void hurt_player(World& world, Entity entity, Vec2 source)
     player.death_left = t.death_time;
     player.attack_left = 0.0f;
     player.dash_left = 0.0f;
+    player.spin_left = 0.0f;
+    player.whirl_left = 0.0f;
+    player.charge = 0.0f;
+    player.is_charged = false;
     player.attack_buffer = 0.0f;
     player.dash_buffer = 0.0f;
+    player.gun_buffer = 0.0f;
     player.is_jumping = false;
+    drop_gun(player);
     // The frames show him thrown backward, so he faces what hit him
     player.is_facing_left = source.x < world.get<Transform>(entity).position.x;
     world.get<Velocity>(entity).value = {player.is_facing_left ? t.hurt_speed : -t.hurt_speed,
                                          -t.hurt_lift};
 }
 
+bool is_holding_gun(const Player& player)
+{
+    return player.is_gun_out || player.gun_away_left > 0.0f;
+}
+
+bool is_spinning(const Player& player)
+{
+    return player.spin_left > 0.0f && player.health > 0;
+}
+
+void bounce_off(World& world, Entity entity, Entity target, Vec2 point, Vec2 normal)
+{
+    Player& player = world.get<Player>(entity);
+    Vec2& v = world.get<Velocity>(entity).value;
+    // Moving away from it, he has just bounced off it or is passing by
+    if (!is_spinning(player) || player.bounce_wait > 0.0f || ember::dot(v, normal) >= 0.0f)
+    {
+        return;
+    }
+    const MovementTuning& t = tuning(world);
+    v.y = -std::sqrt(2.0f * t.rise_gravity * t.spin_bounce_height);
+    // A wall throws him off sideways too, or spinning into it would carry him up it
+    if (std::abs(normal.x) > 0.5f)
+    {
+        v.x = normal.x > 0.0f ? t.spin_recoil_speed : -t.spin_recoil_speed;
+    }
+    player.spin_left = t.spin_time;
+    player.bounce_wait = bounce_pause;
+    // A bounce is not a jump: releasing the key does not cut it short
+    player.is_jumping = false;
+    player.can_dash = true;
+    world.resource<ember::core::EventBus>().publish(
+        HammerStruck{.target = target, .point = point, .normal = normal});
+}
+
 void strike_with_hammer(World& world)
 {
     const MovementTuning& t = tuning(world);
-    for (auto [entity, player, transform] : world.view<Player, const Transform>())
+    const float dt = world.resource<ember::core::Time>().fixed_delta.count();
+    for (auto [entity, player, transform, velocity] :
+         world.view<Player, const Transform, const Velocity>())
     {
+        if (is_spinning(player))
+        {
+            // The rays reach as far as he moves in this step, so at any speed the spin hits
+            // the ground before his feet do
+            std::optional<ember::physics::RaycastHit> nearest;
+            for (int i = 0; i < spin_ray_count; ++i)
+            {
+                const float angle = std::numbers::pi_v<float> * static_cast<float>(i) /
+                                    static_cast<float>(spin_ray_count - 1);
+                const Vec2 direction{std::cos(angle), std::sin(angle)};
+                const float reach =
+                    spin_radius + std::max(0.0f, ember::dot(velocity.value, direction)) * dt;
+                const auto hit = ember::physics::raycast(world, transform.position,
+                                                         transform.position + direction * reach);
+                // Only what he moves toward: not a wall he slides away from
+                if (hit && ember::dot(velocity.value, hit->normal) < 0.0f &&
+                    (!nearest || hit->distance < nearest->distance))
+                {
+                    nearest = hit;
+                }
+            }
+            if (nearest)
+            {
+                bounce_off(world, entity, nearest->entity, nearest->point, nearest->normal);
+            }
+            continue;
+        }
+
         const float time = 1.0f - player.attack_left / t.attack_time;
         if (player.attack_left <= 0.0f || player.has_struck || time < hammer_path.front().time ||
             time > strike_end)
@@ -546,14 +815,48 @@ void choose_player_animation(World& world)
         {
             animator->restart(is_hammer_down ? "attack" : "attack_shoulder");
         }
+        else if (player.has_started_spin)
+        {
+            animator->restart("spin_start");
+        }
+        else if (player.has_started_whirl)
+        {
+            animator->restart("whirl");
+        }
+        else if (player.has_drawn_gun)
+        {
+            animator->restart("gun_draw");
+        }
+        else if (player.has_stowed_gun)
+        {
+            animator->restart("gun_away");
+        }
+        else if (player.has_fired)
+        {
+            // Every shot starts the recoil again, however fast they come
+            animator->restart("gun_fire");
+        }
         player.has_been_hurt = false;
         player.has_started_dash = false;
         player.has_started_attack = false;
+        player.has_started_spin = false;
+        player.has_started_whirl = false;
+        player.has_drawn_gun = false;
+        player.has_stowed_gun = false;
+        player.has_fired = false;
 
         if (player.health <= 0 || player.hurt_left > 0.0f || player.dash_left > 0.0f ||
-            player.attack_left > 0.0f)
+            player.attack_left > 0.0f || player.whirl_left > 0.0f)
         {
-            // The hit, the dash or the swing plays on, whatever else happens
+            // The hit, the dash, the swing or the whirl plays on, whatever else happens
+        }
+        else if (is_holding_gun(player))
+        {
+            animate_gun(*animator);
+        }
+        else if (player.spin_left > 0.0f)
+        {
+            animate_spin(*animator, player.spin_left, animation_length(world, *animator, spin_end));
         }
         else if (!player.is_grounded)
         {

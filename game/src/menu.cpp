@@ -49,7 +49,7 @@ constexpr float title_fade = 1.6f;
 
 constexpr float volume_step = 0.1f;
 
-// Places on the 1280×720 view, scaled to the window when drawn
+// Places on the 1280×720 page, scaled to the window when drawn
 // Pablo's mask on both sides of the chosen item, this far from its text, bobbing gently
 constexpr float marker_gap = 34.0f;
 constexpr float marker_bob = 2.5f;
@@ -89,14 +89,14 @@ struct Item
     std::string value;
 };
 
-// Where the parts of a page are, on the view: the middle of the heading, the rule under it,
+// Where the parts of a page are: the middle of the heading, the rule under it,
 // the first item and the column of the items
 struct Layout
 {
     float heading_y = 0.0f;
     float rule_y = 0.0f;
     float items_y = 0.0f;
-    float items_x = view_size.x / 2.0f;
+    float items_x = menu_size.x / 2.0f;
     float item_size = ::game::item_size;
     float item_spacing = ::game::item_spacing;
 };
@@ -110,7 +110,8 @@ struct ControlRow
 constexpr std::array control_rows{
     ControlRow{"Walk", "Arrows or A, D"}, ControlRow{"Jump", "Z or Space"},
     ControlRow{"Swing the hammer", "X"},  ControlRow{"Dash", "C"},
-    ControlRow{"Pause", "Escape"},        ControlRow{"Fullscreen", "F11"},
+    ControlRow{"Gun out or away", "G"},   ControlRow{"Pause", "Escape"},
+    ControlRow{"Fullscreen", "F11"},
 };
 
 std::vector<Item> page_items(const Menu& menu, const Settings& settings)
@@ -333,11 +334,11 @@ void go_back(World& world, Menu& menu)
     }
 }
 
-// The point of the 1280×720 view under a point of the window
+// The point of the 1280×720 page under a point of the window
 Vec2 to_view(const ScreenFit& fit, Vec2 point)
 {
-    const Vec2 origin = (fit.window - view_size * fit.scale) * 0.5f;
-    return (point - origin) / fit.scale;
+    const Vec2 origin = (fit.window - menu_size * fit.menu_scale) * 0.5f;
+    return (point - origin) / fit.menu_scale;
 }
 
 // Index of the item under the mouse, if any
@@ -404,7 +405,7 @@ void handle_keys(World& world, Menu& menu, const std::vector<Item>& items)
     }
 }
 
-// Draws on the 1280×720 view, scaled and centered in the window
+// Draws on the 1280×720 page, scaled and centered in the window
 struct Painter
 {
     Graphics& graphics;
@@ -414,14 +415,14 @@ struct Painter
 
     Vec2 to_screen(Vec2 point) const
     {
-        return origin + point * fit.scale;
+        return origin + point * fit.menu_scale;
     }
 
     // A font for every size on the screen, so that text is drawn at the size of its glyphs
     // and stays sharp
     std::pair<ember::Handle<ember::Font>, float> font(float size) const
     {
-        const float pixels = std::max(std::round(size * fit.scale), 1.0f);
+        const float pixels = std::max(std::round(size * fit.menu_scale), 1.0f);
         return {assets.load_font(font_file, static_cast<int>(pixels))
                     .value_or(ember::Handle<ember::Font>{}),
                 pixels};
@@ -430,7 +431,7 @@ struct Painter
     float width_of(std::string_view text, float size) const
     {
         const auto [handle, pixels] = font(size);
-        return graphics.measure_text(text, pixels, handle).x / fit.scale;
+        return graphics.measure_text(text, pixels, handle).x / fit.menu_scale;
     }
 
     // Draws text with its top-left corner, center or right end at x
@@ -444,12 +445,12 @@ struct Painter
 
     void line(Vec2 from, Vec2 to, float thickness, Color color) const
     {
-        graphics.draw_line(to_screen(from), to_screen(to), thickness * fit.scale, color);
+        graphics.draw_line(to_screen(from), to_screen(to), thickness * fit.menu_scale, color);
     }
 
     void dot(Vec2 center, float radius, Color color) const
     {
-        graphics.draw_circle(to_screen(center), radius * fit.scale, color);
+        graphics.draw_circle(to_screen(center), radius * fit.menu_scale, color);
     }
 };
 
@@ -462,7 +463,7 @@ Color faded(Color color, float alpha)
 // A thin rule under the heading with a bead in the middle
 void draw_rule(const Painter& paint, float y, float alpha)
 {
-    const float center = view_size.x / 2.0f;
+    const float center = menu_size.x / 2.0f;
     paint.line({center - 150.0f, y}, {center - 12.0f, y}, 1.5f, faded(dim, alpha * 0.8f));
     paint.line({center + 12.0f, y}, {center + 150.0f, y}, 1.5f, faded(dim, alpha * 0.8f));
     paint.dot({center, y}, 4.0f, faded(accent, alpha));
@@ -475,7 +476,7 @@ void draw_marker(World& world, Vec2 center, float half_width, float alpha)
     const float bob = std::sin(time * 3.0f) * marker_bob;
     for (const float side : {-1.0f, 1.0f})
     {
-        draw_on_view(world,
+        draw_on_page(world,
                      {.atlas = "title",
                       .animation = "mask",
                       .position = {center.x + side * (half_width + marker_gap), center.y + bob},
@@ -485,7 +486,7 @@ void draw_marker(World& world, Vec2 center, float half_width, float alpha)
 
 void draw_controls(const Painter& paint, float alpha)
 {
-    const float center = view_size.x / 2.0f;
+    const float center = menu_size.x / 2.0f;
     for (std::size_t i = 0; i < control_rows.size(); ++i)
     {
         const float y = 270.0f + controls_spacing * static_cast<float>(i);
@@ -538,13 +539,13 @@ void draw_page(World& world, const Menu& menu)
     const Painter paint{.graphics = world.resource<Graphics>(),
                         .assets = world.resource<ember::assets::AssetManager>(),
                         .fit = fit,
-                        .origin = view_origin(fit)};
+                        .origin = page_origin(fit)};
     const bool is_title = menu.state == GameState::Title && menu.page == MenuPage::Main;
     // The title fades in slowly the first time; later pages fade in quickly
     const float fade = is_title && !menu.has_started ? title_fade : page_fade;
     const float alpha = std::min(menu.page_time / fade, 1.0f);
     const Layout layout = page_layout(menu);
-    const float center = view_size.x / 2.0f;
+    const float center = menu_size.x / 2.0f;
 
     // The name of the game is in the painting of the title screen
     if (!is_title)
@@ -570,7 +571,7 @@ void draw_page(World& world, const Menu& menu)
     }
     // On the title screen the hint stays under the menu, away from the bright floor of the
     // painting
-    paint.write(hint, {is_title ? layout.items_x : center, view_size.y - 40.0f}, hint_size,
+    paint.write(hint, {is_title ? layout.items_x : center, menu_size.y - 40.0f}, hint_size,
                 faded(dim, alpha * 0.8f), 0.5f);
 }
 

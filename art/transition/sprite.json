@@ -1,0 +1,10 @@
+{
+    "pivot": [0, 0],
+    "animations": {
+        "stalk_a": {"fps": 1, "loop": false, "pivot": [85, 500]},
+        "stalk_b": {"fps": 1, "loop": false, "pivot": [85, 500]},
+        "stalk_c": {"fps": 1, "loop": false, "pivot": [85, 500]},
+        "leaf_a": {"fps": 1, "loop": false, "pivot": [17, 21]},
+        "leaf_b": {"fps": 1, "loop": false, "pivot": [22, 23]}
+    }
+}
