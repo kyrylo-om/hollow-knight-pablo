@@ -55,6 +55,98 @@ constexpr float trail_top = -30.0f;
 constexpr float trail_bottom = 40.0f;
 constexpr float trail_back = 12.0f;
 
+/// The emitter of the particles that fly into a `Player` while he charges a whirl.
+struct ChargeGather
+{
+    Entity player{};
+    /// Picks where each frame's particles come from, all around him.
+    std::minstd_rand random{};
+};
+
+/// The emitter of the faint particles that a charged `Player` gives off while he holds the
+/// charge.
+struct ChargeGlow
+{
+    Entity player{};
+    /// Picks the place of each frame's particles on his body.
+    std::minstd_rand random{};
+};
+
+// The charge gathers into his chest, a little above the middle of his collider
+constexpr Vec2 heart{0.0f, -15.0f};
+// The particles fly in only after the key has been held this long, so that a press that is
+// only a swing shows none
+constexpr float gather_delay = 0.1f;
+// They start this far from his chest and all reach it at the end of their life, brightening
+// and growing as they come
+constexpr float gather_near = 55.0f;
+constexpr float gather_far = 85.0f;
+constexpr ember::ecs::Emitter gather_emitter{.emission_rate = 90.0f,
+                                             .is_emitting = false,
+                                             .lifetime = std::chrono::duration<float>{0.28f},
+                                             .spread = 0.05f,
+                                             .start_color = {190, 250, 180, 40},
+                                             .end_color = {240, 255, 230, 235},
+                                             .start_size = 2.5f,
+                                             .end_size = 4.5f};
+// Charged, he gives off a few dim flecks that rise slowly from his body and fade
+constexpr ember::ecs::Emitter glow_emitter{.emission_rate = 20.0f,
+                                           .is_emitting = false,
+                                           .lifetime = std::chrono::duration<float>{0.8f},
+                                           .min_speed = 8.0f,
+                                           .max_speed = 30.0f,
+                                           .direction = -std::numbers::pi_v<float> / 2.0f,
+                                           .spread = 0.7f,
+                                           .acceleration = {0.0f, -25.0f},
+                                           .start_color = {220, 255, 210, 90},
+                                           .end_color = {150, 220, 160, 0},
+                                           .start_size = 3.0f,
+                                           .end_size = 1.0f};
+constexpr float glow_width = 12.0f;
+
+// Gives every `Player` an entity with the emitter and a `Follower` that names him, made the
+// first time he is seen, because he appears after the level is built. Removes those whose
+// player is gone.
+template <typename Follower>
+void follow_every_player(World& world, const char* name, const ember::ecs::Emitter& emitter,
+                         unsigned seed)
+{
+    std::set<Entity> followed;
+    std::vector<Entity> orphans;
+    for (auto [entity, follower] : world.view<const Follower>())
+    {
+        if (world.is_alive(follower.player) && world.has<Player>(follower.player))
+        {
+            followed.insert(follower.player);
+        }
+        else
+        {
+            orphans.push_back(entity);
+        }
+    }
+    for (const Entity entity : orphans)
+    {
+        world.destroy(entity);
+    }
+    std::vector<Entity> unfollowed;
+    for (auto [entity, player] : world.view<const Player>())
+    {
+        if (!followed.contains(entity))
+        {
+            unfollowed.push_back(entity);
+        }
+    }
+    for (const Entity player : unfollowed)
+    {
+        const Entity follower = world.create();
+        world.add<ember::ecs::Name>(follower, {name});
+        world.add<Transform>(follower, {.position = drawn_position(world, player)});
+        world.add<ember::ecs::Emitter>(follower, emitter);
+        world.add<Follower>(follower, {.player = player,
+                                       .random = std::minstd_rand{player.index + seed}});
+    }
+}
+
 Vec2 rotated(Vec2 v, float angle)
 {
     const float c = std::cos(angle);
@@ -82,42 +174,7 @@ void spawn_hammer_effects(World& world)
 
 void trail_dashes(World& world)
 {
-    // Pablo appears after the level is built, so his trail is made the first time he is seen
-    std::set<Entity> trailed;
-    std::vector<Entity> orphans;
-    for (auto [entity, trail] : world.view<const DashTrail>())
-    {
-        if (world.is_alive(trail.player) && world.has<Player>(trail.player))
-        {
-            trailed.insert(trail.player);
-        }
-        else
-        {
-            orphans.push_back(entity);
-        }
-    }
-    for (const Entity entity : orphans)
-    {
-        world.destroy(entity);
-    }
-    std::vector<Entity> untrailed;
-    for (auto [entity, player] : world.view<const Player>())
-    {
-        if (!trailed.contains(entity))
-        {
-            untrailed.push_back(entity);
-        }
-    }
-    for (const Entity player : untrailed)
-    {
-        const Entity trail = world.create();
-        world.add<ember::ecs::Name>(trail, {"dash trail"});
-        world.add<Transform>(trail, {.position = drawn_position(world, player)});
-        world.add<ember::ecs::Emitter>(trail, dash_emitter);
-        world.add<DashTrail>(trail, {.player = player,
-                                     .random = std::minstd_rand{player.index + 1}});
-    }
-
+    follow_every_player<DashTrail>(world, "dash trail", dash_emitter, 1);
     for (auto [entity, trail, emitter, transform] :
          world.view<DashTrail, ember::ecs::Emitter, Transform>())
     {
@@ -142,6 +199,42 @@ void trail_dashes(World& world)
         emitter.min_speed = has_started ? puff_min_speed : trail_min_speed;
         emitter.max_speed = has_started ? puff_max_speed : trail_max_speed;
         emitter.spread = has_started ? puff_spread : trail_spread;
+    }
+}
+
+void gather_charges(World& world)
+{
+    follow_every_player<ChargeGather>(world, "charge gather", gather_emitter, 2);
+    follow_every_player<ChargeGlow>(world, "charge glow", glow_emitter, 3);
+
+    // The particles of a frame all start at one point, so the point moves every frame
+    for (auto [entity, gather, emitter, transform] :
+         world.view<ChargeGather, ember::ecs::Emitter, Transform>())
+    {
+        const Player& player = world.get<Player>(gather.player);
+        emitter.is_emitting = player.charge >= gather_delay && !player.is_charged;
+        std::uniform_real_distribution<float> angle{0.0f, 2.0f * std::numbers::pi_v<float>};
+        std::uniform_real_distribution<float> distance{gather_near, gather_far};
+        const float from = angle(gather.random);
+        const float reach = distance(gather.random);
+        transform.position = drawn_position(world, gather.player) + heart +
+                             Vec2{std::cos(from), std::sin(from)} * reach;
+        // Toward his chest, fast enough to get there at the end of their life
+        emitter.direction = from + std::numbers::pi_v<float>;
+        emitter.min_speed = reach / gather_emitter.lifetime.count();
+        emitter.max_speed = emitter.min_speed;
+    }
+
+    for (auto [entity, glow, emitter, transform] :
+         world.view<ChargeGlow, ember::ecs::Emitter, Transform>())
+    {
+        const Player& player = world.get<Player>(glow.player);
+        // The charge is lost when the key is let go, so charged means he still holds it
+        emitter.is_emitting = player.is_charged;
+        std::uniform_real_distribution<float> across{-glow_width, glow_width};
+        std::uniform_real_distribution<float> height{trail_top, trail_bottom};
+        transform.position =
+            drawn_position(world, glow.player) + Vec2{across(glow.random), height(glow.random)};
     }
 }
 

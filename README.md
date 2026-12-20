@@ -5,15 +5,19 @@ hammer, built on [Ember](https://github.com/kyrylo-om/ember-engine). CMake downl
 with FetchContent and follows its `main` branch, so every configure picks up the newest engine.
 
 So far: a title screen with settings, one test room, walking, jumping, dashing and swinging
-the hammer. The hammer
-throws sparks where it hits a surface, and a dash leaves a trail of leaf flecks. Thorns hurt
-Pablo; the third hit kills him and he starts again. There are no enemies yet.
+the hammer. In the air the swing is a spin: Pablo curls into a ball around the hammer, and
+anything the ball touches, ground, walls or thorns, throws him back up and keeps him spinning,
+so he can bounce from one to the next. Holding the swing on the ground charges a whirl: light
+gathers into Pablo, he glows faintly while he keeps holding, and letting go swings the hammer
+around him. The hammer throws sparks where it hits a surface, and a dash leaves a trail of leaf
+flecks. Thorns hurt Pablo; the third hit kills him and he starts again. There are no enemies yet.
 
 | Key                  | Does                                                    |
 |----------------------|---------------------------------------------------------|
 | Arrows or A/D        | walk                                                    |
 | Z or Space           | jump; hold for a higher jump                            |
-| X                    | swing the hammer                                        |
+| X                    | swing the hammer; in the air, spin and bounce           |
+| X held, then let go  | on the ground: charge for half a second, then whirl     |
 | C                    | dash; once per jump in the air                          |
 | Escape               | pause; in the menu, go back                             |
 | F11                  | switch between fullscreen and a window                  |
@@ -167,6 +171,8 @@ does not need Python.
 | `dash`, `attack`          | dash and hammer swing from the ground                          |
 | `dash_shoulder`, `attack_shoulder` | the same with the hammer on the shoulder              |
 | `air_ready`               | falling after a dash or swing: the hammer goes to the shoulder |
+| `spin_start`, `spin`, `spin_end` | swing in the air: winding up, the ball (looped), unrolling |
+| `whirl`                   | the charged attack: the hammer swings around him (looped)      |
 | `hurt`, `death`           | touching thorns                                                |
 
 ### Platforms
@@ -225,13 +231,23 @@ python3 tools/pack_sprites.py
 
 The script replaces the frames of the animations it draws, so leave out the ones edited by hand.
 
+The spin in the air and the whirl are not drawn by it: `tools/art/cut_spin.py` cuts their
+frames out of the drawings in `tools/art/pablo_spin_sheet.jpg` and
+`tools/art/pablo_whirl_sheet.jpg`, takes out the grey background, scales them to Pablo's size
+and places them on his canvas. It needs NumPy, SciPy and Pillow:
+
+```sh
+python3 tools/art/cut_spin.py
+python3 tools/pack_sprites.py
+```
+
 ## Code
 
 ```text
 game/src/assets.cppm    embedded files, the live assets/ folder in debug builds, AssetVersion
 game/src/sprites.cppm   sprite sheets, Animator, sprites that follow physics bodies smoothly
-game/src/player.cppm    Pablo: input, movement, dash, hammer swing, choosing animations
-game/src/effects.cppm   hammer sparks and other one-time animations, the dash trail
+game/src/player.cppm    Pablo: input, movement, dash, hammer swing, spin and whirl, animations
+game/src/effects.cppm   hammer sparks and other one-time animations, dash and charge particles
 game/src/level.cppm     the room from a level file, background, spores, camera
 game/src/screen.cppm    how the 1280×720 view fits the window, snapping to screen pixels
 game/src/settings.cppm  fullscreen and volume, kept in the user's configuration folder

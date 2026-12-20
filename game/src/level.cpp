@@ -301,6 +301,26 @@ void touch_thorns(World& world)
         return;
     }
     const Vec2 center = world.get<Transform>(level->player).position;
+    // His spin reaches past his body all around, so it touches the thorns before he can, and
+    // they throw him up instead of hurting him
+    if (is_spinning(world.get<Player>(level->player)))
+    {
+        for (const Block& thorns : level->data.thorns)
+        {
+            const Vec2 nearest{std::clamp(center.x, thorns.x, thorns.x + thorns.width),
+                               std::clamp(center.y, thorns.y, thorns.y + thorns.height)};
+            const Vec2 away = center - nearest;
+            const float distance = away.length();
+            if (distance <= spin_radius)
+            {
+                // Inside them there is no nearest side; they are on the ground, so up
+                const Vec2 normal = distance > 0.0f ? away / distance : Vec2{0.0f, -1.0f};
+                bounce_off(world, level->player, {}, nearest, normal);
+                return;
+            }
+        }
+        return;
+    }
     for (const Block& thorns : level->data.thorns)
     {
         const Vec2 middle = center_of(thorns);

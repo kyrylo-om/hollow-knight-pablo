@@ -150,6 +150,7 @@ int main()
     app.add_system(Stage::Update, "spawn_hammer_effects",
                    while_playing(game::spawn_hammer_effects));
     app.add_system(Stage::Update, "trail_dashes", while_playing(game::trail_dashes));
+    app.add_system(Stage::Update, "gather_charges", while_playing(game::gather_charges));
     app.add_system(Stage::Update, "drift_wisps", game::drift_wisps);
 
     app.add_system(Stage::PostUpdate, "animate_sprites", unless_paused(game::animate_sprites));
