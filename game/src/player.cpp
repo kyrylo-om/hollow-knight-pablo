@@ -155,7 +155,7 @@ bool is_on_ground(const World& world, Vec2 position)
     for (const float x : {position.x - side, position.x + side})
     {
         const auto hit = ember::physics::raycast(world, {x, feet - probe_start},
-                                                 {x, feet + ground_probe});
+                                                 {x, feet + ground_probe}, ~enemy_layer);
         if (hit && hit->normal.y < -0.5f)
         {
             return true;
@@ -786,6 +786,20 @@ void strike_with_hammer(World& world)
                 HammerStruck{.target = hit->entity, .point = hit->point, .normal = hit->normal});
         }
     }
+}
+
+bool reaches(const StrikeReach& reach, const ember::Rect& rect)
+{
+    const Vec2 center = rect.position + rect.size * 0.5f;
+    const Vec2 along = reach.to - reach.from;
+    const float length = ember::dot(along, along);
+    const float part =
+        length > 0.0f ? std::clamp(ember::dot(center - reach.from, along) / length, 0.0f, 1.0f)
+                      : 0.0f;
+    const Vec2 point = reach.from + along * part;
+    const Vec2 nearest{std::clamp(point.x, rect.position.x, rect.position.x + rect.size.x),
+                       std::clamp(point.y, rect.position.y, rect.position.y + rect.size.y)};
+    return (nearest - point).length() <= reach.radius;
 }
 
 std::optional<StrikeReach> hammer_reach(const World& world, Entity entity)

@@ -106,22 +106,6 @@ const Pieces& pieces_of(std::string_view plant)
     return known != pieces_of_plants.end() ? *known : other_pieces;
 }
 
-// Whether the rectangle is within the reach of the blow, measured from the point of the
-// shaft that is closest to its center.
-bool touches(const StrikeReach& reach, const Rect& rect)
-{
-    const Vec2 along = reach.to - reach.from;
-    const float length = ember::dot(along, along);
-    const float part =
-        length > 0.0f
-            ? std::clamp(ember::dot(center_of(rect) - reach.from, along) / length, 0.0f, 1.0f)
-            : 0.0f;
-    const Vec2 point = reach.from + along * part;
-    const Vec2 nearest{std::clamp(point.x, rect.position.x, rect.position.x + rect.size.x),
-                       std::clamp(point.y, rect.position.y, rect.position.y + rect.size.y)};
-    return (nearest - point).length() <= reach.radius;
-}
-
 // Where a line enters the rectangle, or its start if that is inside, or nothing.
 std::optional<Vec2> entry_point(const Rect& rect, Vec2 from, Vec2 to)
 {
@@ -336,7 +320,7 @@ void cut_plants(World& world, const StrikeReach& reach, float origin_x, Cut cut)
          world.view<const Plant, const Animator, const Transform, const ember::ecs::Sprite>())
     {
         const bool can_break = cut == Cut::All || pieces_of(animator.animation).stalks == 0;
-        if (!plant.is_cut && can_break && touches(reach, covered_by(transform, sprite)))
+        if (!plant.is_cut && can_break && reaches(reach, covered_by(transform, sprite)))
         {
             hit.emplace_back(entity, away_from(origin_x, transform.position.x));
         }
@@ -354,7 +338,7 @@ void strike_plants(World& world, const StrikeReach& reach, float origin_x)
     // The pieces first, so that those of the plants broken now keep their own flight
     for (auto [entity, debris, transform] : world.view<Debris, const Transform>())
     {
-        if (debris.is_resting && touches(reach, {.position = transform.position, .size = {}}))
+        if (debris.is_resting && reaches(reach, {.position = transform.position, .size = {}}))
         {
             std::minstd_rand& random = debris_random(world);
             debris.is_resting = false;

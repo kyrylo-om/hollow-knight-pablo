@@ -186,6 +186,9 @@ struct Player
 
 /// Size of Pablo's collider. The body's position is its center; his feet are at the bottom.
 inline constexpr ember::Vec2 player_size{30.0f, 92.0f};
+/// Collision layer of enemies and what they throw. Nothing collides with it, but shots and the
+/// hammer hit it.
+inline constexpr std::uint32_t enemy_layer = 2;
 /// While he spins, everything within this distance of the center of his collider is hit: the
 /// ball of the "spin" frames, which reaches a little below his feet.
 inline constexpr float spin_radius = 58.0f;
@@ -237,6 +240,9 @@ struct StrikeReach
     ember::Vec2 to{};
     float radius = 0.0f;
 };
+/// Whether a blow hits a rectangle in world units. The distance is measured from the point of its
+/// line that is closest to the center of the rectangle.
+bool reaches(const StrikeReach& reach, const ember::Rect& rect);
 /// Where the hammer of Pablo hits now, during a swing, a spin or a whirl, or nothing. Surfaces
 /// are found by `strike_with_hammer`; this is for things without a collider.
 std::optional<StrikeReach> hammer_reach(const ember::ecs::World& world,
