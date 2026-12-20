@@ -30,6 +30,7 @@ target_sources(game
     PRIVATE
         src/main.cpp
         src/assets.cpp
+        src/effects.cpp
         src/level.cpp
         src/player.cpp
         src/sprites.cpp
@@ -37,6 +38,7 @@ target_sources(game
     PRIVATE
         FILE_SET CXX_MODULES FILES
             src/assets.cppm
+            src/effects.cppm
             src/level.cppm
             src/player.cppm
             src/sprites.cppm

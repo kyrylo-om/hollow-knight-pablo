@@ -4,8 +4,9 @@ A 2D action platformer about Pablo, a masked wanderer in a leaf cloak who carrie
 hammer, built on [Ember](https://github.com/kyrylo-om/ember-engine). CMake downloads Ember
 with FetchContent and follows its `main` branch, so every configure picks up the newest engine.
 
-So far: one test room, walking, jumping, dashing and swinging the hammer. There are no enemies
-yet, so the hammer hits nothing.
+So far: one test room, walking, jumping, dashing and swinging the hammer. The hammer
+throws sparks where it hits a surface. Thorns hurt Pablo; the third hit kills him and he starts
+again. There are no enemies yet.
 
 | Key                  | Does                                                    |
 |----------------------|---------------------------------------------------------|
@@ -145,8 +146,10 @@ does not need Python.
 | `jump_start`              | jumping while the hammer is on the ground                      |
 | `jump`                    | in the air; the frame follows the vertical speed, not the time |
 | `fall`, `land`            | falling fast, landing                                          |
-| `dash`, `attack`          | dash and hammer swing                                          |
-| `hurt`, `death`           | not yet; the frames are ready                                  |
+| `dash`, `attack`          | dash and hammer swing from the ground                          |
+| `dash_shoulder`, `attack_shoulder` | the same with the hammer on the shoulder              |
+| `air_ready`               | falling after a dash or swing: the hammer goes to the shoulder |
+| `hurt`, `death`           | touching thorns                                                |
 
 `tools/art/generate_pablo.py` draws an older placeholder Pablo into the same folders. Do not
 run it: it overwrites the current frames.
@@ -157,6 +160,7 @@ run it: it overwrites the current frames.
 game/src/assets.cppm    embedded files, the live assets/ folder in debug builds, AssetVersion
 game/src/sprites.cppm   sprite sheets, Animator, sprites that follow physics bodies smoothly
 game/src/player.cppm    Pablo: input, movement, dash, hammer swing, choosing animations
+game/src/effects.cppm   animations that play once in the world, such as hammer sparks
 game/src/level.cppm     the room from a level file, background, spores, camera
 game/src/main.cpp       plugins and the order of the systems
 ```
