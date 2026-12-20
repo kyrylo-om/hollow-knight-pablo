@@ -1,9 +1,11 @@
 // The title screen, the pause menu and the pages they open: settings and controls.
 //
-// The game starts on the title screen, with the room dimmed behind it. Escape pauses the game
-// and opens the same menu over it. While the menu is open the world stands still: the systems
-// of the game are wrapped with `while_playing` or `unless_paused`, and `hold_bodies_still`
-// keeps the physics bodies where they are. Only the spores keep drifting.
+// The game opens from black on the title screen, which hides the room behind its own scene
+// (game.title). Starting the game, going back to the title and quitting fade through black.
+// Escape pauses the game and opens the same menu over the dimmed room. While the menu is open
+// the world stands still: the systems of the game are wrapped with `while_playing` or
+// `unless_paused`, and `hold_bodies_still` keeps the physics bodies where they are. Only the
+// spores keep drifting.
 //
 // The menu works with the keyboard (arrows or W/S to choose, Enter, Space or Z to confirm,
 // left and right to change a value, Escape or Backspace to go back) and with the mouse.
@@ -40,6 +42,19 @@ enum class MenuPage
     Controls,
 };
 
+/// What happens once the screen has faded to black.
+enum class FadeTarget
+{
+    /// Nothing; the screen is fading in or clear.
+    None,
+    /// The game starts or goes on.
+    Game,
+    /// The title screen opens.
+    Title,
+    /// The game closes.
+    Exit,
+};
+
 /// A physics body's velocity from the moment the world stopped, given back when it goes on.
 struct HeldBody
 {
@@ -57,7 +72,11 @@ struct Menu
     /// Whether the game was started, so the title screen offers to continue it.
     bool has_started = false;
     /// How dark the layer over the world is, from 0 to 1; follows the state smoothly.
-    float veil = 1.0f;
+    float veil = 0.0f;
+    /// How black the screen is, from 0 to 1: it fades to black while `fading_to` is set and
+    /// back in afterwards.
+    float blackout = 1.0f;
+    FadeTarget fading_to = FadeTarget::None;
     /// Seconds since the page was opened, for its fade-in.
     float page_time = 0.0f;
     /// Moves from the chosen item's old place to its new one, in items.

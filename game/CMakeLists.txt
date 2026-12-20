@@ -34,12 +34,14 @@ target_sources(game
         src/effects.cpp
         src/level.cpp
         src/menu.cpp
+        src/orbs.cpp
         src/plants.cpp
         src/player.cpp
         src/screen.cpp
         src/settings.cpp
         src/sprites.cpp
         src/transition.cpp
+        src/title.cpp
         "${embedded_source}"
     PRIVATE
         FILE_SET CXX_MODULES FILES
@@ -48,12 +50,14 @@ target_sources(game
             src/effects.cppm
             src/level.cppm
             src/menu.cppm
+            src/orbs.cppm
             src/plants.cppm
             src/player.cppm
             src/screen.cppm
             src/settings.cppm
             src/sprites.cppm
             src/transition.cppm
+            src/title.cppm
 )
 
 target_link_libraries(game PRIVATE

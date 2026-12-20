@@ -1,6 +1,6 @@
 // Pablo, the character the player controls: walking, jumping, dashing, swinging
-// his hammer, spinning with it in the air, charging a whirl of it on the ground, getting hurt
-// and dying.
+// his hammer, spinning with it in the air, charging a whirl of it on the ground, shooting his
+// gun, getting hurt and dying.
 //
 // The keys are read once per frame into `Player`; the movement runs in the fixed physics
 // step, so it behaves the same at any frame rate. Physics only resolves collisions: Pablo's
@@ -67,6 +67,13 @@ struct MovementTuning
     float whirl_time = 0.8f;
     /// Factor of the walking speed during a whirl.
     float whirl_move_factor = 0.5f;
+    /// How long taking the gun off his back and putting it back take; the same as the
+    /// "gun_draw" and "gun_away" animations.
+    float gun_draw_time = 0.25f;
+    float gun_away_time = 0.2f;
+    /// Least time between two shots: every press of the attack key is a shot, up to this
+    /// rate.
+    float shot_cooldown = 0.07f;
     /// Hits he survives, plus one.
     int max_health = 3;
     /// How long a hit takes the control away, and the speed at which it throws him back and up.
@@ -91,6 +98,18 @@ struct HammerStruck
     ember::Vec2 normal{};
 };
 
+/// Published when Pablo fires his gun, once per shot.
+struct GunFired
+{
+    /// A point inside his body at the height of the barrel: what stands between it and
+    /// `muzzle` is hit by the shot at once.
+    ember::Vec2 from{};
+    /// Where the shot leaves the barrel, in world units.
+    ember::Vec2 muzzle{};
+    /// Unit vector of the direction it flies in.
+    ember::Vec2 direction{};
+};
+
 /// The character the player controls. On the physics body; the picture is a separate
 /// entity, `sprite`.
 struct Player
@@ -111,9 +130,10 @@ struct Player
     bool is_jumping = false;
     /// Set when he lands, cleared when the animation has reacted to it.
     bool has_landed = false;
-    /// Seconds a dash press and a swing press are still remembered.
+    /// Seconds a dash press, a swing or shot press and a gun press are still remembered.
     float dash_buffer = 0.0f;
     float attack_buffer = 0.0f;
+    float gun_buffer = 0.0f;
     /// Seconds left of the dash, the swing, the spin and the whirl in progress; 0 when there is
     /// none.
     float dash_left = 0.0f;
@@ -126,6 +146,14 @@ struct Player
     bool is_charged = false;
     /// Seconds until a spin can bounce off something again.
     float bounce_wait = 0.0f;
+    /// The gun is in his hands, from when he starts to take it out until he starts to put it
+    /// away. Meanwhile he stands still and the attack key fires it.
+    bool is_gun_out = false;
+    /// Seconds left of taking the gun out and of putting it away; 0 when he does neither.
+    float gun_draw_left = 0.0f;
+    float gun_away_left = 0.0f;
+    /// Seconds until the next shot can be fired.
+    float shot_wait = 0.0f;
     /// Seconds until the next dash can start.
     float dash_wait = 0.0f;
     /// One dash per jump: cleared by a dash, set again on the ground.
@@ -136,6 +164,11 @@ struct Player
     bool has_started_attack = false;
     bool has_started_spin = false;
     bool has_started_whirl = false;
+    /// Set when he starts to take the gun out, to put it away and when he fires, cleared when
+    /// the animation has started.
+    bool has_drawn_gun = false;
+    bool has_stowed_gun = false;
+    bool has_fired = false;
     /// Whether the swing in progress has hit a surface.
     bool has_struck = false;
     /// Hits left; 0 when he is dead.
@@ -160,6 +193,9 @@ inline constexpr float spin_radius = 58.0f;
 /// Whether he spins, the swing in the air, which bounces him off what it hits.
 bool is_spinning(const Player& player);
 
+/// Whether he holds the gun: takes it out, aims, fires or puts it away. He stands still then.
+bool is_holding_gun(const Player& player);
+
 /// Creates Pablo standing at `feet`. Returns the physics body, which has the `Player`.
 ember::ecs::Entity spawn_player(ember::ecs::World& world, ember::Vec2 feet);
 
@@ -174,7 +210,8 @@ void bind_player_keys(ember::platform::Input& input);
 void load_movement_tuning(ember::ecs::World& world);
 /// Reads the keys into `Player`. `Stage::PreUpdate`.
 void read_player_input(ember::ecs::World& world);
-/// Walks, jumps, falls, dashes and swings the hammer.
+/// Walks, jumps, falls, dashes, swings the hammer, takes the gun out and puts it away, and
+/// fires it, publishing `GunFired`.
 /// `Stage::FixedUpdate`, before the physics plugin.
 void move_player(ember::ecs::World& world);
 /// Takes one health from Pablo and throws him away from `source`, a point in world units.

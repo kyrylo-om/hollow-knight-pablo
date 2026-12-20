@@ -21,11 +21,13 @@ import game.assets;
 import game.effects;
 import game.level;
 import game.menu;
+import game.orbs;
 import game.plants;
 import game.player;
 import game.screen;
 import game.settings;
 import game.sprites;
+import game.title;
 import game.transition;
 import std;
 
@@ -159,6 +161,8 @@ int main()
     app.add_system(Stage::Update, "trail_dashes", while_playing(game::trail_dashes));
     app.add_system(Stage::Update, "gather_charges", while_playing(game::gather_charges));
     app.add_system(Stage::Update, "move_debris", while_playing(game::move_debris));
+    app.add_system(Stage::Update, "fire_orbs", while_playing(game::fire_orbs));
+    app.add_system(Stage::Update, "fly_orbs", while_playing(game::fly_orbs));
     app.add_system(Stage::Update, "drift_wisps", game::drift_wisps);
 
     app.add_system(Stage::PostUpdate, "animate_sprites", unless_paused(game::animate_sprites));
@@ -166,6 +170,7 @@ int main()
     app.add_system(Stage::PostUpdate, "place_effects", unless_paused(game::place_effects));
     app.add_system(Stage::PostUpdate, "follow_player", game::follow_player);
     app.add_system(Stage::PostUpdate, "draw_level", game::draw_level);
+    app.add_system(Stage::PostUpdate, "draw_orbs", game::draw_orbs);
 #if GAME_DEBUG
     app.add_system(Stage::PostUpdate, "show_player_stats", show_player_stats);
 #endif
@@ -173,10 +178,12 @@ int main()
     // The particle plugin simulates in Stage::Update after the game's systems, so the dash
     // trail's emitter is already in place. Stage::Render draws in the order the systems are
     // added: the world, the particles of the spores and dashes, the stalks between two rooms,
-    // the menu and, in debug builds, the debug overlay on top.
+    // the title scene over them while the title screen is shown, the menu and, in debug
+    // builds, the debug overlay on top.
     app.add_plugin(ember::render::RenderPlugin{});
     app.add_plugin(ember::particles::ParticlePlugin{});
     app.add_system(Stage::Render, "draw_transition", game::draw_transition);
+    app.add_system(Stage::Render, "draw_title_scene", game::draw_title_scene);
     app.add_system(Stage::Render, "draw_menu", game::draw_menu);
 #if GAME_DEBUG
     app.add_plugin(ember::debug::DebugPlugin{});

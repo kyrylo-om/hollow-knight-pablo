@@ -20,6 +20,10 @@
         "spin": {"fps": 28, "loop": true},
         "spin_end": {"fps": 30, "loop": false},
         "whirl": {"fps": 25, "loop": true},
+        "gun_draw": {"fps": 24, "loop": false, "pivot": [200, 250]},
+        "gun_idle": {"fps": 1, "loop": true, "pivot": [200, 250]},
+        "gun_fire": {"fps": 28, "loop": false, "pivot": [200, 250]},
+        "gun_away": {"fps": 30, "loop": false, "pivot": [200, 250]},
         "hurt": {"fps": 30, "loop": false},
         "death": {"fps": 22, "loop": false}
     }

@@ -1,0 +1,8 @@
+{
+    "pivot": [51, 76],
+    "animations": {
+        "spin": {"fps": 14, "loop": true},
+        "thorny": {"fps": 14, "loop": true},
+        "burst": {"fps": 16, "loop": false}
+    }
+}
