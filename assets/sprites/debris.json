@@ -1,0 +1,133 @@
+{
+ "texture": "sprites/debris.png",
+ "frames": [
+  {
+   "x": 83,
+   "y": 30,
+   "width": 43,
+   "height": 24,
+   "pivot_x": 21,
+   "pivot_y": 11
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "width": 61,
+   "height": 26,
+   "pivot_x": 30,
+   "pivot_y": 12
+  },
+  {
+   "x": 2,
+   "y": 30,
+   "width": 79,
+   "height": 25,
+   "pivot_x": 39,
+   "pivot_y": 12
+  },
+  {
+   "x": 29,
+   "y": 57,
+   "width": 32,
+   "height": 13,
+   "pivot_x": 16,
+   "pivot_y": 5
+  },
+  {
+   "x": 63,
+   "y": 57,
+   "width": 24,
+   "height": 10,
+   "pivot_x": 12,
+   "pivot_y": 6
+  },
+  {
+   "x": 89,
+   "y": 57,
+   "width": 22,
+   "height": 8,
+   "pivot_x": 11,
+   "pivot_y": 3
+  },
+  {
+   "x": 2,
+   "y": 57,
+   "width": 25,
+   "height": 23,
+   "pivot_x": 12,
+   "pivot_y": 12
+  }
+ ],
+ "animations": [
+  {
+   "name": "stalk_a",
+   "frames": [
+    0
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "stalk_b",
+   "frames": [
+    1
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "stalk_c",
+   "frames": [
+    2
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "leaf_a",
+   "frames": [
+    3
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "leaf_b",
+   "frames": [
+    4
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "blade",
+   "frames": [
+    5
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  },
+  {
+   "name": "bud",
+   "frames": [
+    6
+   ],
+   "durations": [
+    1.0
+   ],
+   "is_looping": false
+  }
+ ]
+}

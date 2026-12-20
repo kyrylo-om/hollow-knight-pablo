@@ -47,6 +47,15 @@
         "stone_pillar": {"fps": 1, "loop": false, "pivot": [60, 314]},
         "vine_a": {"fps": 1, "loop": false, "pivot": [22, 3]},
         "vine_b": {"fps": 1, "loop": false, "pivot": [17, 3]},
-        "vine_c": {"fps": 1, "loop": false, "pivot": [18, 3]}
+        "vine_c": {"fps": 1, "loop": false, "pivot": [18, 3]},
+        "bamboo_clump_cut": {"fps": 1, "loop": false, "pivot": [111, 267]},
+        "bamboo_young_cut": {"fps": 1, "loop": false, "pivot": [61, 146]},
+        "bamboo_thin_cut": {"fps": 1, "loop": false, "pivot": [33, 183]},
+        "bamboo_small_cut": {"fps": 1, "loop": false, "pivot": [36, 89]},
+        "grass_cut": {"fps": 1, "loop": false, "pivot": [36, 27]},
+        "grass_tall_cut": {"fps": 1, "loop": false, "pivot": [55, 43]},
+        "sprout_cut": {"fps": 1, "loop": false, "pivot": [16, 40]},
+        "leaves_pair_cut": {"fps": 1, "loop": false, "pivot": [22, 45]},
+        "glow_sprouts_cut": {"fps": 1, "loop": false, "pivot": [30, 67]}
     }
 }

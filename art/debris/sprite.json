@@ -1,0 +1,12 @@
+{
+    "pivot": [0, 0],
+    "animations": {
+        "stalk_a": {"fps": 1, "loop": false, "pivot": [27, 15]},
+        "stalk_b": {"fps": 1, "loop": false, "pivot": [36, 16]},
+        "stalk_c": {"fps": 1, "loop": false, "pivot": [45, 16]},
+        "leaf_a": {"fps": 1, "loop": false, "pivot": [19, 11]},
+        "leaf_b": {"fps": 1, "loop": false, "pivot": [15, 10]},
+        "blade": {"fps": 1, "loop": false, "pivot": [14, 8]},
+        "bud": {"fps": 1, "loop": false, "pivot": [12, 12]}
+    }
+}
