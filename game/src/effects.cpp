@@ -103,6 +103,7 @@ constexpr ember::ecs::Emitter glow_emitter{.emission_rate = 20.0f,
                                            .start_size = 3.0f,
                                            .end_size = 1.0f};
 constexpr float glow_width = 12.0f;
+constexpr std::uint32_t heal_flare_count = 18;
 
 // Gives every `Player` an entity with the emitter and a `Follower` that names him, made the
 // first time he is seen, because he appears after the level is built. Removes those whose
@@ -212,7 +213,9 @@ void gather_charges(World& world)
          world.view<ChargeGather, ember::ecs::Emitter, Transform>())
     {
         const Player& player = world.get<Player>(gather.player);
-        emitter.is_emitting = player.charge >= gather_delay && !player.is_charged;
+        // Healing gathers the soul into him the same way
+        emitter.is_emitting =
+            (player.charge >= gather_delay && !player.is_charged) || player.focus >= gather_delay;
         std::uniform_real_distribution<float> angle{0.0f, 2.0f * std::numbers::pi_v<float>};
         std::uniform_real_distribution<float> distance{gather_near, gather_far};
         const float from = angle(gather.random);
@@ -228,9 +231,12 @@ void gather_charges(World& world)
     for (auto [entity, glow, emitter, transform] :
          world.view<ChargeGlow, ember::ecs::Emitter, Transform>())
     {
-        const Player& player = world.get<Player>(glow.player);
+        Player& player = world.get<Player>(glow.player);
         // The charge is lost when the key is let go, so charged means he still holds it
         emitter.is_emitting = player.is_charged;
+        // A health that comes back flares up from his body
+        emitter.burst_count = player.has_healed ? heal_flare_count : 0;
+        player.has_healed = false;
         std::uniform_real_distribution<float> across{-glow_width, glow_width};
         std::uniform_real_distribution<float> height{trail_top, trail_bottom};
         transform.position =
