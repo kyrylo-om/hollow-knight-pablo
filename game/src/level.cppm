@@ -1,9 +1,9 @@
 // The room Pablo is in, and the camera that follows him.
 //
-// A level is a JSON file in assets/levels/: the solid blocks, the decorations over them, where
-// Pablo starts and the area the camera may show. Debug builds build the room again whenever the
-// file changes, so a room can be laid out while the game runs. Blocks without a picture are
-// drawn as plain shapes.
+// A level is a JSON file in assets/levels/: the background, the solid blocks, the decorations
+// over them, where Pablo starts and the area the camera may show. Debug builds build the room
+// again whenever the file changes, so a room can be laid out while the game runs. Blocks
+// without a picture are drawn as plain shapes.
 export module game.level;
 
 import ember.ecs;
@@ -48,6 +48,17 @@ struct Decoration
     bool is_flipped = false;
 };
 
+/// One picture of the background or foreground that moves slower or faster than the room.
+struct BackgroundLayer
+{
+    /// File name in assets/backgrounds/ without the extension.
+    std::string name;
+    /// `ember::ecs::Parallax::depth`: 0 stays still on the screen, values below 1 are behind
+    /// the room, larger ones in front of Pablo. The picture is centered on the bounds of the
+    /// level, so it has to be as large as the view plus `depth` times the way the camera can go.
+    float depth = 0.5f;
+};
+
 /// Contents of a level file.
 struct LevelFile
 {
@@ -56,6 +67,8 @@ struct LevelFile
     float spawn_y = 0.0f;
     /// The part of the world the camera may show.
     Block bounds{};
+    /// Pictures behind and in front of the room. Later ones cover earlier ones.
+    std::vector<BackgroundLayer> backgrounds;
     /// Ground, walls and platforms.
     std::vector<Block> solids;
     /// Pictures over the solids. At the same depth, later ones cover earlier ones.
@@ -91,7 +104,8 @@ void touch_thorns(ember::ecs::World& world);
 void drift_wisps(ember::ecs::World& world);
 /// Moves the camera after Pablo. `Stage::PostUpdate`, after the sprites are placed.
 void follow_player(ember::ecs::World& world);
-/// Queues the shapes of the level and its background. `Stage::PostUpdate`, after the camera.
+/// Queues the shapes of the level: thorns and solids without a picture.
+/// `Stage::PostUpdate`, after the camera.
 void draw_level(ember::ecs::World& world);
 
 } // namespace game

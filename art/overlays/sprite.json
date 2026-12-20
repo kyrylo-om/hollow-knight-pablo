@@ -1,11 +1,11 @@
 {
     "pivot": [0, 0],
     "animations": {
-        "moss_long": {"fps": 1, "loop": false, "pivot": [156, 30]},
-        "moss_medium": {"fps": 1, "loop": false, "pivot": [90, 22]},
-        "moss_small": {"fps": 1, "loop": false, "pivot": [47, 14]},
-        "moss_corner_left": {"fps": 1, "loop": false, "pivot": [71, 11]},
-        "moss_corner_right": {"fps": 1, "loop": false, "pivot": [68, 11]},
+        "moss_long": {"fps": 1, "loop": false, "pivot": [170, 30]},
+        "moss_medium": {"fps": 1, "loop": false, "pivot": [105, 30]},
+        "moss_small": {"fps": 1, "loop": false, "pivot": [60, 30]},
+        "moss_corner_left": {"fps": 1, "loop": false, "pivot": [85, 30]},
+        "moss_corner_right": {"fps": 1, "loop": false, "pivot": [85, 30]},
         "roots": {"fps": 1, "loop": false, "pivot": [59, 4]},
         "roots_mossy": {"fps": 1, "loop": false, "pivot": [54, 3]},
         "leaves_long": {"fps": 1, "loop": false, "pivot": [144, 6]},
