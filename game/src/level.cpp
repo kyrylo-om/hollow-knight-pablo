@@ -22,6 +22,7 @@ using ember::Vec2;
 using ember::ecs::Entity;
 using ember::ecs::Transform;
 using ember::ecs::World;
+using ember::render::LineShape;
 using ember::render::RectShape;
 using ember::render::ShapeQueue;
 
@@ -31,6 +32,9 @@ constexpr Color moss{78, 112, 60, 255};
 constexpr Color far_pillar{36, 64, 54, 255};
 constexpr Color near_pillar{24, 43, 36, 255};
 constexpr float moss_thickness = 5.0f;
+constexpr Color thorn{176, 84, 98, 255};
+/// Width of one thorn at its base.
+constexpr float thorn_width = 16.0f;
 
 constexpr int level_layer = ember::render::layer::world - 10;
 
@@ -208,6 +212,26 @@ void build_level(World& world)
     ember::core::log_info("built {}: {} solids", level.file, level.data.solids.size());
 }
 
+void touch_thorns(World& world)
+{
+    const Level* level = world.try_resource<Level>();
+    if (level == nullptr || !world.is_alive(level->player))
+    {
+        return;
+    }
+    const Vec2 center = world.get<Transform>(level->player).position;
+    for (const Block& thorns : level->data.thorns)
+    {
+        const Vec2 middle = center_of(thorns);
+        if (std::abs(center.x - middle.x) < (player_size.x + thorns.width) / 2.0f &&
+            std::abs(center.y - middle.y) < (player_size.y + thorns.height) / 2.0f)
+        {
+            hurt_player(world, level->player, middle);
+            return;
+        }
+    }
+}
+
 void drift_wisps(World& world)
 {
     const auto time = static_cast<float>(world.resource<ember::core::Time>().elapsed.count());
@@ -278,6 +302,28 @@ void draw_level(World& world)
         shapes.add({.geometry = RectShape{.rect = {{x, top}, {pillar.width, bounds.height + 800.0f}}},
                     .color = pillar.depth < 0.5f ? far_pillar : near_pillar,
                     .layer = ember::render::layer::background + static_cast<int>(pillar.depth * 10.0f)});
+    }
+
+    for (const Block& block : level->data.thorns)
+    {
+        const int count = std::max(1, static_cast<int>(block.width / thorn_width));
+        const float width = block.width / static_cast<float>(count);
+        const float bottom = block.y + block.height;
+        for (int i = 0; i < count; ++i)
+        {
+            const float left = block.x + width * static_cast<float>(i);
+            // Every other thorn is lower, and they lean to both sides
+            const bool is_low = i % 2 == 1;
+            const Vec2 tip{left + width * (is_low ? 0.75f : 0.35f),
+                           block.y + (is_low ? block.height * 0.3f : 0.0f)};
+            for (const float base : {0.2f, 0.5f, 0.8f})
+            {
+                shapes.add({.geometry = LineShape{.from = {left + width * base, bottom},
+                                                  .to = tip, .thickness = 3.0f},
+                            .color = thorn,
+                            .layer = level_layer});
+            }
+        }
     }
 
     for (const Block& block : level->data.solids)

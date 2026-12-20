@@ -30,6 +30,8 @@ struct LevelFile
     Block bounds{};
     /// Ground, walls and platforms.
     std::vector<Block> solids;
+    /// Areas full of thorns, which hurt Pablo when he touches them.
+    std::vector<Block> thorns;
     /// Drifting glowing spores, for atmosphere.
     int wisp_count = 14;
 };
@@ -53,6 +55,8 @@ void create_camera(ember::ecs::World& world);
 /// Builds the level again whenever the asset files change, and creates Pablo the first time.
 /// `Stage::PreUpdate`.
 void build_level(ember::ecs::World& world);
+/// Hurts Pablo when he touches thorns. `Stage::FixedUpdate`, after physics.
+void touch_thorns(ember::ecs::World& world);
 /// Moves the spore wisps. `Stage::Update`.
 void drift_wisps(ember::ecs::World& world);
 /// Moves the camera after Pablo. `Stage::PostUpdate`, after the sprites are placed.

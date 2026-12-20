@@ -14,5 +14,8 @@
         {"x": 1960, "y": 840, "width": 260, "height": 120},
         {"x": 2220, "y": 720, "width": 276, "height": 240}
     ],
+    "thorns": [
+        {"x": 1560, "y": 934, "width": 160, "height": 26}
+    ],
     "wisp_count": 14
 }
