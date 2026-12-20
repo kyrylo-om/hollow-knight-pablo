@@ -36,6 +36,8 @@ constexpr Vec2 first_mask{144.0f, 70.0f};
 constexpr float mask_spacing = 52.0f;
 // Seconds a mask given back swells
 constexpr float refill_time = 0.3f;
+// How quickly the soul in the vessel rises and sinks, in parts of the vessel per second
+constexpr float soul_speed = 1.5f;
 constexpr Vec2 shadow_offset{0.0f, 3.0f};
 
 // The bar of the boss, in units of the menu page, centered at the bottom of the window
@@ -73,6 +75,8 @@ struct HudState
 {
     std::vector<MaskChange> masks;
     int health = -1;
+    // Part of the vessel that the soul fills, which rises and sinks smoothly to the soul he has
+    float soul_part = 0.0f;
     float bar_alpha = 0.0f;
     // Parts of the boss' health shown by the fill and by the trail behind it
     float boss_part = 1.0f;
@@ -109,6 +113,10 @@ void track_masks(World& world, HudState& hud, float dt)
     {
         mask.since += dt;
     }
+    const MovementTuning& t = movement_tuning(world);
+    const float soul = t.soul_max > 0.0f ? std::clamp(player->soul / t.soul_max, 0.0f, 1.0f) : 0.0f;
+    const float step = soul_speed * dt;
+    hud.soul_part = std::clamp(soul, hud.soul_part - step, hud.soul_part + step);
     const int health = std::clamp(player->health, 0, max);
     if (hud.health >= 0 && health != hud.health)
     {
@@ -198,21 +206,22 @@ const AtlasFrame* frame_at(const SpriteAtlas& atlas, std::string_view name, floa
     return nullptr;
 }
 
-// Draws a frame with its pivot on a point of the screen
+// Draws a frame with its pivot on a point of the screen; with `part` below 1, only that part
+// of it from the bottom up
 void draw_art(Graphics& graphics, const SpriteAtlas& atlas, const AtlasFrame* frame, Vec2 pivot,
-              float scale)
+              float scale, float part = 1.0f)
 {
-    if (frame == nullptr)
+    if (frame == nullptr || part <= 0.0f)
     {
         return;
     }
-    const Vec2 center =
-        pivot +
-        Vec2{frame->width / 2.0f - frame->pivot_x, frame->height / 2.0f - frame->pivot_y} * scale;
-    graphics.draw_texture(atlas.texture, {.source = {.position = {frame->x, frame->y},
-                                                     .size = {frame->width, frame->height}},
-                                          .position = center,
-                                          .scale = {scale, scale}});
+    const float cut = frame->height * (1.0f - part);
+    const Vec2 size{frame->width, frame->height - cut};
+    const Vec2 corner = pivot + Vec2{-frame->pivot_x, cut - frame->pivot_y} * scale;
+    graphics.draw_texture(atlas.texture,
+                          {.source = {.position = {frame->x, frame->y + cut}, .size = size},
+                           .position = corner + size * (scale / 2.0f),
+                           .scale = {scale, scale}});
 }
 
 void draw_masks(World& world, const HudState& hud, float unit)
@@ -226,6 +235,8 @@ void draw_masks(World& world, const HudState& hud, float unit)
     Graphics& graphics = world.resource<Graphics>();
     const float scale = art_scale * unit;
     draw_art(graphics, *atlas, frame_at(*atlas, "vessel", 0.0f), vessel_center * unit, scale);
+    draw_art(graphics, *atlas, frame_at(*atlas, "soul", 0.0f), vessel_center * unit, scale,
+             hud.soul_part);
     for (std::size_t i = 0; i < hud.masks.size(); ++i)
     {
         const MaskChange& change = hud.masks[i];
