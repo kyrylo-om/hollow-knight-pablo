@@ -10,7 +10,7 @@ second room has an arena whose gates shut behind Pablo. In the air the swing is 
 anything the ball touches, ground, walls or thorns, throws him back up and keeps him spinning,
 so he can bounce from one to the next. Holding the swing on the ground charges a whirl: light
 gathers into Pablo, he glows faintly while he keeps holding, and letting go swings the hammer
-around him. The hammer throws sparks where it hits a surface, and a dash leaves a trail of leaf
+around him. The hammer throws sparks where it hits a surface and breaks grass and bamboo to pieces, and a dash leaves a trail of leaf
 flecks. Thorns hurt Pablo; the third hit kills him and he starts again. There are no enemies yet.
 
 | Key                  | Does                                                    |
@@ -272,6 +272,12 @@ Moss, leaves, vines, mushrooms and the like are pictures of their own in `art/ov
 | hanging            | `vine_a`, `vine_b`, `vine_c`, `vine_short`, `vine_long`, `roots`, `roots_mossy`, `lantern`, `garland`, `bamboo_chimes`, `stone_lantern`           |
 | on the bamboo      | `lichen`, `leaves_pair`, `rope_cross`, `rope_bow`, `lashing_56`, `lashing_100`                                      |
 
+Plants break under the hammer: bamboo, grass, sprouts. A decoration is a plant if `art/overlays/` also
+has a picture of what is left of it, named with `_cut` at the end, such as `grass_cut`. What flies
+off is in `art/debris/`; how many pieces a plant gives is in `pieces_of_plants` in
+`game/src/plants.cpp`, and one that is not listed there gives a few leaves. Broken plants are whole
+again the next time Pablo enters the room.
+
 A debug build shows the room again as soon as the level file is saved, so decorations can be moved
 while the game runs.
 
@@ -305,6 +311,7 @@ python3 tools/pack_sprites.py
 game/src/assets.cppm    embedded files, the live assets/ folder in debug builds, AssetVersion
 game/src/sprites.cppm   sprite sheets, Animator, sprites that follow physics bodies smoothly
 game/src/player.cppm    Pablo: input, movement, dash, hammer swing, spin and whirl, animations
+game/src/plants.cppm    plants that break under the hammer, and their pieces
 game/src/effects.cppm   hammer sparks and other one-time animations, dash and charge particles
 game/src/level.cppm     the room from a level file, exits, background, spores, camera
 game/src/transition.cppm  the way from room to room behind the bamboo stalks

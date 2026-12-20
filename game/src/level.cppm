@@ -114,6 +114,15 @@ struct LevelFile
     int wisp_count = 14;
 };
 
+/// Ends the name of the picture that is left of a decoration when it is broken.
+inline constexpr std::string_view cut_suffix = "_cut";
+
+/// On a decoration that can be broken: one that also has a picture with `cut_suffix`.
+struct Plant
+{
+    bool is_cut = false;
+};
+
 /// On the body of an arena gate, which moves up and down.
 struct Gate
 {

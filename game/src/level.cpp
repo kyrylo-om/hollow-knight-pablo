@@ -218,6 +218,10 @@ Entity create_decoration(World& world, Entity origin, const Decoration& decorati
                                  .is_facing_left = decoration.is_flipped});
     world.add<SpriteAnchor>(sprite, {.body = origin, .offset = point});
     world.add<ember::ecs::Name>(sprite, {std::format("decoration {}", decoration.name)});
+    if (has_animation(world, decoration_atlas, decoration.name + std::string{cut_suffix}))
+    {
+        world.add<Plant>(sprite);
+    }
     return sprite;
 }
 

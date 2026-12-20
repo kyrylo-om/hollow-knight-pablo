@@ -63,6 +63,12 @@ constexpr std::array hammer_path{
 };
 /// Until this part of the swing the hammer is held down and hits the ground if he lands.
 constexpr float strike_end = 0.6f;
+/// How far the hammer reaches around its shaft.
+constexpr float hammer_radius = 24.0f;
+/// The whirl, measured from the "whirl" frames: the hammer goes this far to both sides of the
+/// center of his collider, and reaches this far around that line.
+constexpr float whirl_reach = 72.0f;
+constexpr float whirl_radius = 42.0f;
 /// Where the arms start, relative to his feet.
 constexpr Vec2 shoulder{0.0f, -66.0f};
 
@@ -684,6 +690,33 @@ void strike_with_hammer(World& world)
                 HammerStruck{.target = hit->entity, .point = hit->point, .normal = hit->normal});
         }
     }
+}
+
+std::optional<HammerReach> hammer_reach(const World& world, Entity entity)
+{
+    const Player& player = world.get<Player>(entity);
+    const Vec2 center = world.get<Transform>(entity).position;
+    if (is_spinning(player))
+    {
+        return HammerReach{.from = center, .to = center, .radius = spin_radius};
+    }
+    if (player.whirl_left > 0.0f)
+    {
+        return HammerReach{.from = center - Vec2{whirl_reach, 0.0f},
+                           .to = center + Vec2{whirl_reach, 0.0f},
+                           .radius = whirl_radius};
+    }
+    const float time = 1.0f - player.attack_left / tuning(world).attack_time;
+    if (player.attack_left <= 0.0f || time < hammer_path.front().time || time > strike_end)
+    {
+        return std::nullopt;
+    }
+    const Vec2 feet = center + Vec2{0.0f, player_size.y / 2.0f};
+    const auto place = [&player, feet](Vec2 offset)
+    { return feet + Vec2{player.is_facing_left ? -offset.x : offset.x, offset.y}; };
+    return HammerReach{.from = place(shoulder),
+                       .to = place(hammer_at(time).outside),
+                       .radius = hammer_radius};
 }
 
 void choose_player_animation(World& world)

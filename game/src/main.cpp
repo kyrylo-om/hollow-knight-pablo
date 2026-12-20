@@ -21,6 +21,7 @@ import game.assets;
 import game.effects;
 import game.level;
 import game.menu;
+import game.plants;
 import game.player;
 import game.screen;
 import game.settings;
@@ -144,6 +145,7 @@ int main()
     app.add_system(Stage::FixedUpdate, "move_player", while_playing(game::move_player));
     app.add_system(Stage::FixedUpdate, "strike_with_hammer",
                    while_playing(game::strike_with_hammer));
+    app.add_system(Stage::FixedUpdate, "break_plants", while_playing(game::break_plants));
     app.add_system(Stage::FixedUpdate, "run_arena", while_playing(game::run_arena));
     app.add_plugin(ember::physics::PhysicsPlugin{});
     app.add_system(Stage::FixedUpdate, "record_body_positions",
@@ -156,6 +158,7 @@ int main()
                    while_playing(game::spawn_hammer_effects));
     app.add_system(Stage::Update, "trail_dashes", while_playing(game::trail_dashes));
     app.add_system(Stage::Update, "gather_charges", while_playing(game::gather_charges));
+    app.add_system(Stage::Update, "move_debris", while_playing(game::move_debris));
     app.add_system(Stage::Update, "drift_wisps", game::drift_wisps);
 
     app.add_system(Stage::PostUpdate, "animate_sprites", unless_paused(game::animate_sprites));
