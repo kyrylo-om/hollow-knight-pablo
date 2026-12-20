@@ -5,8 +5,8 @@ hammer, built on [Ember](https://github.com/kyrylo-om/ember-engine). CMake downl
 with FetchContent and follows its `main` branch, so every configure picks up the newest engine.
 
 So far: one test room, walking, jumping, dashing and swinging the hammer. The hammer
-throws sparks where it hits a surface. Thorns hurt Pablo; the third hit kills him and he starts
-again. There are no enemies yet.
+throws sparks where it hits a surface, and a dash leaves a trail of leaf flecks. Thorns hurt
+Pablo; the third hit kills him and he starts again. There are no enemies yet.
 
 | Key                  | Does                                                    |
 |----------------------|---------------------------------------------------------|
@@ -170,7 +170,7 @@ The script replaces the frames of the animations it draws, so leave out the ones
 game/src/assets.cppm    embedded files, the live assets/ folder in debug builds, AssetVersion
 game/src/sprites.cppm   sprite sheets, Animator, sprites that follow physics bodies smoothly
 game/src/player.cppm    Pablo: input, movement, dash, hammer swing, choosing animations
-game/src/effects.cppm   animations that play once in the world, such as hammer sparks
+game/src/effects.cppm   hammer sparks and other one-time animations, the dash trail
 game/src/level.cppm     the room from a level file, background, spores, camera
 game/src/main.cpp       plugins and the order of the systems
 ```

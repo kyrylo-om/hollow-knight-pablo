@@ -127,6 +127,7 @@ int main()
 
     app.add_system(Stage::Update, "choose_player_animation", game::choose_player_animation);
     app.add_system(Stage::Update, "spawn_hammer_effects", game::spawn_hammer_effects);
+    app.add_system(Stage::Update, "trail_dashes", game::trail_dashes);
     app.add_system(Stage::Update, "drift_wisps", game::drift_wisps);
 
     app.add_system(Stage::PostUpdate, "animate_sprites", game::animate_sprites);
@@ -138,8 +139,10 @@ int main()
     app.add_system(Stage::PostUpdate, "show_player_stats", show_player_stats);
 #endif
 
-    // Stage::Render draws in the order the plugins are added: the world, the spores' particles
-    // and, in debug builds, the debug overlay on top.
+    // The particle plugin simulates in Stage::Update after the game's systems, so the dash
+    // trail's emitter is already in place. Stage::Render draws in the order the plugins are
+    // added: the world, the particles of the spores and dashes and, in debug builds, the debug
+    // overlay on top.
     app.add_plugin(ember::render::RenderPlugin{});
     app.add_plugin(ember::particles::ParticlePlugin{});
 #if GAME_DEBUG
