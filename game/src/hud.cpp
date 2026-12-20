@@ -60,7 +60,7 @@ constexpr float trail_wait = 0.4f;
 constexpr float trail_speed = 0.6f;
 
 // The health written above an enemy in debug builds, in world units above its feet
-constexpr float label_height = 285.0f;
+constexpr float label_height = 355.0f;
 constexpr float label_size = 24.0f;
 constexpr Color label_color{255, 236, 140, 255};
 
