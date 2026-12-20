@@ -18,6 +18,9 @@ struct Block
     float y = 0.0f;
     float width = 0.0f;
     float height = 0.0f;
+    /// For solids: the animation of the "platforms" sprite sheet that shows the block, with its
+    /// pivot on the top-left corner. Empty for plain stone.
+    std::string platform;
 };
 
 /// Contents of a level file.
