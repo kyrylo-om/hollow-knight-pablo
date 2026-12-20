@@ -4,6 +4,7 @@ import ember.common;
 import ember.core;
 import ember.ecs;
 import ember.render;
+import game.assets;
 import game.level;
 import game.player;
 import game.sprites;
@@ -74,6 +75,8 @@ constexpr float sink = 3.0f;
 /// A slow frame must not carry a piece through the ground.
 constexpr float longest_step = 1.0f / 60.0f;
 constexpr float break_shake = 2.5f;
+/// Played when a stalk breaks; grass is cut silently.
+constexpr std::string_view break_sound = "sounds/break_rock.mp3";
 
 float random_between(std::minstd_rand& random, float low, float high)
 {
@@ -233,6 +236,7 @@ void break_plant(World& world, Level& level, Entity entity, float direction)
     if (pieces.stalks > 0)
     {
         shake_camera(world, break_shake);
+        play_sound(world, break_sound);
     }
 }
 

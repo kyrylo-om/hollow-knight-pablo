@@ -3,6 +3,7 @@ module game.assets;
 import ember.assets;
 import ember.core;
 import ember.ecs;
+import ember.platform;
 import std;
 
 namespace game
@@ -165,6 +166,22 @@ void reload_assets(World& world)
     {
         read_live_folder(world, *live);
     }
+}
+
+void play_sound(World& world, std::string_view file)
+{
+    auto* audio = world.try_resource<ember::platform::Audio>();
+    if (audio == nullptr)
+    {
+        return;
+    }
+    const auto sound = world.resource<ember::assets::AssetManager>().load_sound(file);
+    if (!sound)
+    {
+        ember::core::log_error("the sound {} cannot be loaded", file);
+        return;
+    }
+    audio->play_sound(*sound);
 }
 
 } // namespace game

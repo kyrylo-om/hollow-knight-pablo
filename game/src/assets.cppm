@@ -64,4 +64,8 @@ struct GameAssetsPlugin
 /// Reads the live folder again now, as if a file had changed. Does nothing without one.
 void reload_assets(ember::ecs::World& world);
 
+/// Plays a sound file of the catalog once, such as "sounds/pablo.mp3". Without a sound device
+/// the game runs silently and this does nothing; a file that cannot be loaded is logged.
+void play_sound(ember::ecs::World& world, std::string_view file);
+
 } // namespace game

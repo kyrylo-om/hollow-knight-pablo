@@ -88,6 +88,8 @@ constexpr Vec2 muzzle{111.0f, -79.0f};
 /// Played when he takes the gun out or puts it away, and with every shot.
 constexpr std::string_view gun_draw_sound = "sounds/draw.mp3";
 constexpr std::string_view gun_shoot_sound = "sounds/shoot.mp3";
+/// Played when something hurts him.
+constexpr std::string_view hurt_sound = "sounds/damage_taken.mp3";
 /// Copies of each sound that can ring at once. A shot rings longer than the cooldown, so it
 /// needs more of them than taking the gun out and putting it away.
 constexpr int draw_voice_count = 3;
@@ -847,6 +849,7 @@ void hurt_player(World& world, Entity entity, Vec2 source)
     const MovementTuning& t = tuning(world);
     --player.health;
     player.has_been_hurt = true;
+    play_sound(world, hurt_sound);
     player.safe_left = t.safe_time;
     player.hurt_left = t.hurt_time;
     player.death_left = t.death_time;
