@@ -14,6 +14,19 @@
         "block_276x240": {"fps": 1, "loop": false, "pivot": [4, 2]},
         "posts_120x90": {"fps": 1, "loop": false, "pivot": [4, 2]},
         "posts_260x120": {"fps": 1, "loop": false, "pivot": [4, 2]},
-        "mushroom_140": {"fps": 1, "loop": false, "pivot": [2, 2]}
+        "mushroom_140": {"fps": 1, "loop": false, "pivot": [2, 2]},
+        "rock_160x56": {"fps": 1, "loop": false, "pivot": [30, 26]},
+        "rock_200x56": {"fps": 1, "loop": false, "pivot": [30, 26]},
+        "rock_220x56": {"fps": 1, "loop": false, "pivot": [30, 26]},
+        "rock_240x56": {"fps": 1, "loop": false, "pivot": [30, 26]},
+        "rock_300x56": {"fps": 1, "loop": false, "pivot": [30, 26]},
+        "rock_200x100": {"fps": 1, "loop": false, "pivot": [30, 26]},
+        "rock_120x90": {"fps": 1, "loop": false, "pivot": [30, 26]},
+        "rock_260x120": {"fps": 1, "loop": false, "pivot": [30, 26]},
+        "rock_276x240": {"fps": 1, "loop": false, "pivot": [30, 26]},
+        "ground_2560": {"fps": 1, "loop": false, "pivot": [0, 34]},
+        "wall_left": {"fps": 1, "loop": false, "pivot": [0, 0]},
+        "wall_right": {"fps": 1, "loop": false, "pivot": [40, 0]},
+        "ceiling_2432": {"fps": 1, "loop": false, "pivot": [0, 0]}
     }
 }
