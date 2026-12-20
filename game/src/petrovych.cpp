@@ -47,6 +47,8 @@ constexpr std::string_view rage_sound = "sounds/patryk.mp3";
 /// When the hammer hurts him, and when it gives him the last blow.
 constexpr std::string_view hammer_sound = "sounds/hammer_impact.mp3";
 constexpr std::string_view hammer_defeat_sound = "sounds/frying_pan.mp3";
+/// When he is dead and the gates open.
+constexpr std::string_view victory_sound = "sounds/victory.mp3";
 
 // He is behind Pablo, so that the hero is always in sight
 constexpr int boss_layer = ember::render::layer::world - 1;
@@ -827,6 +829,7 @@ void act_dying(Scene& scene, Petrovych& boss)
     {
         boss.act = Act::Dead;
         clear_arena(world);
+        play_sound(world, victory_sound);
     }
 }
 
