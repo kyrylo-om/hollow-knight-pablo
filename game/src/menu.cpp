@@ -95,6 +95,7 @@ struct ControlRow
 constexpr std::array control_rows{
     ControlRow{"Walk", "Arrows or A, D"}, ControlRow{"Jump", "Z or Space"},
     ControlRow{"Swing the hammer", "X"},  ControlRow{"Dash", "C"},
+    ControlRow{"Gun out or away", "G"},
     ControlRow{"Pause", "Escape"},        ControlRow{"Fullscreen", "F11"},
 };
 

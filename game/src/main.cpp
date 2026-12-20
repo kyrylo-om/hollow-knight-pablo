@@ -20,6 +20,7 @@ import game.assets;
 import game.effects;
 import game.level;
 import game.menu;
+import game.orbs;
 import game.player;
 import game.screen;
 import game.settings;
@@ -151,6 +152,8 @@ int main()
                    while_playing(game::spawn_hammer_effects));
     app.add_system(Stage::Update, "trail_dashes", while_playing(game::trail_dashes));
     app.add_system(Stage::Update, "gather_charges", while_playing(game::gather_charges));
+    app.add_system(Stage::Update, "fire_orbs", while_playing(game::fire_orbs));
+    app.add_system(Stage::Update, "fly_orbs", while_playing(game::fly_orbs));
     app.add_system(Stage::Update, "drift_wisps", game::drift_wisps);
 
     app.add_system(Stage::PostUpdate, "animate_sprites", unless_paused(game::animate_sprites));
@@ -158,6 +161,7 @@ int main()
     app.add_system(Stage::PostUpdate, "place_effects", unless_paused(game::place_effects));
     app.add_system(Stage::PostUpdate, "follow_player", game::follow_player);
     app.add_system(Stage::PostUpdate, "draw_level", game::draw_level);
+    app.add_system(Stage::PostUpdate, "draw_orbs", game::draw_orbs);
 #if GAME_DEBUG
     app.add_system(Stage::PostUpdate, "show_player_stats", show_player_stats);
 #endif

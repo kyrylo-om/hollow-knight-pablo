@@ -9,8 +9,10 @@ the hammer. In the air the swing is a spin: Pablo curls into a ball around the h
 anything the ball touches, ground, walls or thorns, throws him back up and keeps him spinning,
 so he can bounce from one to the next. Holding the swing on the ground charges a whirl: light
 gathers into Pablo, he glows faintly while he keeps holding, and letting go swings the hammer
-around him. The hammer throws sparks where it hits a surface, and a dash leaves a trail of leaf
-flecks. Thorns hurt Pablo; the third hit kills him and he starts again. There are no enemies yet.
+around him. G makes Pablo take a gun off his back; while he holds it he stands his ground,
+and every press of the attack key fires a glowing orb that trails sparks and bursts into a
+shower of them where it hits. The hammer throws sparks where it hits a surface, and a dash
+leaves a trail of leaf flecks. Thorns hurt Pablo; the third hit kills him and he starts again. There are no enemies yet.
 
 | Key                  | Does                                                    |
 |----------------------|---------------------------------------------------------|
@@ -19,6 +21,8 @@ flecks. Thorns hurt Pablo; the third hit kills him and he starts again. There ar
 | X                    | swing the hammer; in the air, spin and bounce           |
 | X held, then let go  | on the ground: charge for half a second, then whirl     |
 | C                    | dash; once per jump in the air                          |
+| G                    | on the ground: take the gun out, or put it away         |
+| X with the gun out   | fire; one shot per press, as fast as you can press      |
 | Escape               | pause; in the menu, go back                             |
 | F11                  | switch between fullscreen and a window                  |
 | F5 (debug)           | read `assets/` again (also happens on its own)          |
@@ -173,6 +177,8 @@ does not need Python.
 | `air_ready`               | falling after a dash or swing: the hammer goes to the shoulder |
 | `spin_start`, `spin`, `spin_end` | swing in the air: winding up, the ball (looped), unrolling |
 | `whirl`                   | the charged attack: the hammer swings around him (looped)      |
+| `gun_draw`, `gun_away`    | taking the gun off his back and putting it back                |
+| `gun_idle`, `gun_fire`    | aiming the gun, and a shot with its flame, recoil and smoke    |
 | `hurt`, `death`           | touching thorns                                                |
 
 ### Platforms
@@ -248,13 +254,17 @@ python3 tools/pack_sprites.py
 
 The script replaces the frames of the animations it draws, so leave out the ones edited by hand.
 
-The spin in the air and the whirl are not drawn by it: `tools/art/cut_spin.py` cuts their
-frames out of the drawings in `tools/art/pablo_spin_sheet.jpg` and
-`tools/art/pablo_whirl_sheet.jpg`, takes out the grey background, scales them to Pablo's size
-and places them on his canvas. It needs NumPy, SciPy and Pillow:
+The spin in the air, the whirl and the gun are not drawn by it: `tools/art/cut_drawings.py`
+cuts their frames out of the drawings in `tools/art/pablo_spin_sheet.jpg`,
+`pablo_whirl_sheet.jpg`, `pablo_gun_draw_sheet.jpg` and `pablo_gun_fire_sheet.jpg`, takes out
+the grey background, scales them to Pablo's size and places them on his canvas. The gun's
+frames have a larger canvas, for the flame and the smoke, and their own pivot in
+`art/pablo/sprite.json`. The drawings of the gun sheets touch each other, so each is grown from
+its mask; the list of sheets at the top of the script says which drawing is which animation.
+It needs NumPy, SciPy and Pillow:
 
 ```sh
-python3 tools/art/cut_spin.py
+python3 tools/art/cut_drawings.py                 # or --only gun_fire
 python3 tools/pack_sprites.py
 ```
 
@@ -263,8 +273,9 @@ python3 tools/pack_sprites.py
 ```text
 game/src/assets.cppm    embedded files, the live assets/ folder in debug builds, AssetVersion
 game/src/sprites.cppm   sprite sheets, Animator, sprites that follow physics bodies smoothly
-game/src/player.cppm    Pablo: input, movement, dash, hammer swing, spin and whirl, animations
+game/src/player.cppm    Pablo: input, movement, dash, hammer swing, spin, whirl, gun, animations
 game/src/effects.cppm   hammer sparks and other one-time animations, dash and charge particles
+game/src/orbs.cppm      the orbs that the gun fires: flight, trail and bursts
 game/src/level.cppm     the room from a level file, background, spores, camera
 game/src/screen.cppm    how the 1280×720 view fits the window, snapping to screen pixels
 game/src/settings.cppm  fullscreen and volume, kept in the user's configuration folder

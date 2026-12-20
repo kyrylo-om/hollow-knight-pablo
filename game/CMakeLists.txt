@@ -33,6 +33,7 @@ target_sources(game
         src/effects.cpp
         src/level.cpp
         src/menu.cpp
+        src/orbs.cpp
         src/player.cpp
         src/screen.cpp
         src/settings.cpp
@@ -44,6 +45,7 @@ target_sources(game
             src/effects.cppm
             src/level.cppm
             src/menu.cppm
+            src/orbs.cppm
             src/player.cppm
             src/screen.cppm
             src/settings.cppm
