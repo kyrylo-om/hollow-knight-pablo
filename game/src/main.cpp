@@ -1,7 +1,8 @@
 // Pablo: a 2D action platformer about Pablo, a masked wanderer in a leaf cloak who carries a
-// stone sword. For now: one test room, walking and jumping.
+// stone hammer. For now: one test room, walking, jumping, dashing and swinging the hammer.
 //
-// Controls: arrows or A/D walk, Z or Space jumps, Escape quits.
+// Controls: arrows or A/D walk, Z or Space jumps, X swings the hammer, C dashes,
+// Escape quits.
 // Debug builds: F5 reads assets/ again (it also happens on its own when a file changes), and
 // the key left of 1 shows the debug overlay.
 
@@ -15,6 +16,7 @@ import ember.physics;
 import ember.platform;
 import ember.render;
 import game.assets;
+import game.effects;
 import game.level;
 import game.player;
 import game.sprites;
@@ -65,6 +67,7 @@ void show_player_stats(World& world)
     const auto& velocity = world.get<ember::ecs::Velocity>(level->player);
     auto& overlay = world.resource<ember::debug::DebugOverlay>();
     overlay.set_stat("velocity", std::format("{:.0f}, {:.0f}", velocity.value.x, velocity.value.y));
+    overlay.set_stat("health", std::format("{}", player.health));
     overlay.set_stat("grounded", player.is_grounded ? "yes" : "no");
     if (const auto* animator = world.try_get<game::Animator>(player.sprite))
     {
@@ -117,14 +120,18 @@ int main()
     // The movement sets velocities before the physics step; positions are recorded after it
     // so that the sprites can be drawn between steps.
     app.add_system(Stage::FixedUpdate, "move_player", game::move_player);
+    app.add_system(Stage::FixedUpdate, "strike_with_hammer", game::strike_with_hammer);
     app.add_plugin(ember::physics::PhysicsPlugin{});
     app.add_system(Stage::FixedUpdate, "record_body_positions", game::record_body_positions);
+    app.add_system(Stage::FixedUpdate, "touch_thorns", game::touch_thorns);
 
     app.add_system(Stage::Update, "choose_player_animation", game::choose_player_animation);
+    app.add_system(Stage::Update, "spawn_hammer_effects", game::spawn_hammer_effects);
     app.add_system(Stage::Update, "drift_wisps", game::drift_wisps);
 
     app.add_system(Stage::PostUpdate, "animate_sprites", game::animate_sprites);
     app.add_system(Stage::PostUpdate, "place_anchored_sprites", game::place_anchored_sprites);
+    app.add_system(Stage::PostUpdate, "place_effects", game::place_effects);
     app.add_system(Stage::PostUpdate, "follow_player", game::follow_player);
     app.add_system(Stage::PostUpdate, "draw_level", game::draw_level);
 #if GAME_DEBUG

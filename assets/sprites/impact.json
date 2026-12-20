@@ -1,0 +1,175 @@
+{
+ "texture": "sprites/impact.png",
+ "frames": [
+  {
+   "x": 261,
+   "y": 154,
+   "width": 96,
+   "height": 35,
+   "pivot_x": 47,
+   "pivot_y": 33
+  },
+  {
+   "x": 2,
+   "y": 154,
+   "width": 101,
+   "height": 38,
+   "pivot_x": 50,
+   "pivot_y": 36
+  },
+  {
+   "x": 371,
+   "y": 108,
+   "width": 104,
+   "height": 40,
+   "pivot_x": 51,
+   "pivot_y": 38
+  },
+  {
+   "x": 262,
+   "y": 108,
+   "width": 107,
+   "height": 42,
+   "pivot_x": 53,
+   "pivot_y": 40
+  },
+  {
+   "x": 2,
+   "y": 108,
+   "width": 110,
+   "height": 44,
+   "pivot_x": 54,
+   "pivot_y": 42
+  },
+  {
+   "x": 387,
+   "y": 56,
+   "width": 112,
+   "height": 45,
+   "pivot_x": 55,
+   "pivot_y": 43
+  },
+  {
+   "x": 133,
+   "y": 56,
+   "width": 113,
+   "height": 48,
+   "pivot_x": 56,
+   "pivot_y": 46
+  },
+  {
+   "x": 359,
+   "y": 2,
+   "width": 115,
+   "height": 50,
+   "pivot_x": 57,
+   "pivot_y": 48
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "width": 115,
+   "height": 52,
+   "pivot_x": 57,
+   "pivot_y": 50
+  },
+  {
+   "x": 119,
+   "y": 2,
+   "width": 115,
+   "height": 52,
+   "pivot_x": 57,
+   "pivot_y": 50
+  },
+  {
+   "x": 236,
+   "y": 2,
+   "width": 121,
+   "height": 52,
+   "pivot_x": 61,
+   "pivot_y": 50
+  },
+  {
+   "x": 2,
+   "y": 56,
+   "width": 129,
+   "height": 50,
+   "pivot_x": 65,
+   "pivot_y": 48
+  },
+  {
+   "x": 248,
+   "y": 56,
+   "width": 137,
+   "height": 47,
+   "pivot_x": 69,
+   "pivot_y": 45
+  },
+  {
+   "x": 114,
+   "y": 108,
+   "width": 146,
+   "height": 43,
+   "pivot_x": 74,
+   "pivot_y": 41
+  },
+  {
+   "x": 105,
+   "y": 154,
+   "width": 154,
+   "height": 37,
+   "pivot_x": 78,
+   "pivot_y": 35
+  },
+  {
+   "x": 2,
+   "y": 194,
+   "width": 161,
+   "height": 31,
+   "pivot_x": 81,
+   "pivot_y": 29
+  }
+ ],
+ "animations": [
+  {
+   "name": "strike",
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "durations": [
+    0.03125,
+    0.03125,
+    0.03125,
+    0.03125,
+    0.03125,
+    0.03125,
+    0.03125,
+    0.03125,
+    0.03125,
+    0.03125,
+    0.03125,
+    0.03125,
+    0.03125,
+    0.03125,
+    0.03125,
+    0.03125
+   ],
+   "is_looping": false
+  }
+ ]
+}

@@ -36,6 +36,35 @@ constexpr float probe_inset = 3.0f;
 constexpr float rising_speed = 1.0f;
 /// Horizontal speed below which he counts as standing, for the animation.
 constexpr float standing_speed = 30.0f;
+/// Downward speed from which the looping "fall" animation follows the "jump" one.
+constexpr float falling_speed = 700.0f;
+/// The part of the "jump" animation, from 0 to 1, that shows the top of the jump.
+constexpr float jump_top = 0.6f;
+/// How often he blinks in a second while nothing can hurt him.
+constexpr float blink_rate = 9.0f;
+
+/// The hammer head at a moment of the swing, relative to his feet when he faces right. The
+/// numbers are measured from the frames of the "attack" animation.
+struct HammerPose
+{
+    /// Part of the swing that has passed, from 0 to 1.
+    float time = 0.0f;
+    Vec2 center{};
+    /// The far side of the head, away from the grip.
+    Vec2 outside{};
+    /// Just past the face that the head moves with.
+    Vec2 front{};
+};
+// From above his head down to the ground in front of him
+constexpr std::array hammer_path{
+    HammerPose{0.360f, {73.0f, -142.0f}, {82.0f, -158.0f}, {104.0f, -124.0f}},
+    HammerPose{0.385f, {97.0f, -86.0f}, {115.0f, -92.0f}, {109.0f, -51.0f}},
+    HammerPose{0.400f, {100.0f, -32.0f}, {118.0f, -30.0f}, {100.0f, 5.0f}},
+};
+/// Until this part of the swing the hammer is held down and hits the ground if he lands.
+constexpr float strike_end = 0.6f;
+/// Where the arms start, relative to his feet.
+constexpr Vec2 shoulder{0.0f, -66.0f};
 
 /// The tuning in use and the asset version it was read from.
 struct LoadedTuning
@@ -61,6 +90,38 @@ float approach(float value, float target, float step)
     return value < target ? std::min(value + step, target) : std::max(value - step, target);
 }
 
+HammerPose hammer_at(float time)
+{
+    const auto next = std::ranges::find_if(hammer_path, [time](const HammerPose& pose)
+                                           { return pose.time >= time; });
+    if (next == hammer_path.end())
+    {
+        return hammer_path.back();
+    }
+    if (next == hammer_path.begin())
+    {
+        return hammer_path.front();
+    }
+    const HammerPose& before = *std::prev(next);
+    const float part = (time - before.time) / (next->time - before.time);
+    const auto mix = [part](Vec2 from, Vec2 to) { return from + (to - from) * part; };
+    return {.time = time,
+            .center = mix(before.center, next->center),
+            .outside = mix(before.outside, next->outside),
+            .front = mix(before.front, next->front)};
+}
+
+void respawn(World& world, Entity entity, Player& player, const MovementTuning& t)
+{
+    const Vec2 center = player.spawn - Vec2{0.0f, player_size.y / 2.0f};
+    world.get<Transform>(entity).position = center;
+    world.get<Velocity>(entity).value = {};
+    // Both, or he would be drawn sliding from where he died
+    world.get<Interpolated>(entity) = {.previous = center, .current = center};
+    player = {.sprite = player.sprite, .health = t.max_health, .safe_left = t.safe_time,
+              .spawn = player.spawn};
+}
+
 // Two short rays down from near the sides of his feet. The rays start inside his own
 // collider, which raycasts skip, and only surfaces that face up count as ground.
 bool is_on_ground(const World& world, Vec2 position)
@@ -77,6 +138,107 @@ bool is_on_ground(const World& world, Vec2 position)
         }
     }
     return false;
+}
+
+// Starts a dash or a swing if its key was pressed and it is possible now. A dash cuts a swing
+// short, so he can always get out of the way.
+void start_actions(Player& player, const MovementTuning& t)
+{
+    if (player.dash_buffer > 0.0f && player.can_dash && player.dash_left <= 0.0f &&
+        player.dash_wait <= 0.0f)
+    {
+        // A swing kept him from turning, so the dash goes where the keys point now
+        if (player.move != 0.0f)
+        {
+            player.is_facing_left = player.move < 0.0f;
+        }
+        player.dash_buffer = 0.0f;
+        player.dash_left = t.dash_time;
+        player.dash_wait = t.dash_time + t.dash_cooldown;
+        player.can_dash = false;
+        player.has_started_dash = true;
+        player.attack_left = 0.0f;
+        player.is_jumping = false;
+    }
+    if (player.attack_buffer > 0.0f && player.attack_left <= 0.0f && player.dash_left <= 0.0f)
+    {
+        player.attack_buffer = 0.0f;
+        player.attack_left = t.attack_time;
+        player.has_struck = false;
+        player.has_started_attack = true;
+    }
+}
+
+// Whether the hammer is in front of him rather than on his shoulder at the end of an animation
+bool ends_with_hammer_down(std::string_view animation)
+{
+    return animation == "idle" || animation == "hurt" || animation == "death" ||
+           animation == "land" || animation == "run_stop" ||
+           animation == "air_ready" || animation.starts_with("dash") ||
+           animation.starts_with("attack");
+}
+
+// The pose in the air follows the vertical speed, so it fits the height at any moment, also
+// when the jump is cut short or he walks off a ledge.
+void animate_air(Animator& animator, float speed, const MovementTuning& t)
+{
+    const std::string& current = animator.animation;
+    const bool is_lifting =
+        (current == "jump_start" && speed < 0.0f) || current == "air_ready";
+    if (is_lifting && !animator.is_finished)
+    {
+        return;
+    }
+    if (!is_lifting && ends_with_hammer_down(current))
+    {
+        // The hammer goes to the shoulder first, or it would jump there in one frame
+        animator.play(speed < 0.0f ? "jump_start" : "air_ready");
+        return;
+    }
+    if (speed >= falling_speed)
+    {
+        animator.play("fall");
+        return;
+    }
+    animator.play("jump");
+    const float take_off_speed = std::sqrt(2.0f * t.rise_gravity * t.jump_height);
+    animator.progress =
+        speed < 0.0f ? jump_top * std::max(0.0f, 1.0f + speed / take_off_speed)
+                     : jump_top + (1.0f - jump_top) * speed / falling_speed;
+}
+
+// Landing while walking goes straight into the run, which feels more responsive.
+void animate_ground(Animator& animator, bool is_walking, bool has_landed)
+{
+    const std::string& current = animator.animation;
+    if (is_walking)
+    {
+        if (ends_with_hammer_down(current))
+        {
+            animator.play("run_start");
+        }
+        else if (current != "run_start" || animator.is_finished)
+        {
+            animator.play("run");
+        }
+        return;
+    }
+    if (has_landed)
+    {
+        animator.restart("land");
+    }
+    else if (current == "run" || current == "run_start")
+    {
+        animator.play("run_stop");
+    }
+    const bool is_settling =
+        (current == "land" || current == "run_stop" || current == "hurt" ||
+         current.starts_with("dash")) &&
+        !animator.is_finished;
+    if (!is_settling)
+    {
+        animator.play("idle");
+    }
 }
 
 } // namespace
@@ -105,7 +267,7 @@ Entity spawn_player(World& world, Vec2 feet)
     // The pivot of Pablo's frames is between his feet
     world.add<SpriteAnchor>(sprite, {.body = body, .offset = {0.0f, player_size.y / 2.0f}});
 
-    world.add<Player>(body, {.sprite = sprite});
+    world.add<Player>(body, {.sprite = sprite, .health = tuning(world).max_health, .spawn = feet});
     return body;
 }
 
@@ -118,6 +280,8 @@ void bind_player_keys(ember::platform::Input& input)
     input.bind("right", Key::D);
     input.bind("jump", Key::Z);
     input.bind("jump", Key::Space);
+    input.bind("attack", Key::X);
+    input.bind("dash", Key::C);
 }
 
 void load_movement_tuning(World& world)
@@ -158,7 +322,7 @@ void read_player_input(World& world)
 {
     const ember::platform::Input& input = world.resource<ember::platform::Input>();
     const bool is_blocked = is_typing(world);
-    const float buffer_time = tuning(world).jump_buffer_time;
+    const MovementTuning& t = tuning(world);
     for (auto [entity, player] : world.view<Player>())
     {
         if (is_blocked)
@@ -171,9 +335,20 @@ void read_player_input(World& world)
         player.is_jump_held = input.is_action_down("jump");
         if (input.is_action_pressed("jump"))
         {
-            player.jump_buffer = buffer_time;
+            player.jump_buffer = t.jump_buffer_time;
         }
-        if (player.move != 0.0f)
+        if (input.is_action_pressed("attack"))
+        {
+            player.attack_buffer = t.action_buffer_time;
+        }
+        if (input.is_action_pressed("dash"))
+        {
+            player.dash_buffer = t.action_buffer_time;
+        }
+        // He does not turn around in the middle of a dash, a swing or a hit
+        const bool can_turn = player.dash_left <= 0.0f && player.attack_left <= 0.0f &&
+                              player.hurt_left <= 0.0f && player.health > 0;
+        if (player.move != 0.0f && can_turn)
         {
             player.is_facing_left = player.move < 0.0f;
         }
@@ -188,6 +363,8 @@ void move_player(World& world)
          world.view<Player, const Transform, Velocity>())
     {
         Vec2& v = velocity.value;
+        player.safe_left = std::max(0.0f, player.safe_left - dt);
+        player.hurt_left = std::max(0.0f, player.hurt_left - dt);
 
         const bool was_grounded = player.is_grounded;
         player.is_grounded = v.y > -rising_speed && is_on_ground(world, transform.position);
@@ -201,14 +378,55 @@ void move_player(World& world)
         {
             player.coyote = std::max(0.0f, player.coyote - dt);
         }
+        player.can_dash = player.can_dash || player.is_grounded;
+
+        if (player.health <= 0)
+        {
+            player.death_left -= dt;
+            if (player.death_left <= 0.0f)
+            {
+                respawn(world, entity, player, t);
+                continue;
+            }
+        }
+        // Without control after a hit and when dead, but he still falls and slows down
+        const bool is_helpless = player.health <= 0 || player.hurt_left > 0.0f;
+        if (is_helpless)
+        {
+            player.jump_buffer = 0.0f;
+        }
+        else
+        {
+            start_actions(player, t);
+        }
+        player.dash_buffer = std::max(0.0f, player.dash_buffer - dt);
+        player.attack_buffer = std::max(0.0f, player.attack_buffer - dt);
+        player.dash_wait = std::max(0.0f, player.dash_wait - dt);
+        player.attack_left = std::max(0.0f, player.attack_left - dt);
+        if (player.dash_left > 0.0f)
+        {
+            player.dash_left = std::max(0.0f, player.dash_left - dt);
+            player.jump_buffer = std::max(0.0f, player.jump_buffer - dt);
+            // The last step of a dash leaves him at walking speed instead of sliding on
+            const float speed = player.dash_left > 0.0f ? t.dash_speed : t.run_speed;
+            v = {player.is_facing_left ? -speed : speed, 0.0f};
+            continue;
+        }
 
         // Walking: speed up toward the keys' direction, slow down faster than that, so
         // turning around is snappy.
-        const bool is_pushing = player.move != 0.0f && v.x * player.move >= 0.0f;
+        const float move = is_helpless ? 0.0f : player.move;
+        const bool is_pushing = move != 0.0f && v.x * move >= 0.0f;
         const float rate = player.is_grounded
                                ? (is_pushing ? t.ground_acceleration : t.ground_deceleration)
                                : (is_pushing ? t.air_acceleration : t.air_deceleration);
-        v.x = approach(v.x, player.move * t.run_speed, rate * dt);
+        const bool is_slowed = player.is_grounded && player.attack_left > 0.0f;
+        const float top_speed = t.run_speed * (is_slowed ? t.attack_move_factor : 1.0f);
+        // A hit throws him back at full speed until he lands
+        if (player.hurt_left <= 0.0f || player.is_grounded)
+        {
+            v.x = approach(v.x, move * top_speed, rate * dt);
+        }
 
         // Jumping: a press shortly before landing or shortly after leaving a ledge counts
         if (player.jump_buffer > 0.0f && player.coyote > 0.0f)
@@ -240,6 +458,61 @@ void move_player(World& world)
     }
 }
 
+void hurt_player(World& world, Entity entity, Vec2 source)
+{
+    Player& player = world.get<Player>(entity);
+    if (player.health <= 0 || player.safe_left > 0.0f)
+    {
+        return;
+    }
+    const MovementTuning& t = tuning(world);
+    --player.health;
+    player.has_been_hurt = true;
+    player.safe_left = t.safe_time;
+    player.hurt_left = t.hurt_time;
+    player.death_left = t.death_time;
+    player.attack_left = 0.0f;
+    player.dash_left = 0.0f;
+    player.attack_buffer = 0.0f;
+    player.dash_buffer = 0.0f;
+    player.is_jumping = false;
+    // The frames show him thrown backward, so he faces what hit him
+    player.is_facing_left = source.x < world.get<Transform>(entity).position.x;
+    world.get<Velocity>(entity).value = {player.is_facing_left ? t.hurt_speed : -t.hurt_speed,
+                                         -t.hurt_lift};
+}
+
+void strike_with_hammer(World& world)
+{
+    const MovementTuning& t = tuning(world);
+    for (auto [entity, player, transform] : world.view<Player, const Transform>())
+    {
+        const float time = 1.0f - player.attack_left / t.attack_time;
+        if (player.attack_left <= 0.0f || player.has_struck || time < hammer_path.front().time ||
+            time > strike_end)
+        {
+            continue;
+        }
+        const Vec2 feet = transform.position + Vec2{0.0f, player_size.y / 2.0f};
+        const auto place = [&player, feet](Vec2 offset)
+        { return feet + Vec2{player.is_facing_left ? -offset.x : offset.x, offset.y}; };
+        const HammerPose pose = hammer_at(time);
+        // Along the shaft first: a wall may stand between him and the hammer head, and a ray
+        // that starts inside the wall would miss it
+        auto hit = ember::physics::raycast(world, place(shoulder), place(pose.outside));
+        if (!hit)
+        {
+            hit = ember::physics::raycast(world, place(pose.center), place(pose.front));
+        }
+        if (hit)
+        {
+            player.has_struck = true;
+            world.resource<ember::core::EventBus>().publish(
+                HammerStruck{.target = hit->entity, .point = hit->point, .normal = hit->normal});
+        }
+    }
+}
+
 void choose_player_animation(World& world)
 {
     for (auto [entity, player, velocity] : world.view<Player, const Velocity>())
@@ -251,27 +524,46 @@ void choose_player_animation(World& world)
         }
         animator->is_facing_left = player.is_facing_left;
 
-        if (!player.is_grounded)
+        // Blinks while nothing can hurt him
+        const bool is_dim = player.health > 0 && player.safe_left > 0.0f &&
+                            std::fmod(player.safe_left * blink_rate, 1.0f) < 0.5f;
+        if (auto* sprite = world.try_get<ember::ecs::Sprite>(player.sprite))
         {
-            animator->play(velocity.value.y < 0.0f ? "jump" : "fall");
+            sprite->tint = {255, 255, 255, static_cast<std::uint8_t>(is_dim ? 120 : 255)};
+        }
+
+        // A dash and a swing start from where the hammer is
+        const bool is_hammer_down = ends_with_hammer_down(animator->animation);
+        if (player.has_been_hurt)
+        {
+            animator->restart(player.health > 0 ? "hurt" : "death");
+        }
+        else if (player.has_started_dash)
+        {
+            animator->restart(is_hammer_down ? "dash" : "dash_shoulder");
+        }
+        else if (player.has_started_attack)
+        {
+            animator->restart(is_hammer_down ? "attack" : "attack_shoulder");
+        }
+        player.has_been_hurt = false;
+        player.has_started_dash = false;
+        player.has_started_attack = false;
+
+        if (player.health <= 0 || player.hurt_left > 0.0f || player.dash_left > 0.0f ||
+            player.attack_left > 0.0f)
+        {
+            // The hit, the dash or the swing plays on, whatever else happens
+        }
+        else if (!player.is_grounded)
+        {
+            animate_air(*animator, velocity.value.y, tuning(world));
         }
         else
         {
-            // Landing while standing still shows the landing; landing while walking goes
-            // straight into the run, which feels more responsive.
-            if (player.has_landed && player.move == 0.0f)
-            {
-                animator->restart("land");
-            }
-            const bool is_landing = animator->animation == "land" && !animator->is_finished;
-            if (player.move != 0.0f || std::abs(velocity.value.x) > standing_speed)
-            {
-                animator->play("run");
-            }
-            else if (!is_landing)
-            {
-                animator->play("idle");
-            }
+            const bool is_walking =
+                player.move != 0.0f || std::abs(velocity.value.x) > standing_speed;
+            animate_ground(*animator, is_walking, player.has_landed && player.move == 0.0f);
         }
         player.has_landed = false;
     }

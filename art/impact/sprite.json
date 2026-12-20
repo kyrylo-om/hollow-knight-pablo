@@ -1,0 +1,6 @@
+{
+    "pivot": [165, 210],
+    "animations": {
+        "strike": {"fps": 32, "loop": false}
+    }
+}

@@ -12,5 +12,17 @@
     "apex_speed": 70,
     "max_fall_speed": 950,
     "coyote_time": 0.09,
-    "jump_buffer_time": 0.12
+    "jump_buffer_time": 0.12,
+    "dash_speed": 820,
+    "dash_time": 0.25,
+    "dash_cooldown": 0.35,
+    "attack_time": 0.72,
+    "attack_move_factor": 0.25,
+    "action_buffer_time": 0.12,
+    "max_health": 3,
+    "hurt_time": 0.4,
+    "hurt_speed": 260,
+    "hurt_lift": 420,
+    "safe_time": 1.3,
+    "death_time": 1.9
 }

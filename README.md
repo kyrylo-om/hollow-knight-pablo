@@ -1,15 +1,19 @@
 # hollow-knight-pablo
 
 A 2D action platformer about Pablo, a masked wanderer in a leaf cloak who carries a stone
-sword, built on [Ember](https://github.com/kyrylo-om/ember-engine). CMake downloads Ember
+hammer, built on [Ember](https://github.com/kyrylo-om/ember-engine). CMake downloads Ember
 with FetchContent and follows its `main` branch, so every configure picks up the newest engine.
 
-So far: one test room, walking and jumping.
+So far: one test room, walking, jumping, dashing and swinging the hammer. The hammer
+throws sparks where it hits a surface. Thorns hurt Pablo; the third hit kills him and he starts
+again. There are no enemies yet.
 
 | Key                  | Does                                                    |
 |----------------------|---------------------------------------------------------|
 | Arrows or A/D        | walk                                                    |
 | Z or Space           | jump; hold for a higher jump                            |
+| X                    | swing the hammer                                        |
+| C                    | dash; once per jump in the air                          |
 | Escape               | quit                                                    |
 | F5 (debug)           | read `assets/` again (also happens on its own)          |
 | key left of 1 (debug)| Ember's debug overlay                                   |
@@ -132,19 +136,30 @@ Rules:
 The tools need Python with Pillow (`pip install pillow`). They run on the host; the game build
 does not need Python.
 
-### Placeholder art
+### Pablo's animations
 
-Pablo's current frames are drawn by `tools/art/generate_pablo.py` (needs `pip install pycairo`):
-a small vector rig posed per frame. It writes to `art/pablo/<animation>/` like an artist
-would, so hand-drawn frames can replace it one animation at a time; after that, generate only
-the rest with `--only idle,run`.
+| Animation                 | Played by the game                                             |
+|---------------------------|----------------------------------------------------------------|
+| `idle`, `run`             | standing and walking                                           |
+| `run_start`, `run_stop`   | between them: the hammer goes to the shoulder and back         |
+| `jump_start`              | jumping while the hammer is on the ground                      |
+| `jump`                    | in the air; the frame follows the vertical speed, not the time |
+| `fall`, `land`            | falling fast, landing                                          |
+| `dash`, `attack`          | dash and hammer swing from the ground                          |
+| `dash_shoulder`, `attack_shoulder` | the same with the hammer on the shoulder              |
+| `air_ready`               | falling after a dash or swing: the hammer goes to the shoulder |
+| `hurt`, `death`           | touching thorns                                                |
+
+`tools/art/generate_pablo.py` draws an older placeholder Pablo into the same folders. Do not
+run it: it overwrites the current frames.
 
 ## Code
 
 ```text
 game/src/assets.cppm    embedded files, the live assets/ folder in debug builds, AssetVersion
 game/src/sprites.cppm   sprite sheets, Animator, sprites that follow physics bodies smoothly
-game/src/player.cppm    Pablo: input, walking and jumping, choosing animations
+game/src/player.cppm    Pablo: input, movement, dash, hammer swing, choosing animations
+game/src/effects.cppm   animations that play once in the world, such as hammer sparks
 game/src/level.cppm     the room from a level file, background, spores, camera
 game/src/main.cpp       plugins and the order of the systems
 ```
