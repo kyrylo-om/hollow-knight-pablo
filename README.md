@@ -19,17 +19,23 @@ club.
 
 | Key                  | Does                                                    |
 |----------------------|---------------------------------------------------------|
-| Arrows or A/D        | walk                                                    |
-| Z or Space           | jump; hold for a higher jump                            |
+| Arrows               | walk                                                    |
+| Z                    | jump; hold for a higher jump                            |
 | X                    | swing the hammer; in the air, spin and bounce           |
 | X held, then let go  | on the ground: charge for half a second, then whirl     |
 | C                    | dash; once per jump in the air                          |
 | G                    | on the ground: take the gun out, or put it away         |
-| X with the gun out   | fire; one shot per press, as fast as you can press      |
+| X with the gun out   | fire; every shot costs soul                             |
+| D                    | on the ground: take the gun out for one shot of soul    |
+| A held               | on the ground: turn soul into health, one at a time     |
 | Escape               | pause; in the menu, go back                             |
 | F11                  | switch between fullscreen and a window                  |
 | F5 (debug)           | read `assets/` again (also happens on its own)          |
 | key left of 1 (debug)| Ember's debug overlay                                   |
+
+Every blow of the hammer that hurts an enemy gathers soul into the vessel in the top-left corner.
+A shot costs a third of a full vessel, and so does a health that holding A brings back, which
+takes a little under a second of standing still.
 
 The menu is used with the arrows or W/S, Enter, Space or Z to confirm, left and right to
 change a setting, and Escape or Backspace to go back; the mouse works too. The game starts in

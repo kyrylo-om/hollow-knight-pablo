@@ -1,6 +1,6 @@
 // Pablo, the character the player controls: walking, jumping, dashing, swinging
 // his hammer, spinning with it in the air, charging a whirl of it on the ground, shooting his
-// gun, getting hurt and dying.
+// gun, healing with the soul that his blows gather, getting hurt and dying.
 //
 // The keys are read once per frame into `Player`; the movement runs in the fixed physics
 // step, so it behaves the same at any frame rate. Physics only resolves collisions: Pablo's
@@ -74,6 +74,17 @@ struct MovementTuning
     /// Least time between two shots: every press of the attack key is a shot, up to this
     /// rate.
     float shot_cooldown = 0.07f;
+    /// How long he keeps the gun out after a shot of the soul key before he puts it away; a
+    /// press meanwhile fires again.
+    float quick_shot_time = 0.35f;
+    /// Soul: the most he can hold, what every blow of the hammer on an enemy gives, and what a
+    /// shot and a healing cost.
+    float soul_max = 99.0f;
+    float soul_per_hit = 11.0f;
+    float shot_cost = 33.0f;
+    float heal_cost = 33.0f;
+    /// How long the heal key must be held to get one health back.
+    float heal_time = 0.9f;
     /// Hits he survives, plus one.
     int max_health = 3;
     /// How long a hit takes the control away, and the speed at which it throws him back and up.
@@ -120,6 +131,7 @@ struct Player
     float move = 0.0f;
     bool is_jump_held = false;
     bool is_attack_held = false;
+    bool is_heal_held = false;
     bool is_facing_left = false;
     /// Seconds a jump press is still remembered.
     float jump_buffer = 0.0f;
@@ -134,6 +146,7 @@ struct Player
     float dash_buffer = 0.0f;
     float attack_buffer = 0.0f;
     float gun_buffer = 0.0f;
+    float shoot_buffer = 0.0f;
     /// Seconds left of the dash, the swing, the spin and the whirl in progress; 0 when there is
     /// none.
     float dash_left = 0.0f;
@@ -154,6 +167,18 @@ struct Player
     float gun_away_left = 0.0f;
     /// Seconds until the next shot can be fired.
     float shot_wait = 0.0f;
+    /// The gun was taken out by the soul key: it fires as soon as it is out and goes back
+    /// `quick_shot_left` seconds after the last shot.
+    bool is_quick_shot = false;
+    /// A shot of the soul key waits for the gun to come out.
+    bool is_shot_pending = false;
+    float quick_shot_left = 0.0f;
+    /// Soul gathered by hitting enemies, spent on shots and on healing.
+    float soul = 0.0f;
+    /// Seconds the heal key has been held on the ground with enough soul; 0 when it is not.
+    float focus = 0.0f;
+    /// Set when he gets a health back, cleared when the effect has started.
+    bool has_healed = false;
     /// Seconds until the next dash can start.
     float dash_wait = 0.0f;
     /// One dash per jump: cleared by a dash, set again on the ground.
@@ -186,8 +211,9 @@ struct Player
 
 /// Size of Pablo's collider. The body's position is its center; his feet are at the bottom.
 inline constexpr ember::Vec2 player_size{30.0f, 92.0f};
-/// Collision layer of enemies and what they throw. Nothing collides with it, but shots and the
-/// hammer hit it.
+/// Collision layer of enemies and what they throw. Their colliders take only this layer as their
+/// mask: then nothing pushes them, but the rays of shots still find them, because a ray hits only
+/// colliders whose mask is not empty. Pablo's own rays leave this layer out.
 inline constexpr std::uint32_t enemy_layer = 2;
 /// While he spins, everything within this distance of the center of his collider is hit: the
 /// ball of the "spin" frames, which reaches a little below his feet.
@@ -198,6 +224,9 @@ bool is_spinning(const Player& player);
 
 /// Whether he holds the gun: takes it out, aims, fires or puts it away. He stands still then.
 bool is_holding_gun(const Player& player);
+
+/// Gives Pablo the soul of one blow of the hammer on an enemy.
+void gain_soul(ember::ecs::World& world, ember::ecs::Entity player);
 
 /// Creates Pablo standing at `feet`. Returns the physics body, which has the `Player`.
 ember::ecs::Entity spawn_player(ember::ecs::World& world, ember::Vec2 feet);

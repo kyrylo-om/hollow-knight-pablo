@@ -195,6 +195,8 @@ void drop_gun(Player& player)
     player.is_gun_out = false;
     player.gun_draw_left = 0.0f;
     player.gun_away_left = 0.0f;
+    player.is_quick_shot = false;
+    player.is_shot_pending = false;
 }
 
 // Starts a dash or a swing if its key was pressed and it is possible now. A dash cuts a swing
@@ -255,8 +257,31 @@ void play_next(World& world, SoundVoices GunSounds::* which)
     sound.next = (sound.next + 1) % sound.voices.size();
 }
 
+void draw_gun(World& world, Player& player, const MovementTuning& t)
+{
+    player.is_gun_out = true;
+    player.gun_draw_left = t.gun_draw_time;
+    player.has_drawn_gun = true;
+    play_next(world, &GunSounds::draw);
+    // A charged whirl is given up for the gun
+    player.charge = 0.0f;
+    player.is_charged = false;
+}
+
+void stow_gun(World& world, Player& player, const MovementTuning& t)
+{
+    player.is_gun_out = false;
+    player.gun_away_left = t.gun_away_time;
+    player.has_stowed_gun = true;
+    player.is_quick_shot = false;
+    player.is_shot_pending = false;
+    play_next(world, &GunSounds::draw);
+}
+
 // G on the ground takes the gun out and, once it is out, puts it away again. While it is out,
-// every press of the attack key fires a shot, as fast as the cooldown allows.
+// every press of the attack key fires a shot, as fast as the cooldown allows. D takes it out for
+// a single shot and puts it back soon after. Every shot costs soul; without enough the gun stays
+// silent.
 void use_gun(World& world, Player& player, Vec2 position, const MovementTuning& t)
 {
     if (!player.is_grounded)
@@ -268,34 +293,51 @@ void use_gun(World& world, Player& player, Vec2 position, const MovementTuning& 
     const bool is_busy = player.dash_left > 0.0f || player.attack_left > 0.0f ||
                          player.spin_left > 0.0f || player.whirl_left > 0.0f ||
                          player.gun_draw_left > 0.0f || player.gun_away_left > 0.0f;
+    if (player.shoot_buffer > 0.0f && !is_busy && player.soul >= t.shot_cost)
+    {
+        player.shoot_buffer = 0.0f;
+        player.is_shot_pending = true;
+        if (!player.is_gun_out)
+        {
+            draw_gun(world, player, t);
+            player.is_quick_shot = true;
+            return;
+        }
+    }
     if (player.gun_buffer > 0.0f && !is_busy)
     {
         player.gun_buffer = 0.0f;
         if (player.is_gun_out)
         {
-            player.is_gun_out = false;
-            player.gun_away_left = t.gun_away_time;
-            player.has_stowed_gun = true;
-            play_next(world, &GunSounds::draw);
+            stow_gun(world, player, t);
         }
         else
         {
-            player.is_gun_out = true;
-            player.gun_draw_left = t.gun_draw_time;
-            player.has_drawn_gun = true;
-            play_next(world, &GunSounds::draw);
-            // A charged whirl is given up for the gun
-            player.charge = 0.0f;
-            player.is_charged = false;
+            draw_gun(world, player, t);
         }
         return;
     }
-    if (!player.is_gun_out || player.gun_draw_left > 0.0f || player.attack_buffer <= 0.0f ||
-        player.shot_wait > 0.0f)
+    if (!player.is_gun_out || player.gun_draw_left > 0.0f)
     {
         return;
     }
+    const bool is_pressed = player.attack_buffer > 0.0f || player.is_shot_pending;
+    if (!is_pressed || player.shot_wait > 0.0f)
+    {
+        if (player.is_quick_shot && !player.is_shot_pending && player.quick_shot_left <= 0.0f)
+        {
+            stow_gun(world, player, t);
+        }
+        return;
+    }
     player.attack_buffer = 0.0f;
+    player.is_shot_pending = false;
+    if (player.soul < t.shot_cost)
+    {
+        return;
+    }
+    player.soul -= t.shot_cost;
+    player.quick_shot_left = t.quick_shot_time;
     player.shot_wait = t.shot_cooldown;
     player.has_fired = true;
     play_next(world, &GunSounds::shoot);
@@ -305,6 +347,30 @@ void use_gun(World& world, Player& player, Vec2 position, const MovementTuning& 
         GunFired{.from = {position.x, feet.y + muzzle.y},
                  .muzzle = feet + Vec2{side * muzzle.x, muzzle.y},
                  .direction = {side, 0.0f}});
+}
+
+// Holding the heal key on the ground, standing still, turns soul into health: one health comes
+// back every `heal_time` while there is soul for it. Letting go, moving on or a hit loses what
+// was gathered so far.
+void focus(Player& player, const MovementTuning& t, float dt)
+{
+    const bool can_focus = player.is_heal_held && player.is_grounded && player.dash_left <= 0.0f &&
+                           player.attack_left <= 0.0f && player.spin_left <= 0.0f &&
+                           player.whirl_left <= 0.0f && !is_holding_gun(player) &&
+                           player.soul >= t.heal_cost && player.health < t.max_health;
+    if (!can_focus)
+    {
+        player.focus = 0.0f;
+        return;
+    }
+    player.focus += dt;
+    if (player.focus >= t.heal_time)
+    {
+        player.focus = 0.0f;
+        player.soul -= t.heal_cost;
+        ++player.health;
+        player.has_healed = true;
+    }
 }
 
 // Holding the attack key on the ground charges a whirl, also while the swing that the press
@@ -481,6 +547,7 @@ void place_player(World& world, Entity entity, Vec2 feet)
     player = {.sprite = player.sprite,
               .is_facing_left = player.is_facing_left,
               .is_grounded = true,
+              .soul = player.soul,
               .health = player.health,
               .safe_left = player.safe_left,
               .spawn = feet};
@@ -490,14 +557,13 @@ void bind_player_keys(ember::platform::Input& input)
 {
     using ember::platform::Key;
     input.bind("left", Key::Left);
-    input.bind("left", Key::A);
     input.bind("right", Key::Right);
-    input.bind("right", Key::D);
     input.bind("jump", Key::Z);
-    input.bind("jump", Key::Space);
     input.bind("attack", Key::X);
     input.bind("dash", Key::C);
     input.bind("gun", Key::G);
+    input.bind("heal", Key::A);
+    input.bind("shoot", Key::D);
 }
 
 const MovementTuning& movement_tuning(const World& world)
@@ -602,11 +668,13 @@ void read_player_input(World& world)
             player.move = 0.0f;
             player.is_jump_held = false;
             player.is_attack_held = false;
+            player.is_heal_held = false;
             continue;
         }
         player.move = input.axis("left", "right");
         player.is_jump_held = input.is_action_down("jump");
         player.is_attack_held = input.is_action_down("attack");
+        player.is_heal_held = input.is_action_down("heal");
         if (input.is_action_pressed("jump"))
         {
             player.jump_buffer = t.jump_buffer_time;
@@ -622,6 +690,10 @@ void read_player_input(World& world)
         if (input.is_action_pressed("gun"))
         {
             player.gun_buffer = t.action_buffer_time;
+        }
+        if (input.is_action_pressed("shoot"))
+        {
+            player.shoot_buffer = t.action_buffer_time;
         }
         // He does not turn around in the middle of a dash, a swing or a hit
         const bool can_turn = player.dash_left <= 0.0f && player.attack_left <= 0.0f &&
@@ -676,16 +748,20 @@ void move_player(World& world)
             player.jump_buffer = 0.0f;
             player.charge = 0.0f;
             player.is_charged = false;
+            player.focus = 0.0f;
         }
         else
         {
             start_actions(player, t);
             use_gun(world, player, transform.position, t);
             charge_whirl(player, t, dt);
+            focus(player, t, dt);
         }
         player.dash_buffer = std::max(0.0f, player.dash_buffer - dt);
         player.attack_buffer = std::max(0.0f, player.attack_buffer - dt);
         player.gun_buffer = std::max(0.0f, player.gun_buffer - dt);
+        player.shoot_buffer = std::max(0.0f, player.shoot_buffer - dt);
+        player.quick_shot_left = std::max(0.0f, player.quick_shot_left - dt);
         player.gun_draw_left = std::max(0.0f, player.gun_draw_left - dt);
         player.gun_away_left = std::max(0.0f, player.gun_away_left - dt);
         player.shot_wait = std::max(0.0f, player.shot_wait - dt);
@@ -706,8 +782,10 @@ void move_player(World& world)
 
         // Walking: speed up toward the keys' direction, slow down faster than that, so
         // turning around is snappy.
-        // With the gun in his hands he stands his ground; the keys only turn him
-        const float move = is_helpless || is_holding_gun(player) ? 0.0f : player.move;
+        // With the gun in his hands and while he heals he stands his ground; the keys only turn
+        // him
+        const bool is_standing = is_holding_gun(player) || player.focus > 0.0f;
+        const float move = is_helpless || is_standing ? 0.0f : player.move;
         const bool is_pushing = move != 0.0f && v.x * move >= 0.0f;
         const float rate = player.is_grounded
                                ? (is_pushing ? t.ground_acceleration : t.ground_deceleration)
@@ -781,12 +859,21 @@ void hurt_player(World& world, Entity entity, Vec2 source)
     player.attack_buffer = 0.0f;
     player.dash_buffer = 0.0f;
     player.gun_buffer = 0.0f;
+    player.shoot_buffer = 0.0f;
+    player.focus = 0.0f;
     player.is_jumping = false;
     drop_gun(player);
     // The frames show him thrown backward, so he faces what hit him
     player.is_facing_left = source.x < world.get<Transform>(entity).position.x;
     world.get<Velocity>(entity).value = {player.is_facing_left ? t.hurt_speed : -t.hurt_speed,
                                          -t.hurt_lift};
+}
+
+void gain_soul(World& world, Entity entity)
+{
+    const MovementTuning& t = tuning(world);
+    Player& player = world.get<Player>(entity);
+    player.soul = std::min(player.soul + t.soul_per_hit, t.soul_max);
 }
 
 bool is_holding_gun(const Player& player)
@@ -843,8 +930,9 @@ void strike_with_hammer(World& world)
                 const Vec2 direction{std::cos(angle), std::sin(angle)};
                 const float reach =
                     spin_radius + std::max(0.0f, ember::dot(velocity.value, direction)) * dt;
-                const auto hit = ember::physics::raycast(world, transform.position,
-                                                         transform.position + direction * reach);
+                const auto hit =
+                    ember::physics::raycast(world, transform.position,
+                                            transform.position + direction * reach, ~enemy_layer);
                 // Only what he moves toward: not a wall he slides away from
                 if (hit && ember::dot(velocity.value, hit->normal) < 0.0f &&
                     (!nearest || hit->distance < nearest->distance))
@@ -871,10 +959,13 @@ void strike_with_hammer(World& world)
         const HammerPose pose = hammer_at(time);
         // Along the shaft first: a wall may stand between him and the hammer head, and a ray
         // that starts inside the wall would miss it
-        auto hit = ember::physics::raycast(world, place(shoulder), place(pose.outside));
+        // Enemies are hit by `reaches` in their own module, not as surfaces
+        auto hit =
+            ember::physics::raycast(world, place(shoulder), place(pose.outside), ~enemy_layer);
         if (!hit)
         {
-            hit = ember::physics::raycast(world, place(pose.center), place(pose.front));
+            hit =
+                ember::physics::raycast(world, place(pose.center), place(pose.front), ~enemy_layer);
         }
         if (hit)
         {
