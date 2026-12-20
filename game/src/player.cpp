@@ -98,6 +98,9 @@ constexpr std::string_view gun_draw_sound = "sounds/draw.mp3";
 constexpr std::string_view gun_shoot_sound = "sounds/shoot.mp3";
 /// Played when something hurts him.
 constexpr std::string_view hurt_sound = "sounds/damage_taken.mp3";
+/// Played when a swing of the hammer hits the ground or a wall; the bounces of a spin are
+/// silent.
+constexpr std::string_view strike_sound = "sounds/hammer_impact.mp3";
 /// Copies of each sound that can ring at once. A shot rings longer than the cooldown, so it
 /// needs more of them than taking the gun out and putting it away.
 constexpr int draw_voice_count = 3;
@@ -988,6 +991,7 @@ void strike_with_hammer(World& world)
             player.has_struck = true;
             world.resource<ember::core::EventBus>().publish(
                 HammerStruck{.target = hit->entity, .point = hit->point, .normal = hit->normal});
+            play_sound(world, strike_sound);
         }
     }
 }

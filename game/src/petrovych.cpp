@@ -35,14 +35,21 @@ constexpr float pi = std::numbers::pi_v<float>;
 constexpr std::string_view tuning_file = "config/petrovych.json";
 constexpr std::string_view atlas_name = "petrovych";
 constexpr std::string_view cabbage_atlas = "cabbage";
+/// He shouts and slashes the air as he throws a cabbage.
 constexpr std::string_view throw_sound = "sounds/kapustochka.mp3";
-/// Ticking clocks when Pablo comes into the room where he waits.
-constexpr std::string_view arrival_sound = "sounds/rabbit_clocks.mp3";
+constexpr std::string_view throw_slash_sound = "sounds/missing_slash.mp3";
+/// When the club strikes, and when it hits Pablo.
+constexpr std::string_view club_sound = "sounds/bat_hit_ball.mp3";
+constexpr std::string_view club_hit_sound = "sounds/bloody_metal.mp3";
+/// Ticking clocks when the gates shut behind Pablo.
+constexpr std::string_view gates_sound = "sounds/rabbit_clocks.mp3";
 /// When he flies into a rage.
 constexpr std::string_view rage_sound = "sounds/patryk.mp3";
 /// When the hammer hurts him, and when it gives him the last blow.
 constexpr std::string_view hammer_sound = "sounds/hammer_impact.mp3";
 constexpr std::string_view hammer_defeat_sound = "sounds/frying_pan.mp3";
+/// When he is dead and the gates open.
+constexpr std::string_view victory_sound = "sounds/victory.mp3";
 
 // He is behind Pablo, so that the hero is always in sight
 constexpr int boss_layer = ember::render::layer::world - 1;
@@ -50,10 +57,10 @@ constexpr int boss_layer = ember::render::layer::world - 1;
 constexpr int rain_layer = ember::render::layer::world - 11;
 
 /// His body, which hurts Pablo and takes blows: without the ears and the club.
-constexpr Vec2 calm_size{76.0f, 180.0f};
-constexpr Vec2 rage_size{112.0f, 186.0f};
+constexpr Vec2 calm_size{95.0f, 225.0f};
+constexpr Vec2 rage_size{140.0f, 232.0f};
 /// How far from the sides of the arena he stays.
-constexpr float side_margin = 95.0f;
+constexpr float side_margin = 120.0f;
 
 /// Where a blow hurts, relative to his feet when he faces right: from `left` to `right` and
 /// `height` up from the ground.
@@ -64,23 +71,25 @@ struct Zone
     float height = 0.0f;
 };
 // Measured from the frames that show the blows
-constexpr Zone club_zone{10.0f, 125.0f, 120.0f};
-constexpr Zone slam_zone{15.0f, 185.0f, 110.0f};
-constexpr Zone swing_zone{-115.0f, 150.0f, 140.0f};
-constexpr Zone claw_zone{10.0f, 175.0f, 130.0f};
+constexpr Zone club_zone{12.0f, 156.0f, 150.0f};
+constexpr Zone slam_zone{19.0f, 231.0f, 138.0f};
+constexpr Zone swing_zone{-166.0f, 216.0f, 201.0f};
+constexpr Zone claw_zone{12.0f, 219.0f, 162.0f};
 /// How long a blow hurts after it has landed.
 constexpr float blow_time = 0.16f;
 
 constexpr float hop_height = 85.0f;
 constexpr float hop_time = 0.42f;
 constexpr float leap_height = 190.0f;
+/// How fast he drops to the ground when a jump is cut short.
+constexpr float fall_speed = 900.0f;
 /// He aims the club rather than himself at Pablo.
-constexpr float club_reach = 75.0f;
+constexpr float club_reach = 94.0f;
 /// The step between the two blows of a double slam.
 constexpr float slam_step = 130.0f;
 constexpr float claw_step = 150.0f;
 /// Distances from Pablo at which he counts as close, and as far away.
-constexpr float close_distance = 190.0f;
+constexpr float close_distance = 240.0f;
 constexpr float far_distance = 560.0f;
 
 /// The claws are raised this long before they strike, and strike this long.
@@ -103,7 +112,7 @@ constexpr float rain_gravity = 1100.0f;
 /// Leaves trickle from the ceiling this long before a cabbage falls there.
 constexpr float rain_warning = 0.55f;
 /// Where a cabbage leaves his hand, relative to his feet when he faces right.
-constexpr Vec2 throwing_hand{115.0f, -80.0f};
+constexpr Vec2 throwing_hand{170.0f, -112.0f};
 
 constexpr Vec2 wave_size{52.0f, 62.0f};
 constexpr float wave_stones = 58.0f;
@@ -122,9 +131,6 @@ struct LoadedTuning
 struct PetrovychStory
 {
     bool is_defeated = false;
-    /// `Level::visit` in which the arrival sound was played, so that rebuilding the room does
-    /// not play it again.
-    int heard_visit = -1;
     std::minstd_rand random{17};
 };
 
@@ -177,14 +183,17 @@ Rect around(Vec2 center, Vec2 size)
     return {.position = center - size * 0.5f, .size = size};
 }
 
-// Hurts Pablo if he touches the rectangle.
-void hurt_in(World& world, Entity player, const Rect& rect, Vec2 source)
+// Hurts Pablo if he touches the rectangle; true if it took his health.
+bool hurt_in(World& world, Entity player, const Rect& rect, Vec2 source)
 {
     show_hitbox(world, rect, Victim::Pablo, HitboxTime::Step);
-    if (overlaps(around(world.get<Transform>(player).position, player_size), rect))
+    if (!overlaps(around(world.get<Transform>(player).position, player_size), rect))
     {
-        hurt_player(world, player, source);
+        return false;
     }
+    const int health = world.get<Player>(player).health;
+    hurt_player(world, player, source);
+    return world.get<Player>(player).health < health;
 }
 
 // Seconds from the start of the animation to its frame, counted from 1; past the last frame,
@@ -420,6 +429,13 @@ bool fly(Scene& scene, const Petrovych& boss, float time, float height)
     return part >= 1.0f;
 }
 
+// Brings him down to the ground if what he does now started in the middle of a jump: he can
+// fly into a rage, stagger or die in the air.
+void fall(Scene& scene)
+{
+    scene.feet.y = std::min(floor_of(scene.plan), scene.feet.y + fall_speed * scene.dt);
+}
+
 void step_forward(Scene& scene, const Petrovych& boss, float distance)
 {
     scene.feet.x = inside(scene.plan, scene.feet.x + side_of(boss) * distance);
@@ -502,10 +518,18 @@ Rect place(const Scene& scene, const Petrovych& boss, const Zone& zone)
             .size = {zone.right - zone.left, zone.height}};
 }
 
-void hurt_in_zone(Scene& scene, const Petrovych& boss, const Zone& zone)
+bool hurt_in_zone(Scene& scene, const Petrovych& boss, const Zone& zone)
 {
-    hurt_in(scene.world, scene.level.player, place(scene, boss, zone),
-            scene.feet - Vec2{0.0f, body_size(boss).y / 2.0f});
+    return hurt_in(scene.world, scene.level.player, place(scene, boss, zone),
+                   scene.feet - Vec2{0.0f, body_size(boss).y / 2.0f});
+}
+
+void club_in_zone(Scene& scene, const Petrovych& boss, const Zone& zone)
+{
+    if (hurt_in_zone(scene, boss, zone))
+    {
+        play_sound(scene.world, club_hit_sound);
+    }
 }
 
 // The moment a club hits the ground: the ground shakes and the plants there break.
@@ -516,6 +540,7 @@ void hit_ground(Scene& scene, const Petrovych& boss, const Zone& zone, float sha
     throw_dust(scene.world, boss, {rect.position.x + rect.size.x * 0.5f + side_of(boss) * 25.0f, y},
                45);
     shake_camera(scene.world, shake);
+    play_sound(scene.world, club_sound);
     strike_plants(scene.world,
                   {.from = {rect.position.x, y - 30.0f},
                    .to = {rect.position.x + rect.size.x, y - 30.0f},
@@ -556,6 +581,7 @@ void throw_cabbage(Scene& scene, const Petrovych& boss)
                         way.y / flight - 0.5f * cabbage_gravity * flight};
     create_cabbage(scene.world, scene.level, hand, {.velocity = velocity, .bounces = 2}, true);
     play_sound(scene.world, throw_sound);
+    play_sound(scene.world, throw_slash_sound);
 }
 
 // One of the cabbages of a roar: every other one above Pablo, the others anywhere.
@@ -606,7 +632,7 @@ void act_leap(Scene& scene, Petrovych& boss)
     }
     if (landed < blow_time)
     {
-        hurt_in_zone(scene, boss, club_zone);
+        club_in_zone(scene, boss, club_zone);
     }
     pose(world, boss, "attack", impact + landed);
     if (impact + landed >= length_of(world, "attack"))
@@ -632,7 +658,7 @@ void act_slam(Scene& scene, Petrovych& boss)
     }
     if (boss.time < impact + blow_time)
     {
-        hurt_in_zone(scene, boss, slam_zone);
+        club_in_zone(scene, boss, slam_zone);
     }
     if (boss.time >= length_of(world, "rage_slam"))
     {
@@ -668,7 +694,7 @@ void act_double_slam(Scene& scene, Petrovych& boss)
         }
         if (boss.time < impacts[i] + blow_time)
         {
-            hurt_in_zone(scene, boss, slam_zone);
+            club_in_zone(scene, boss, slam_zone);
         }
     }
     if (boss.time >= length_of(world, "rage_double"))
@@ -693,13 +719,18 @@ void act_swing(Scene& scene, Petrovych& boss)
     const float part = (boss.time - windup) / rush;
     if (part < 1.0f)
     {
+        if (boss.done == 0)
+        {
+            boss.done = 1;
+            play_sound(world, club_sound);
+        }
         pose(world, boss, "rage_swing", begin + part * (end - begin));
         step_forward(scene, boss, tuning(world).swing_distance * scene.dt / rush);
-        hurt_in_zone(scene, boss, swing_zone);
+        club_in_zone(scene, boss, swing_zone);
         strike_plants(world,
-                      {.from = scene.feet - Vec2{70.0f, 50.0f},
-                       .to = scene.feet + Vec2{70.0f, -50.0f},
-                       .radius = 60.0f},
+                      {.from = scene.feet - Vec2{88.0f, 62.0f},
+                       .to = scene.feet + Vec2{88.0f, -62.0f},
+                       .radius = 75.0f},
                       scene.feet.x);
         throw_dust(world, boss, scene.feet, 2);
         return;
@@ -757,6 +788,7 @@ void act_claw(Scene& scene, Petrovych& boss)
 void act_roar(Scene& scene, Petrovych& boss)
 {
     World& world = scene.world;
+    fall(scene);
     // The rage starts with a recoil, which also turns him into his other self
     const bool is_first = boss.last == Act::Staggering;
     const float start_time = is_first ? rage_pause : 0.0f;
@@ -786,9 +818,7 @@ void act_roar(Scene& scene, Petrovych& boss)
 void act_dying(Scene& scene, Petrovych& boss)
 {
     World& world = scene.world;
-    // He falls to the ground first if he dies in a jump
-    const float floor = floor_of(scene.plan);
-    scene.feet.y = std::min(floor, scene.feet.y + 900.0f * scene.dt);
+    fall(scene);
     pose(world, boss, "death", boss.time);
     const float length = length_of(world, "death");
     if (boss.done == 0 && boss.time >= frame_start(world, "death", 4))
@@ -801,6 +831,7 @@ void act_dying(Scene& scene, Petrovych& boss)
     {
         boss.act = Act::Dead;
         clear_arena(world);
+        play_sound(world, victory_sound);
     }
 }
 
@@ -853,7 +884,7 @@ void act(Scene& scene, Petrovych& boss)
             act_roar(scene, boss);
             return;
         case Act::Staggering:
-            scene.feet.y = std::min(floor_of(scene.plan), scene.feet.y + 900.0f * scene.dt);
+            fall(scene);
             pose(scene.world, boss, "hurt", boss.time);
             if (boss.time >= stagger_time)
             {
@@ -1119,8 +1150,7 @@ void run_petrovych(World& world)
     Entity entity = find_petrovych(world);
     if (!world.is_alive(entity))
     {
-        PetrovychStory& story = world.resource<PetrovychStory>();
-        if (story.is_defeated)
+        if (world.resource<PetrovychStory>().is_defeated)
         {
             // Nobody waits in the arena any more, so it does not lock
             if (arena->phase == ArenaPhase::Waiting)
@@ -1130,11 +1160,6 @@ void run_petrovych(World& world)
             return;
         }
         create_petrovych(world, *level);
-        if (story.heard_visit != level->visit)
-        {
-            story.heard_visit = level->visit;
-            play_sound(world, arrival_sound);
-        }
         return;
     }
     // Pablo died and stands outside again
@@ -1156,6 +1181,7 @@ void run_petrovych(World& world)
         Petrovych& boss = world.get<Petrovych>(entity);
         start(boss, Act::Resting);
         boss.length = first_rest;
+        play_sound(world, gates_sound);
     }
     take_blows(world, entity, world.get<Player>(level->player));
 
