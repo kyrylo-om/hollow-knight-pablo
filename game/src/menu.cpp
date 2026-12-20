@@ -61,7 +61,7 @@ constexpr float hint_size = 20.0f;
 constexpr float item_half_width = 230.0f;
 constexpr float value_row_half_width = 200.0f;
 constexpr float controls_size = 28.0f;
-constexpr float controls_spacing = 42.0f;
+constexpr float controls_spacing = 36.0f;
 // The title screen's painting has the name of the game and a place for the menu under it,
 // on the right
 constexpr float title_items_x = 881.0f;
@@ -108,9 +108,14 @@ struct ControlRow
 };
 
 constexpr std::array control_rows{
-    ControlRow{"Walk", "Arrows or A, D"}, ControlRow{"Jump", "Z or Space"},
-    ControlRow{"Swing the hammer", "X"},  ControlRow{"Dash", "C"},
-    ControlRow{"Gun out or away", "G"},   ControlRow{"Pause", "Escape"},
+    ControlRow{"Walk", "Arrows"},
+    ControlRow{"Jump", "Z"},
+    ControlRow{"Swing the hammer", "X"},
+    ControlRow{"Dash", "C"},
+    ControlRow{"Heal with soul (hold)", "A"},
+    ControlRow{"Shoot with soul", "D"},
+    ControlRow{"Gun out or away", "G"},
+    ControlRow{"Pause", "Escape"},
     ControlRow{"Fullscreen", "F11"},
 };
 
