@@ -10,7 +10,7 @@
     ],
     "solids": [
         {"x": 0, "y": 0, "width": 64, "height": 960, "platform": "wall_left"},
-        {"x": 2496, "y": 0, "width": 64, "height": 960, "platform": "wall_right"},
+        {"x": 2496, "y": 0, "width": 64, "height": 400, "platform": "wall_right_400"},
         {"x": 64, "y": 0, "width": 2432, "height": 64, "platform": "ceiling_2432"},
         {"x": 300, "y": 400, "width": 180, "height": 64, "platform": "bridge_hanging_180"},
         {"x": 590, "y": 515, "width": 160, "height": 64, "platform": "bridge_160"},
@@ -21,7 +21,8 @@
         {"x": 1620, "y": 620, "width": 220, "height": 64, "platform": "bridge_220"},
         {"x": 1920, "y": 450, "width": 300, "height": 64, "platform": "bridge_300"},
         {"x": 2296, "y": 320, "width": 200, "height": 64, "platform": "bridge_200"},
-        {"x": 2220, "y": 720, "width": 276, "height": 240, "platform": "earth_276x240"},
+        {"x": 2560, "y": 722, "width": 160, "height": 60},
+        {"x": 2220, "y": 720, "width": 340, "height": 240, "platform": "earth_340x240"},
         {"x": 1960, "y": 840, "width": 260, "height": 120, "platform": "earth_260x120"},
         {"x": 1000, "y": 870, "width": 120, "height": 90, "platform": "stone_120x90"},
         {"x": 0, "y": 960, "width": 2560, "height": 120, "platform": "earth_2560"}
@@ -54,5 +55,9 @@
     "thorns": [
         {"x": 1560, "y": 934, "width": 160, "height": 26}
     ],
-    "wisp_count": 14
+    "wisp_count": 14,
+    "exits": [
+        {"name": "east", "x": 2550, "y": 400, "width": 200, "height": 320, "arrive_x": 2430, "arrive_y": 720,
+         "level": "levels/boss_room.json", "entry": "west"}
+    ]
 }

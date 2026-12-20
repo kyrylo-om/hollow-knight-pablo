@@ -29,6 +29,7 @@ set_source_files_properties("${embedded_source}" PROPERTIES OBJECT_DEPENDS "${ga
 target_sources(game
     PRIVATE
         src/main.cpp
+        src/arena.cpp
         src/assets.cpp
         src/effects.cpp
         src/level.cpp
@@ -37,9 +38,11 @@ target_sources(game
         src/screen.cpp
         src/settings.cpp
         src/sprites.cpp
+        src/transition.cpp
         "${embedded_source}"
     PRIVATE
         FILE_SET CXX_MODULES FILES
+            src/arena.cppm
             src/assets.cppm
             src/effects.cppm
             src/level.cppm
@@ -48,6 +51,7 @@ target_sources(game
             src/screen.cppm
             src/settings.cppm
             src/sprites.cppm
+            src/transition.cppm
 )
 
 target_link_libraries(game PRIVATE

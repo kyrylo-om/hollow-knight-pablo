@@ -45,6 +45,12 @@ constexpr float look_up = 40.0f;
 constexpr float follow_rate_x = 5.0f;
 constexpr float follow_rate_y = 3.5f;
 constexpr float look_ahead_rate = 2.5f;
+/// How quickly a shake fades out, per second, and how fast it swings on each axis.
+constexpr float shake_fade = 7.0f;
+constexpr Vec2 shake_swing{71.0f, 93.0f};
+
+/// How far below the ground the top of an open gate is; level with it, Pablo would catch on it.
+constexpr float gate_cover = 10.0f;
 
 /// A glowing spore that wanders around a point, trailing particles.
 struct Wisp
@@ -62,6 +68,8 @@ struct CameraRig
     Vec2 position{};
     float look = 0.0f;
     bool is_placed = false;
+    /// How far it shakes now, in world units.
+    float shake = 0.0f;
 };
 
 Rect to_rect(const Block& block)
@@ -139,6 +147,51 @@ Entity create_platform_sprite(World& world, Entity solid, const Block& block)
     return sprite;
 }
 
+// A gate starts open, below its place. Its picture is behind the ground that it sinks into.
+void create_gate(World& world, Level& level, const Block& block)
+{
+    const Vec2 shut = center_of(block);
+    const float depth = block.height + gate_cover;
+    const Vec2 open = shut + Vec2{0.0f, depth};
+
+    const Entity dust = world.create();
+    world.add<ember::ecs::Name>(dust, {"gate dust"});
+    world.add<Transform>(dust, {.position = {shut.x, block.y + block.height}});
+    world.add<ember::ecs::Emitter>(dust, {.is_emitting = false,
+                                          .lifetime = std::chrono::duration<float>{0.6f},
+                                          .min_speed = 60.0f,
+                                          .max_speed = 280.0f,
+                                          .direction = -std::numbers::pi_v<float> / 2.0f,
+                                          .spread = 1.1f,
+                                          .acceleration = {0.0f, 500.0f},
+                                          .start_color = {120, 160, 70, 230},
+                                          .end_color = {40, 60, 35, 0},
+                                          .start_size = 7.0f,
+                                          .end_size = 2.0f});
+
+    const Entity gate = world.create();
+    world.add<ember::ecs::Name>(gate, {"gate"});
+    world.add<Transform>(gate, {.position = open});
+    world.add<ember::ecs::Velocity>(gate);
+    world.add<ember::ecs::RigidBody>(gate, {.type = ember::ecs::BodyType::Kinematic,
+                                            .friction = 0.0f});
+    world.add<ember::ecs::Collider>(gate, {.shape = ember::ecs::ColliderShape::Box,
+                                           .size = {block.width, block.height}});
+    world.add<Interpolated>(gate, {.previous = open, .current = open});
+    world.add<Gate>(gate, {.shut_y = shut.y, .depth = depth, .dust = dust});
+    level.entities.append_range(std::array{dust, gate});
+
+    if (!has_animation(world, platform_atlas, block.platform))
+    {
+        ember::core::log_error("{}: there is no gate {}; it is invisible", level.file,
+                               block.platform);
+        return;
+    }
+    const Entity sprite = create_platform_sprite(world, gate, block);
+    world.get<ember::ecs::Sprite>(sprite).layer = level_layer - 1;
+    level.entities.push_back(sprite);
+}
+
 int layer_of(DecorationDepth depth)
 {
     switch (depth)
@@ -204,36 +257,11 @@ float clamp_axis(float value, float low, float high, float half_view)
     return std::clamp(value, low + half_view, high - half_view);
 }
 
-} // namespace
-
-void create_camera(World& world)
+// Replaces the room with the one in `data`. Pablo stays where he is.
+void construct(World& world, Level& level, LevelFile data)
 {
-    const Entity camera = world.create();
-    world.add<ember::ecs::Camera>(camera);
-    world.add<ember::ecs::Name>(camera, {"camera"});
-    world.resource<ember::render::ActiveCamera>().entity = camera;
-    world.insert_resource(CameraRig{.camera = camera});
-}
-
-void build_level(World& world)
-{
-    if (world.try_resource<Level>() == nullptr)
-    {
-        world.insert_resource(Level{});
-    }
-    Level& level = world.resource<Level>();
-    const int version = world.resource<AssetVersion>().value;
-    if (level.version == version)
-    {
-        return;
-    }
-    level.version = version;
-    std::optional<LevelFile> data = read_level(world, level.file);
-    if (!data)
-    {
-        return;  // a broken file keeps the room as it was
-    }
-    level.data = *std::move(data);
+    level.data = std::move(data);
+    level.camera_area = level.data.bounds;
 
     for (const Entity entity : level.entities)
     {
@@ -278,17 +306,104 @@ void build_level(World& world)
         }
         level.entities.push_back(create_decoration(world, origin, decoration));
     }
+    for (const Block& gate : level.data.arena.gates)
+    {
+        create_gate(world, level, gate);
+    }
     std::mt19937 random{1};
     for (int i = 0; i < level.data.wisp_count; ++i)
     {
         level.entities.push_back(create_wisp(world, random, level.data.bounds));
     }
 
+    ember::core::log_info("built {}: {} solids", level.file, level.data.solids.size());
+}
+
+const Exit* find_exit(const LevelFile& data, std::string_view name)
+{
+    const auto found = std::ranges::find(data.exits, name, &Exit::name);
+    return found != data.exits.end() ? &*found : nullptr;
+}
+
+} // namespace
+
+void create_camera(World& world)
+{
+    const Entity camera = world.create();
+    world.add<ember::ecs::Camera>(camera);
+    world.add<ember::ecs::Name>(camera, {"camera"});
+    world.resource<ember::render::ActiveCamera>().entity = camera;
+    world.insert_resource(CameraRig{.camera = camera});
+}
+
+void build_level(World& world)
+{
+    if (world.try_resource<Level>() == nullptr)
+    {
+        world.insert_resource(Level{});
+    }
+    Level& level = world.resource<Level>();
+    const int version = world.resource<AssetVersion>().value;
+    if (level.version == version)
+    {
+        return;
+    }
+    level.version = version;
+    std::optional<LevelFile> data = read_level(world, level.file);
+    if (!data)
+    {
+        return;  // a broken file keeps the room as it was
+    }
+    construct(world, level, *std::move(data));
+
     if (!world.is_alive(level.player))
     {
         level.player = spawn_player(world, {level.data.spawn_x, level.data.spawn_y});
     }
-    ember::core::log_info("built {}: {} solids", level.file, level.data.solids.size());
+}
+
+Exit enter_level(World& world, const Exit& exit)
+{
+    Level& level = world.resource<Level>();
+    Exit entry = exit;
+    if (std::optional<LevelFile> data = read_level(world, exit.level))
+    {
+        level.file = exit.level;
+        ++level.visit;
+        construct(world, level, *std::move(data));
+        if (const Exit* found = find_exit(level.data, exit.entry))
+        {
+            entry = *found;
+        }
+        else
+        {
+            ember::core::log_error("{}: there is no exit {}; Pablo starts at the spawn",
+                                   level.file, exit.entry);
+            entry.x = entry.arrive_x = level.data.spawn_x;
+            entry.y = entry.arrive_y = level.data.spawn_y;
+            entry.width = entry.height = 0.0f;
+        }
+    }
+    const Vec2 arrival{entry.arrive_x, entry.arrive_y};
+    place_player(world, level.player, arrival);
+    // Only the place where he appears is at the door; after dying he is back inside the room
+    const float door = std::clamp(arrival.x, entry.x, entry.x + entry.width);
+    const Vec2 shift{door - arrival.x, 0.0f};
+    world.get<Transform>(level.player).position += shift;
+    auto& drawn = world.get<Interpolated>(level.player);
+    drawn.previous += shift;
+    drawn.current += shift;
+
+    CameraRig& rig = world.resource<CameraRig>();
+    rig.is_placed = false;
+    rig.look = door > arrival.x ? -look_ahead : look_ahead;
+    return entry;
+}
+
+void shake_camera(World& world, float strength)
+{
+    CameraRig& rig = world.resource<CameraRig>();
+    rig.shake = std::max(rig.shake, strength);
 }
 
 void touch_thorns(World& world)
@@ -356,7 +471,13 @@ void follow_player(World& world)
     // Looking ahead turns around smoothly when he does
     const float wanted_look = player.is_facing_left ? -look_ahead : look_ahead;
     rig->look += (wanted_look - rig->look) * (1.0f - std::exp(-look_ahead_rate * dt));
-    const Vec2 target = drawn_position(world, level->player) + Vec2{rig->look, -look_up};
+    const float scale = world.resource<ScreenFit>().scale;
+    const Vec2 half_view = world.resource<ScreenFit>().window * (0.5f / scale);
+    const Block& area = level->camera_area;
+    Vec2 target = drawn_position(world, level->player) + Vec2{rig->look, -look_up};
+    // Kept inside before following, so that the camera glides when the area changes
+    target.x = clamp_axis(target.x, area.x, area.x + area.width, half_view.x);
+    target.y = clamp_axis(target.y, area.y, area.y + area.height, half_view.y);
 
     if (!rig->is_placed)
     {
@@ -366,18 +487,20 @@ void follow_player(World& world)
     rig->position.x += (target.x - rig->position.x) * (1.0f - std::exp(-follow_rate_x * dt));
     rig->position.y += (target.y - rig->position.y) * (1.0f - std::exp(-follow_rate_y * dt));
 
-    // A larger window shows the same part of the world, scaled up
-    const float scale = world.resource<ScreenFit>().scale;
-    const Vec2 half_view = world.resource<ScreenFit>().window * (0.5f / scale);
     const Block& bounds = level->data.bounds;
     rig->position.x =
         clamp_axis(rig->position.x, bounds.x, bounds.x + bounds.width, half_view.x);
     rig->position.y =
         clamp_axis(rig->position.y, bounds.y, bounds.y + bounds.height, half_view.y);
 
+    rig->shake *= std::exp(-shake_fade * dt);
+    const auto time = static_cast<float>(world.resource<ember::core::Time>().elapsed.count());
+    const Vec2 shake = Vec2{std::sin(time * shake_swing.x), std::sin(time * shake_swing.y)} *
+                       rig->shake;
+
     // Drawn from whole pixels, like the sprites, so the art does not shimmer
     auto& camera = world.get<ember::ecs::Camera>(rig->camera);
-    camera.position = snap_to_pixels(rig->position, scale);
+    camera.position = snap_to_pixels(rig->position + shake, scale);
     camera.zoom = scale;
 }
 

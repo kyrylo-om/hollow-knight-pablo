@@ -4,8 +4,9 @@ A 2D action platformer about Pablo, a masked wanderer in a leaf cloak who carrie
 hammer, built on [Ember](https://github.com/kyrylo-om/ember-engine). CMake downloads Ember
 with FetchContent and follows its `main` branch, so every configure picks up the newest engine.
 
-So far: a title screen with settings, one test room, walking, jumping, dashing and swinging
-the hammer. In the air the swing is a spin: Pablo curls into a ball around the hammer, and
+So far: a title screen with settings, two rooms, walking, jumping, dashing and swinging the
+hammer. Walking out of one room leads to the other behind a sweep of bamboo stalks, and the
+second room has an arena whose gates shut behind Pablo. In the air the swing is a spin: Pablo curls into a ball around the hammer, and
 anything the ball touches, ground, walls or thorns, throws him back up and keeps him spinning,
 so he can bounce from one to the next. Holding the swing on the ground charges a whirl: light
 gathers into Pablo, he glows faintly while he keeps holding, and letting go swings the hammer
@@ -194,6 +195,41 @@ in `art/platforms/` with an entry in its `sprite.json`; the pivot is the top-lef
 solid. `art/bamboo/` has loose parts to put one together from: ends, middles that repeat without
 a seam and pillars.
 
+### Exits and arenas
+
+`exits` of a level file connect rooms. `assets/levels/test_room.json` and
+`assets/levels/boss_room.json` lead to each other:
+
+```json
+{"name": "east", "x": 2550, "y": 400, "width": 200, "height": 320,
+ "arrive_x": 2430, "arrive_y": 720, "level": "levels/boss_room.json", "entry": "west"}
+```
+
+- `x`, `y`, `width`, `height`: Pablo leaves when he walks into this area. It starts just inside the
+  `bounds` and reaches past them. The ground has to go on there too; that part is out of sight, so
+  a solid without a picture will do, 2 lower than the ground so that he does not catch on the seam.
+- `arrive_x`, `arrive_y`: where his feet stop after he comes in here. He also appears here again
+  when he dies in this room.
+- `level`, `entry`: the file of the other room and the `name` of the exit there.
+
+`arena` makes a part of the room lock:
+
+```json
+"arena": {
+    "area": {"x": 870, "y": 144, "width": 1626, "height": 816},
+    "gates": [{"x": 800, "y": 700, "width": 64, "height": 260, "platform": "gate_64x260"}],
+    "hold_time": 10
+}
+```
+
+The gates are given as they stand when shut; they come out of the ground. They shut when Pablo is
+well inside the `area`, and the camera stays with him, with the gates
+in sight. `hold_time` is the seconds until they open by
+themselves; with 0 they stay shut until the game calls `clear_arena`. If he dies, he appears at the
+entrance and the gates open again.
+
+`art/transition/` has the stalks and leaves that cover the screen between two rooms.
+
 ### Backgrounds
 
 The list `backgrounds` of a level file names pictures in `assets/backgrounds/`, from back to front:
@@ -270,7 +306,9 @@ game/src/assets.cppm    embedded files, the live assets/ folder in debug builds,
 game/src/sprites.cppm   sprite sheets, Animator, sprites that follow physics bodies smoothly
 game/src/player.cppm    Pablo: input, movement, dash, hammer swing, spin and whirl, animations
 game/src/effects.cppm   hammer sparks and other one-time animations, dash and charge particles
-game/src/level.cppm     the room from a level file, background, spores, camera
+game/src/level.cppm     the room from a level file, exits, background, spores, camera
+game/src/transition.cppm  the way from room to room behind the bamboo stalks
+game/src/arena.cppm     the arena that locks Pablo in, and its gates
 game/src/screen.cppm    how the 1600×900 view and the menus fit the window, snapping to screen pixels
 game/src/settings.cppm  fullscreen and volume, kept in the user's configuration folder
 game/src/menu.cppm      title screen, pause menu, settings and controls pages

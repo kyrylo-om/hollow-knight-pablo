@@ -163,6 +163,10 @@ bool is_spinning(const Player& player);
 /// Creates Pablo standing at `feet`. Returns the physics body, which has the `Player`.
 ember::ecs::Entity spawn_player(ember::ecs::World& world, ember::Vec2 feet);
 
+/// Puts Pablo at `feet` at once, without the speed and the actions he had. He appears there
+/// again when he dies.
+void place_player(ember::ecs::World& world, ember::ecs::Entity player, ember::Vec2 feet);
+
 /// Binds the keys of the actions that Pablo uses.
 void bind_player_keys(ember::platform::Input& input);
 

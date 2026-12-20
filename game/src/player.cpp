@@ -120,13 +120,18 @@ HammerPose hammer_at(float time)
             .front = mix(before.front, next->front)};
 }
 
-void respawn(World& world, Entity entity, Player& player, const MovementTuning& t)
+void move_to(World& world, Entity entity, Vec2 feet)
 {
-    const Vec2 center = player.spawn - Vec2{0.0f, player_size.y / 2.0f};
+    const Vec2 center = feet - Vec2{0.0f, player_size.y / 2.0f};
     world.get<Transform>(entity).position = center;
     world.get<Velocity>(entity).value = {};
-    // Both, or he would be drawn sliding from where he died
+    // Both, or he would be drawn sliding from where he was
     world.get<Interpolated>(entity) = {.previous = center, .current = center};
+}
+
+void respawn(World& world, Entity entity, Player& player, const MovementTuning& t)
+{
+    move_to(world, entity, player.spawn);
     player = {.sprite = player.sprite, .health = t.max_health, .safe_left = t.safe_time,
               .spawn = player.spawn};
 }
@@ -343,6 +348,18 @@ Entity spawn_player(World& world, Vec2 feet)
 
     world.add<Player>(body, {.sprite = sprite, .health = tuning(world).max_health, .spawn = feet});
     return body;
+}
+
+void place_player(World& world, Entity entity, Vec2 feet)
+{
+    move_to(world, entity, feet);
+    Player& player = world.get<Player>(entity);
+    player = {.sprite = player.sprite,
+              .is_facing_left = player.is_facing_left,
+              .is_grounded = true,
+              .health = player.health,
+              .safe_left = player.safe_left,
+              .spawn = feet};
 }
 
 void bind_player_keys(ember::platform::Input& input)
