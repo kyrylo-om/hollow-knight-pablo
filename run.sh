@@ -86,6 +86,10 @@ else
     exit 1
 fi
 
+if [[ "${update}" == true ]]; then
+    # CMake downloads Ember again only when the stamp of its last update is missing
+    rm -f "${build_dir}/CMakeFiles/fc-stamp/ember/update.stamp"
+fi
 if [[ "${update}" == true || ! -f "${build_dir}/CMakeCache.txt" ]]; then
     run_build cmake --preset "${preset}"
 fi
