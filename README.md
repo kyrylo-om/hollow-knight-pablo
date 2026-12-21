@@ -252,8 +252,9 @@ goes into a rage: he swings the club around him, smashes the ground twice, sends
 along the floor, claws at Pablo when he is close, throws a thorny cabbage and calls a rain of
 cabbages from above. The hammer and the orbs of the gun hurt him and burst the cabbages; after
 enough blows in the rage he staggers for a moment. When he falls, the gates open and he does not
-come back. If Pablo dies, Petrovych waits at full health again. While he fights, his name and the
-bar of his health are at the bottom of the screen; Pablo's health is the row of masks under the
+come back. If Pablo dies, Petrovych waits at full health again. When the gates shut, the title
+of Petrovych appears in the bottom-right corner for a few seconds. While he fights, his name and
+the bar of his health are at the bottom of the screen; Pablo's health is the row of masks under the
 vessel in the top-left corner; `tools/art/generate_hud.py` draws them into `art/hud/`. Debug builds
 write the health of every enemy above it, and while the debug overlay is open they outline in red
 what hurts Pablo (thorns, the body and blows of Petrovych, waves, cabbages) and in blue what he

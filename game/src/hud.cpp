@@ -59,6 +59,20 @@ constexpr float bar_fade_speed = 2.5f;
 constexpr float trail_wait = 0.4f;
 constexpr float trail_speed = 0.6f;
 
+// The title of the boss in the bottom-right corner, in units of the menu page: its margins from
+// the edges of the window, and how far the name is above the line under it. It ends above the
+// bar, which appears together with it.
+constexpr std::string_view title_name = "PETROVYCH";
+constexpr std::string_view title_epithet = "THE KAPUSTOCHKA DEVOURER";
+constexpr Vec2 title_margin{44.0f, 50.0f};
+constexpr float title_name_size = 72.0f;
+constexpr float title_epithet_size = 22.0f;
+constexpr float title_name_rise = 22.0f;
+// Seconds the title takes to appear, stays and takes to vanish
+constexpr float title_appear = 0.8f;
+constexpr float title_stay = 3.2f;
+constexpr float title_vanish = 1.2f;
+
 // The health written above an enemy in debug builds, in world units above its feet
 constexpr float label_height = 355.0f;
 constexpr float label_size = 24.0f;
@@ -83,6 +97,10 @@ struct HudState
     float trail_part = 1.0f;
     float trail_wait_left = 0.0f;
     bool is_raging = false;
+    // Whether the boss was fighting in the last frame, and the seconds since his title started
+    // to appear
+    bool was_fighting = false;
+    float title_time = title_appear + title_stay + title_vanish;
 };
 
 const Petrovych* find_boss(const World& world)
@@ -137,6 +155,9 @@ void track_boss(World& world, HudState& hud, float dt)
     const bool is_shown = boss != nullptr && is_fighting(*boss);
     const float fade = bar_fade_speed * dt;
     hud.bar_alpha = std::clamp(hud.bar_alpha + (is_shown ? fade : -fade), 0.0f, 1.0f);
+    // The fight starts when the gates shut behind Pablo
+    hud.title_time = is_shown && !hud.was_fighting ? 0.0f : hud.title_time + dt;
+    hud.was_fighting = is_shown;
     if (boss == nullptr)
     {
         return;
@@ -177,14 +198,20 @@ std::pair<ember::Handle<ember::Font>, float> font(World& world, float size)
             pixels};
 }
 
-// Writes a line of text centered on a point of the screen
-void write_centered(World& world, std::string_view text, Vec2 center, float size, Color color)
+// Writes a line of text so that the point `anchor` of it, from {0, 0} in its top-left corner to
+// {1, 1} in the bottom-right one, is at a point of the screen
+void write_at(World& world, std::string_view text, Vec2 point, Vec2 anchor, float size, Color color)
 {
     Graphics& graphics = world.resource<Graphics>();
     const auto [handle, pixels] = font(world, size);
     const Vec2 extent = graphics.measure_text(text, pixels, handle);
-    const Vec2 at = center - extent / 2.0f;
+    const Vec2 at{point.x - extent.x * anchor.x, point.y - extent.y * anchor.y};
     graphics.draw_text(text, {std::round(at.x), std::round(at.y)}, pixels, color, handle);
+}
+
+void write_centered(World& world, std::string_view text, Vec2 center, float size, Color color)
+{
+    write_at(world, text, center, {0.5f, 0.5f}, size, color);
 }
 
 // The frame of an animation shown `time` seconds after it started, or nothing once an
@@ -282,6 +309,26 @@ void draw_boss_bar(World& world, const HudState& hud, const ScreenFit& fit, floa
     write_centered(world, boss_name, name_center, name_size * unit, faded(name_color, alpha));
 }
 
+void draw_title(World& world, const HudState& hud, const ScreenFit& fit, float unit)
+{
+    const float left = title_appear + title_stay + title_vanish - hud.title_time;
+    if (left <= 0.0f)
+    {
+        return;
+    }
+    const float alpha = std::min({hud.title_time / title_appear, left / title_vanish, 1.0f});
+    const Vec2 corner = fit.window - title_margin * unit;
+    const Vec2 shadow = shadow_offset * unit;
+    const auto write = [&](std::string_view text, Vec2 point, float size)
+    {
+        constexpr Vec2 bottom_right{1.0f, 1.0f};
+        write_at(world, text, point + shadow, bottom_right, size * unit, faded(name_shadow, alpha));
+        write_at(world, text, point, bottom_right, size * unit, faded(name_color, alpha));
+    };
+    write(title_name, corner - Vec2{0.0f, title_name_rise * unit}, title_name_size);
+    write(title_epithet, corner, title_epithet_size);
+}
+
 #if GAME_DEBUG
 // The health of every enemy, written above its feet
 void draw_enemy_health(World& world, const ScreenFit& fit)
@@ -338,6 +385,7 @@ void draw_hud(World& world)
 #endif
     draw_masks(world, *hud, fit->menu_scale);
     draw_boss_bar(world, *hud, *fit, fit->menu_scale);
+    draw_title(world, *hud, *fit, fit->menu_scale);
 }
 
 } // namespace game
